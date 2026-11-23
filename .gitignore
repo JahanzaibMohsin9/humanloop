@@ -50,3 +50,6 @@ devnet/.med/
 Thumbs.db
 .vscode/
 .idea/
+
+# Coordinator runtime data
+coordinator/data/

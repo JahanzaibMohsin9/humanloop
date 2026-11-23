@@ -11,6 +11,7 @@ import { jcs } from "./jcs.js";
 export const ENROLL_DOMAIN = "humanloop/enroll/v1";
 export const RECEIPT_DOMAIN = "humanloop/receipt/v1";
 export const ANSWER_DOMAIN = "humanloop/answer/v1";
+export const API_DOMAIN = "humanloop/api/v1";
 
 export interface Ctx {
   /** Chain id, e.g. "mechain_400-1". */
@@ -90,3 +91,26 @@ export const chainReceipt = (prev: Bytes, receiptHashValue: Bytes): Bytes =>
 
 /** Starting value of `receipts_acc`. */
 export const ZERO32 = new Uint8Array(32);
+
+/**
+ * What a worker's session key signs to authenticate a coordinator request
+ * (off-chain only): sha256("humanloop/api/v1" ‖ lp(chain_id) ‖ lp(contract) ‖
+ * lp(method) ‖ lp(path) ‖ cid ‖ enrollment_id ‖ unix_seconds)
+ */
+export function apiDigest(
+  ctx: Ctx,
+  a: { method: string; path: string; cid: number; enrollmentId: number; ts: number },
+): Bytes {
+  return sha256(
+    concat(
+      utf8(API_DOMAIN),
+      lp16(ctx.chainId),
+      lp16(ctx.contract),
+      lp16(a.method.toUpperCase()),
+      lp16(a.path),
+      u64(a.cid),
+      u64(a.enrollmentId),
+      u64(a.ts),
+    ),
+  );
+}

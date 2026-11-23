@@ -1,0 +1,261 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  AuditBundle,
+  Ctx,
+  SessionKey,
+  answerDigest,
+  answerHash,
+  apiDigest,
+  batchRoots,
+  fromBase64,
+  fromHex,
+  newSessionKey,
+  receiptHash,
+  rowLeaf,
+  signDigest,
+  taskId,
+  toBase64,
+  toHex,
+  verifyBundle,
+} from "@humanloop/proofs";
+import { openDb } from "../src/db.js";
+import { buildServer } from "../src/server.js";
+import { Coordinator } from "../src/service.js";
+import { FakeChain } from "./fake-chain.js";
+
+const REQUESTER = "me1" + "q".repeat(38);
+
+type Item = { prompt: string; responses: { id: string; text: string }[] };
+
+function item(i: number): Item {
+  return {
+    prompt: `Which reply answers question ${i} better?`,
+    responses: [
+      { id: `a${i}`, text: `A careful answer to ${i}` },
+      { id: `b${i}`, text: `A sloppy answer to ${i}` },
+    ],
+  };
+}
+
+const spec = {
+  requester: REQUESTER,
+  title: "Helpfulness, test",
+  instructions: "Pick the more helpful reply.",
+  items: [1, 2, 3, 4].map(item),
+  gold: [{ item: item(99), expected_id: "a99" }],
+  terms_text: "Test terms: rows are public on-chain and attributable to your ME ID.",
+  license_id: "CC-BY-4.0",
+  assignee: "Test Lab",
+  reward_per_task: "1000",
+  answers_per_item: 2,
+  max_tasks_per_worker: 10,
+  min_kyc_level: 2,
+  duration_seconds: 86_400,
+  settlement_window: 300,
+  resolve_timeout: 600,
+  challenge_bond_bps: 1000,
+  gold_every: 3,
+};
+
+async function setup(over: { timeFloorMs?: number } = {}) {
+  const chain = new FakeChain();
+  const svc = new Coordinator(openDb(":memory:"), chain, {
+    publicUrl: "http://test",
+    batchSize: 3,
+    timeFloorMs: over.timeFloorMs ?? 0,
+    assignmentTtlSeconds: 1800,
+    nullifierSecret: "test secret",
+    denom: "umec",
+  });
+  const app = await buildServer(svc);
+  return { chain, svc, app };
+}
+
+type App = Awaited<ReturnType<typeof setup>>["app"];
+
+class WorkerClient {
+  key: SessionKey = newSessionKey();
+  eid = 0;
+  answers = new Map<string, { answer: unknown; nonce: string; sig: string }>();
+  constructor(
+    private app: App,
+    private ctx: Ctx,
+    public cid: number,
+    public address: string,
+  ) {}
+
+  auth(method: string, path: string, key = this.key) {
+    const ts = Math.floor(Date.now() / 1000);
+    const sig = signDigest(key.privateKey, apiDigest(this.ctx, { method, path, cid: this.cid, enrollmentId: this.eid, ts }));
+    return `${this.cid}.${this.eid}.${ts}.${toBase64(sig)}`;
+  }
+
+  async call(method: "GET" | "POST", path: string, payload?: unknown) {
+    const res = await this.app.inject({ method, url: path, headers: { "x-hl-auth": this.auth(method, path) }, payload: payload as never });
+    return { status: res.statusCode, body: res.json() };
+  }
+
+  /** Answers until the coordinator has nothing left; `pick` chooses a response. */
+  async work(pick: (item: Item) => string) {
+    for (let guard = 0; guard < 50; guard++) {
+      const next = await this.call("GET", `/api/campaigns/${this.cid}/work/next`);
+      assert.equal(next.status, 200, JSON.stringify(next.body));
+      const n = next.body;
+      if (n.kind === "done" || n.kind === "closed") return;
+      if (n.kind === "receipt_needed") {
+        await this.confirm(n.batch_seq);
+        continue;
+      }
+      // The browser checks the task id against the item it was shown.
+      assert.equal(toHex(taskId(n.item)), n.task_id);
+      const answer = { chosen_id: pick(n.item), displayed_order: n.display_order };
+      const nonce = `n${guard}-${this.eid}-abcdef`;
+      const sig = toBase64(
+        signDigest(this.key.privateKey, answerDigest(this.ctx, { cid: this.cid, enrollmentId: this.eid, taskId: fromHex(n.task_id), answerHash: answerHash(answer), nonce })),
+      );
+      this.answers.set(n.task_id, { answer, nonce, sig });
+      const r = await this.call("POST", `/api/campaigns/${this.cid}/work/answer`, { task_id: n.task_id, answer, nonce, sig });
+      assert.equal(r.status, 200, JSON.stringify(r.body));
+    }
+    throw new Error("worker loop did not finish");
+  }
+
+  /** Recomputes the batch root from rows it signed itself, then signs the receipt. */
+  async confirm(seq: number) {
+    const b = (await this.call("GET", `/api/campaigns/${this.cid}/work/batches/${seq}`)).body;
+    for (const r of b.rows) assert.deepEqual(this.answers.get(r.task_id)?.answer, r.answer, "the coordinator changed my answer");
+    const roots = batchRoots(
+      b.rows.map((r: any) => ({
+        taskId: fromHex(r.task_id),
+        leaf: rowLeaf({ cid: this.cid, taskId: fromHex(r.task_id), answerHash: answerHash(r.answer), sessionPubkey: this.key.publicKey, sig: fromBase64(r.sig) }),
+        accepted: true,
+        gold: false,
+      })),
+    );
+    assert.equal(toHex(roots.batchRoot), b.batch_root);
+    const sig = signDigest(this.key.privateKey, receiptHash(this.ctx, { cid: this.cid, enrollmentId: this.eid, batchSeq: seq, batchRoot: roots.batchRoot, submittedCount: roots.submittedCount }));
+    const r = await this.call("POST", `/api/campaigns/${this.cid}/work/batches/${seq}/receipt`, { sig: toBase64(sig) });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+  }
+}
+
+async function createCampaign(app: App, chain: FakeChain) {
+  const draft = await app.inject({ method: "POST", url: "/api/drafts", payload: spec });
+  assert.equal(draft.statusCode, 200, draft.body);
+  const d = draft.json();
+  assert.equal(d.max_tasks, 12);
+  assert.equal(d.funds[0].amount, String(12 * 1000 * 1.05));
+  const hash = chain.createCampaign(REQUESTER, d.msg);
+  const reg = await app.inject({ method: "POST", url: `/api/drafts/${d.draft_id}/register`, payload: { tx_hash: hash } });
+  assert.equal(reg.statusCode, 200, reg.body);
+  return { cid: reg.json().cid as number, token: d.requester_token as string };
+}
+
+test("end to end: draft → enroll → answers → receipts → rounds → close → verified bundle", async () => {
+  const { chain, svc, app } = await setup();
+  const { cid, token } = await createCampaign(app, chain);
+  const ctx = chain.ctx;
+
+  const workers = ["me1workera", "me1workerb"].map((addr, i) => {
+    chain.dids.set(addr, { did: `2611100000${i}`, level: 2 });
+    const w = new WorkerClient(app, ctx, cid, addr);
+    w.eid = chain.enroll(cid, addr, w.key.publicKey);
+    return w;
+  });
+  // Worker A answers well; worker B always picks the second response (fails gold).
+  await workers[0].work((it) => it.responses[0].id);
+  await workers[1].work((it) => it.responses[1].id);
+
+  const me = (await workers[1].call("GET", `/api/campaigns/${cid}/work/me`)).body;
+  assert.equal(me.answered, 5);
+  assert.deepEqual(me.batches.flatMap((b: any) => b.rejected.map((r: any) => r.reason)), ["quality_check_failed"]);
+
+  const log1 = await svc.tick();
+  assert.match(log1.join("\n"), /proposed round 1 with 4 batches/);
+  chain.time += 299;
+  assert.deepEqual(await svc.tick(), []);
+  chain.time += 1;
+  assert.match((await svc.tick()).join("\n"), /finalized round 1/);
+
+  // Only the requester sees the review and the close message.
+  assert.equal((await app.inject({ method: "GET", url: `/api/campaigns/${cid}/review` })).statusCode, 403);
+  const review = await app.inject({ method: "GET", url: `/api/campaigns/${cid}/review`, headers: { "x-hl-requester": token } });
+  assert.equal(review.json().length, 4);
+  assert.ok(review.json().every((b: any) => b.status === "accepted"));
+  // Exports wait for the close.
+  assert.equal((await app.inject({ method: "GET", url: `/api/campaigns/${cid}/audit.json` })).statusCode, 409);
+
+  const close = await app.inject({ method: "GET", url: `/api/campaigns/${cid}/close-msg`, headers: { "x-hl-requester": token } });
+  chain.close(cid, close.json());
+
+  const bundle = (await app.inject({ method: "GET", url: `/api/campaigns/${cid}/audit.json` })).json() as AuditBundle;
+  const onchain = (await app.inject({ method: "GET", url: `/api/campaigns/${cid}/onchain` })).json();
+  const report = verifyBundle(bundle, onchain);
+  assert.deepEqual(report.problems, []);
+  assert.equal(report.labels, 8);
+  assert.equal(report.humans, 2);
+  assert.equal(onchain.certificate.rows_rejected, 1);
+
+  const jsonl = (await app.inject({ method: "GET", url: `/api/campaigns/${cid}/export.jsonl` })).body.trim().split("\n").map((l) => JSON.parse(l));
+  assert.equal(jsonl.length, 8);
+  assert.equal(new Set(jsonl.map((r) => r.annotator)).size, 2);
+  assert.ok(jsonl.every((r) => typeof r.chosen === "string" && typeof r.rejected === "string"));
+
+  // Tampering with the published bundle is caught.
+  (bundle.batches[0].rows[0].answer as { chosen_id: string }).chosen_id = "zzz";
+  assert.ok(!verifyBundle(bundle, onchain).ok);
+});
+
+test("worker requests and answers must be signed by the enrolled session key", async () => {
+  const { chain, app } = await setup();
+  const { cid } = await createCampaign(app, chain);
+  chain.dids.set("me1w", { did: "1", level: 2 });
+  const w = new WorkerClient(app, chain.ctx, cid, "me1w");
+  w.eid = chain.enroll(cid, "me1w", w.key.publicKey);
+
+  const path = `/api/campaigns/${cid}/work/next`;
+  const forged = await app.inject({ method: "GET", url: path, headers: { "x-hl-auth": w.auth("GET", path, newSessionKey()) } });
+  assert.equal(forged.statusCode, 401);
+  assert.equal((await app.inject({ method: "GET", url: path })).statusCode, 401);
+  const wrongPath = await app.inject({ method: "GET", url: path, headers: { "x-hl-auth": w.auth("GET", `/api/campaigns/${cid}/work/me`) } });
+  assert.equal(wrongPath.statusCode, 401);
+
+  const n = (await w.call("GET", path)).body;
+  assert.equal(n.kind, "task");
+  const answer = { chosen_id: n.display_order[0], displayed_order: n.display_order };
+  const otherKey = newSessionKey();
+  const sig = toBase64(signDigest(otherKey.privateKey, answerDigest(chain.ctx, { cid, enrollmentId: w.eid, taskId: fromHex(n.task_id), answerHash: answerHash(answer), nonce: "nonce-123" })));
+  const r = await w.call("POST", `/api/campaigns/${cid}/work/answer`, { task_id: n.task_id, answer, nonce: "nonce-123", sig });
+  assert.equal(r.status, 400);
+  assert.equal(r.body.error, "bad_signature");
+
+  // The displayed order is part of what is signed and must be what was shown.
+  const reordered = { chosen_id: n.display_order[0], displayed_order: n.display_order.slice().reverse() };
+  const sig2 = toBase64(signDigest(w.key.privateKey, answerDigest(chain.ctx, { cid, enrollmentId: w.eid, taskId: fromHex(n.task_id), answerHash: answerHash(reordered), nonce: "nonce-123" })));
+  const r2 = await w.call("POST", `/api/campaigns/${cid}/work/answer`, { task_id: n.task_id, answer: reordered, nonce: "nonce-123", sig: sig2 });
+  assert.equal(r2.body.error, "bad_answer");
+});
+
+test("too-fast answers are rejected with a visible reason", async () => {
+  const { chain, app } = await setup({ timeFloorMs: 60_000 });
+  const { cid } = await createCampaign(app, chain);
+  chain.dids.set("me1w", { did: "1", level: 2 });
+  const w = new WorkerClient(app, chain.ctx, cid, "me1w");
+  w.eid = chain.enroll(cid, "me1w", w.key.publicKey);
+  await w.work((it) => it.responses[0].id);
+  const me = (await w.call("GET", `/api/campaigns/${cid}/work/me`)).body;
+  assert.ok(me.batches.every((b: any) => b.accepted === 0));
+  assert.ok(me.batches.flatMap((b: any) => b.rejected).every((r: any) => r.reason === "too_fast"));
+});
+
+test("drafts are validated", async () => {
+  const { app } = await setup();
+  const bad = async (patch: object) => (await app.inject({ method: "POST", url: "/api/drafts", payload: { ...spec, ...patch } })).json().error;
+  assert.equal(await bad({ requester: "cosmos1abc" }), "bad_spec");
+  assert.equal(await bad({ items: [] }), "bad_spec");
+  assert.equal(await bad({ items: [{ prompt: "x", responses: [{ id: "a", text: "only one" }] }] }), "bad_item");
+  assert.equal(await bad({ gold: [{ item: item(5), expected_id: "nope" }] }), "bad_spec");
+  assert.equal(await bad({ reward_per_task: "-1" }), "bad_spec");
+  assert.equal(await bad({ items: [item(1), item(1)] }), "bad_spec");
+});

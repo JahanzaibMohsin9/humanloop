@@ -4,6 +4,7 @@
   "description": "HumanLoop: verified-human AI feedback data on Meta Earth.",
   "workspaces": [
     "packages/proofs",
+    "coordinator",
     "scripts"
   ],
   "scripts": {
