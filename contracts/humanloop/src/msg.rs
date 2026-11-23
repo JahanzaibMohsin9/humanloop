@@ -107,6 +107,10 @@ pub enum ExecuteMsg {
     FinalizeRound { cid: u64, round: u64 },
     /// Anyone: pays a worker's unpaid earnings to their canonical address.
     PayOut { cid: u64, did: String },
+    /// The worker, from the address their ME ID is bound to *now*. For a
+    /// worker who re-did KYC with a new wallet: moves their seat to the new
+    /// address and pays any earnings held for them there.
+    Claim { cid: u64 },
     /// Requester: reveal the gold set, refund the rest, write the certificate.
     CloseCampaign {
         cid: u64,
@@ -154,6 +158,24 @@ pub enum QueryMsg {
         nonce: String,
         expiry: u64,
     },
+    /// Whether `address` could enroll in `cid` right now, and if not, why.
+    /// Lets an app explain a refusal before the wallet opens.
+    #[returns(CanEnrollResponse)]
+    CanEnroll { cid: u64, address: String },
+    /// Enrollments of a campaign by enrollment id.
+    #[returns(EnrollmentsResponse)]
+    Enrollments {
+        cid: u64,
+        start_after: Option<u64>,
+        limit: Option<u32>,
+    },
+    /// Rounds of a campaign by round number.
+    #[returns(RoundsResponse)]
+    Rounds {
+        cid: u64,
+        start_after: Option<u64>,
+        limit: Option<u32>,
+    },
     /// The hash a session key signs to confirm a batch.
     #[returns(HexBinary)]
     ReceiptHash {
@@ -168,6 +190,31 @@ pub enum QueryMsg {
 #[cw_serde]
 pub struct CampaignsResponse {
     pub campaigns: Vec<Campaign>,
+}
+
+#[cw_serde]
+pub struct EnrollmentsResponse {
+    pub enrollments: Vec<Enrollment>,
+}
+
+#[cw_serde]
+pub struct RoundsResponse {
+    pub rounds: Vec<Round>,
+}
+
+/// `code` is one of: `ok`, `bad_address`, `no_campaign`, `not_open`,
+/// `enrollment_closed`, `no_me_id`, `inactive`, `stale_address`,
+/// `already_enrolled`, `kyc_too_low`, `query_failed`.
+#[cw_serde]
+pub struct CanEnrollResponse {
+    pub ok: bool,
+    pub code: String,
+    pub reason: String,
+    pub did: Option<String>,
+    pub kyc_level: Option<u8>,
+    pub min_kyc_level: Option<u8>,
+    /// Set when this ME ID already has a seat.
+    pub enrollment_id: Option<u64>,
 }
 
 #[cw_serde]

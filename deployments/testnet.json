@@ -9,6 +9,26 @@
     "deployed_at": "2026-11-23T12:58:02.801Z"
   },
   "humanloop": {
+    "version": "v0.3",
+    "code_id": 33,
+    "address": "me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx",
+    "checksum": "fd1f712c4fc4d4c2c287ddcf995142cac60d7e5713b38677d05e30abec7a7944",
+    "admin": null,
+    "config": {
+      "config_owner": "me14akurksy4hmqn7txvr34gq8lkvkkrec47x5mz7",
+      "default_operator": "me14akurksy4hmqn7txvr34gq8lkvkkrec47x5mz7",
+      "fee_collector": "me14akurksy4hmqn7txvr34gq8lkvkkrec47x5mz7",
+      "fee_bps": 500,
+      "max_escrow_per_campaign": "10000000000",
+      "arbiters": [
+        "me14akurksy4hmqn7txvr34gq8lkvkkrec47x5mz7"
+      ]
+    },
+    "store_tx": "2E4726A68475873DB280D1B153F5B21088689ACF21359E7A324107E838E31E7A",
+    "instantiate_tx": "B92BD8EFEF648280F6E853873D2398A99370B7D6BDEEB67E298F67CD04AE1349",
+    "deployed_at": "2026-11-23T17:57:52.174Z"
+  },
+  "humanloop_v0.2": {
     "code_id": 31,
     "address": "me1upp6z6ygqxwvres4w3vy7qa2q9vr3rlp3w2w9glxgeylux3ff8fs26xs75",
     "checksum": "e4b16e8396372e73fa8ae1d6c43822ebafa2dd37a8d1c73d6a8640fb177ebe00",
@@ -25,6 +45,7 @@
     },
     "store_tx": "217C7EA20117DFE76BFBE1BCD42115249230659BC0AB60A9F4569DD6EC16DE8A",
     "instantiate_tx": "FDEAB737465DBEEC6468D072ACEE552D07197D6264BD1B71D68E73D83A14BAB1",
-    "deployed_at": "2026-11-23T14:53:11.318Z"
+    "deployed_at": "2026-11-23T14:53:11.318Z",
+    "version": "v0.2"
   }
 }

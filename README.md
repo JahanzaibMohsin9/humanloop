@@ -9,7 +9,7 @@ HumanLoop is a marketplace for human judgment (preference pairs, evaluations and
 - every answer is signed by that person's key
 - every dataset ships with a certificate that anyone can check
 
-> **Status: early development.** The ME ID gate library and the core `humanloop` contract are done and **live on testnet** (immutable, no wasm admin). Spike 1 passed: the contract reads ME IDs in-contract and verifies wallet signatures on chain (`deployments/testnet.json`, `demo/run_records.json`). The coordinator, proofs package and web app are next.
+> **Status: early development.** The ME ID gate library and the core `humanloop` contract are done and **live on testnet** (immutable, no wasm admin). Spike 1 passed: the contract reads ME IDs in-contract and verifies wallet signatures on chain (`deployments/testnet.json`, `demo/run_records.json`). The shared proofs package (TypeScript encodings, row signatures, dataset verifier) is done and checked against the contract with cross-language test vectors. The coordinator and web app are next.
 
 ## Network
 
@@ -48,13 +48,17 @@ demo/           run records (tx hashes) for the submission
 | Message | Who | What the contract enforces |
 |---|---|---|
 | `CreateCampaign` | requester | Exact escrow (`reward × max_tasks + fee`), allowlisted arbiter, terms hash, item root, gold-set commitment |
+| `Enroll` | the worker's own tx | For wallets without message signing (the Meta Earth Wallet): the tx signature authenticates the worker; same `require_human` gate and one seat per ME ID |
 | `EnrollFor` | operator relays (or the worker) | Rebuilds the signed payload itself, verifies the worker's ADR-36 signature, then `require_human`: ACTIVE, KYC ≥ floor, canonical address. **One seat per ME ID** |
 | `ProposeRound` | operator | ≤ 50 batches; each needs a **receipt signed by the worker's session key** (low-S). Caps and escrow are checked; value moves to *pending* |
 | `ChallengeBatch` | requester | Inside the settlement window, rows cited, bond posted; value moves to *disputed* |
 | `Resolve` / `ResolveTimeout` | arbiter / anyone | Upheld: rejected, bond refunded. Dismissed: worker paid and gets the bond. No ruling in time: worker paid |
 | `FinalizeRound` | anyone | Pays every undisputed batch (fee to the collector, reward to the worker's **canonical** address; failures fall back to `Earnings`) and appends the round's Merkle root to the dataset |
 | `PayOut` | anyone | Pays held earnings, only to the worker's current canonical address |
+| `Claim` | the worker | From the wallet their ME ID is bound to *now* (after re-KYC): moves the seat there and pays held earnings |
 | `CloseCampaign` / `ForceClose` | requester / anyone after grace | Gold reveal checked against the commitment, refund, **certificate** with contract-computed counts and `dataset_root` |
+
+Queries include `can_enroll {cid, address}`, which runs the enrollment checks and returns a reason code (`no_me_id`, `kyc_too_low`, `stale_address`, `already_enrolled`, …) so apps can explain a refusal before opening the wallet.
 
 A randomized property test checks the conservation invariant after every step: every funded unit sits in exactly one bucket (available, pending, disputed, fee reserve, earnings, paid, fees, refunded).
 
@@ -66,12 +70,15 @@ You need:
 - Node 20+
 
 ```bash
-cargo test --workspace                     # unit tests, incl. CosmJS ADR-36 vectors
+cargo test --workspace                     # unit tests, incl. CosmJS ADR-36 and packages/proofs vectors
 rustup toolchain install 1.81.0 --profile minimal --target wasm32-unknown-unknown
 scripts/build-wasm.sh                      # → artifacts/{did_probe,humanloop}.wasm + checksums.txt
                                            #   (fails if the wasm contains float instructions, when wasm-tools is installed)
 
-cd scripts && npm install
+npm install                                # npm workspaces: packages/proofs, scripts
+npm test -w @humanloop/proofs              # encodings, signatures, verifier
+npm run vectors -w @humanloop/proofs       # regenerate packages/proofs/test-vectors/encodings.json
+cd scripts
 npm run vectors                            # regenerate packages/proofs/test-vectors/adr36.json
 ```
 

@@ -12,7 +12,10 @@ use crate::encoding::{
     accepted_root, dataset_root, enroll_payload, gold_commitment, merkle_root, receipt_hash,
     sha256,
 };
-use crate::msg::{BatchInput, EnrollPayloadResponse, ExecuteMsg, InstantiateMsg, NewCampaign, QueryMsg};
+use crate::msg::{
+    BatchInput, CanEnrollResponse, EnrollPayloadResponse, EnrollmentsResponse, ExecuteMsg,
+    InstantiateMsg, NewCampaign, QueryMsg, RoundsResponse,
+};
 use crate::state::{
     BatchStatus, Campaign, CampaignStatus, Certificate, ChallengeOutcome, RequesterStats, Round,
     TaskType, Timing,
@@ -752,6 +755,10 @@ fn arbiter_timeout_pays_the_worker_after_finalization() {
     );
     let c = campaign(&deps, 1);
     assert_eq!(c.dataset_roots.len(), 2, "the late batch gets its own root");
+    let r = round(&deps, 1);
+    assert!(r.batches[0].late, "settled after finalization");
+    assert!(!r.batches[1].late);
+    assert_eq!(c.dataset_roots[1], r.batches[0].accepted_root);
     assert_eq!(c.stats.tasks_credited, 20);
     assert_ledger(&deps);
 
@@ -805,6 +812,107 @@ fn stale_address_is_never_paid() {
         Err(ContractError::Gate(GateError::StaleAddress { .. }))
     ));
     assert_ledger(&deps);
+}
+
+#[test]
+fn rekyc_worker_claims_from_the_new_wallet() {
+    let w1 = worker(1);
+    let new_wallet = worker(9);
+    let mut deps = setup(&[(&w1, KycLevel::Two)]);
+    enroll(&mut deps, &w1).unwrap();
+    propose(&mut deps, T0 + 100, vec![batch(&w1, 1, 1, 5, 5, 0)]).unwrap();
+    deps.querier.rekyc(&w1.addr, &new_wallet.addr);
+    exec(&mut deps, T0 + 100 + WINDOW, STRANGER, ExecuteMsg::FinalizeRound { cid: 1, round: 1 }).unwrap();
+    assert_eq!(earnings(&deps, &w1.did).u128(), 5 * REWARD);
+
+    let claim = ExecuteMsg::Claim { cid: 1 };
+    // The old wallet is stale; someone without a seat has nothing to claim.
+    assert!(matches!(
+        exec(&mut deps, T0 + 300, &w1.addr, claim.clone()),
+        Err(ContractError::Gate(GateError::StaleAddress { .. }))
+    ));
+    let other = worker(2);
+    deps.querier.set_did(&other.addr, &other.did, &other.addr, KycLevel::Two, true);
+    assert!(matches!(
+        exec(&mut deps, T0 + 300, &other.addr, claim.clone()),
+        Err(ContractError::Unauthorized(_))
+    ));
+
+    let res = exec(&mut deps, T0 + 300, &new_wallet.addr, claim.clone()).unwrap();
+    assert_eq!(sends(&res), vec![(new_wallet.addr.clone(), 5 * REWARD)]);
+    assert_eq!(earnings(&deps, &w1.did).u128(), 0);
+    assert_ledger(&deps);
+    assert_eq!(exec(&mut deps, T0 + 300, &new_wallet.addr, claim), Err(ContractError::NothingToPay));
+
+    // The seat moved: the next round pays the new wallet directly.
+    propose(&mut deps, T0 + 400, vec![batch(&w1, 1, 2, 3, 3, 0)]).unwrap();
+    let res = exec(&mut deps, T0 + 400 + WINDOW, STRANGER, ExecuteMsg::FinalizeRound { cid: 1, round: 2 }).unwrap();
+    assert_eq!(sends(&res)[0], (new_wallet.addr.clone(), 3 * REWARD));
+    assert_ledger(&deps);
+}
+
+fn can_enroll(deps: &TestDeps, t: u64, address: &str) -> CanEnrollResponse {
+    from_json(
+        query(deps.as_ref(), env_at(t), QueryMsg::CanEnroll { cid: 1, address: address.into() }).unwrap(),
+    )
+    .unwrap()
+}
+
+#[test]
+fn can_enroll_explains_every_refusal() {
+    let (w1, w2, w3, w4) = (worker(1), worker(2), worker(3), worker(4));
+    let unverified = worker(5);
+    let mut deps = setup(&[(&w1, KycLevel::Two), (&w2, KycLevel::One)]);
+    deps.querier.set_did(&w3.addr, &w1.did, &w1.addr, KycLevel::Two, true);
+    deps.querier.set_did(&w4.addr, &w4.did, &w4.addr, KycLevel::Two, false);
+
+    let code = |deps: &TestDeps, t: u64, a: &str| can_enroll(deps, t, a).code;
+    let ok = can_enroll(&deps, T0, &w1.addr);
+    assert!(ok.ok);
+    assert_eq!((ok.did.as_deref(), ok.kyc_level, ok.min_kyc_level), (Some(w1.did.as_str()), Some(2), Some(2)));
+    assert_eq!(code(&deps, T0, &unverified.addr), "no_me_id");
+    assert_eq!(code(&deps, T0, &w2.addr), "kyc_too_low");
+    assert_eq!(code(&deps, T0, &w3.addr), "stale_address");
+    assert_eq!(code(&deps, T0, &w4.addr), "inactive");
+    assert_eq!(code(&deps, T0, "Me1NotNormalized"), "bad_address");
+    assert_eq!(code(&deps, DEADLINE + 1, &w1.addr), "enrollment_closed");
+    let missing: CanEnrollResponse = from_json(
+        query(deps.as_ref(), env_at(T0), QueryMsg::CanEnroll { cid: 9, address: w1.addr.clone() }).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(missing.code, "no_campaign");
+
+    enroll(&mut deps, &w1).unwrap();
+    let again = can_enroll(&deps, T0, &w1.addr);
+    assert_eq!((again.code.as_str(), again.enrollment_id), ("already_enrolled", Some(1)));
+
+    deps.querier.fail_with(Some("node unavailable"));
+    assert_eq!(code(&deps, T0, &w2.addr), "query_failed");
+    deps.querier.fail_with(None);
+
+    // The query and the transaction agree: a refusal really refuses.
+    let msg = ExecuteMsg::Enroll { cid: 1, session_pubkey: Binary::from(w2.session_pk.clone()), terms_hash: terms() };
+    assert!(exec(&mut deps, T0 + 10, &w2.addr, msg).is_err());
+}
+
+#[test]
+fn list_queries_page_through_enrollments_and_rounds() {
+    let (w1, w2) = (worker(1), worker(2));
+    let mut deps = setup(&[(&w1, KycLevel::Two), (&w2, KycLevel::Two)]);
+    enroll(&mut deps, &w1).unwrap();
+    enroll(&mut deps, &w2).unwrap();
+    propose(&mut deps, T0 + 100, vec![batch(&w1, 1, 1, 2, 2, 0)]).unwrap();
+    propose(&mut deps, T0 + 110, vec![batch(&w2, 2, 1, 2, 2, 0)]).unwrap();
+
+    let q = |m: QueryMsg| query(deps.as_ref(), env_at(T0), m).unwrap();
+    let all: EnrollmentsResponse = from_json(q(QueryMsg::Enrollments { cid: 1, start_after: None, limit: None })).unwrap();
+    assert_eq!(all.enrollments.iter().map(|e| e.enrollment_id).collect::<Vec<_>>(), vec![1, 2]);
+    let rest: EnrollmentsResponse = from_json(q(QueryMsg::Enrollments { cid: 1, start_after: Some(1), limit: Some(5) })).unwrap();
+    assert_eq!(rest.enrollments[0].did, w2.did);
+    let rounds: RoundsResponse = from_json(q(QueryMsg::Rounds { cid: 1, start_after: None, limit: Some(1) })).unwrap();
+    assert_eq!(rounds.rounds.len(), 1);
+    let rounds: RoundsResponse = from_json(q(QueryMsg::Rounds { cid: 1, start_after: Some(1), limit: None })).unwrap();
+    assert_eq!(rounds.rounds[0].round, 2);
 }
 
 // ───────────────────────────── closing ─────────────────────────────

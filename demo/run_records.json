@@ -133,6 +133,46 @@
         "cid": "1",
         "funded": "10500"
       }
+    },
+    {
+      "step": "humanloop: store code",
+      "ok": true,
+      "tx_hash": "2E4726A68475873DB280D1B153F5B21088689ACF21359E7A324107E838E31E7A",
+      "height": 5478498,
+      "gas_used": "20527161",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/2E4726A68475873DB280D1B153F5B21088689ACF21359E7A324107E838E31E7A",
+      "time": "2026-11-23T17:57:48.116Z",
+      "details": {
+        "code_id": 33,
+        "checksum": "fd1f712c4fc4d4c2c287ddcf995142cac60d7e5713b38677d05e30abec7a7944"
+      }
+    },
+    {
+      "step": "humanloop: instantiate (no admin)",
+      "ok": true,
+      "tx_hash": "B92BD8EFEF648280F6E853873D2398A99370B7D6BDEEB67E298F67CD04AE1349",
+      "height": 5478499,
+      "gas_used": "242937",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/B92BD8EFEF648280F6E853873D2398A99370B7D6BDEEB67E298F67CD04AE1349",
+      "time": "2026-11-23T17:57:51.859Z",
+      "details": {
+        "code_id": 33,
+        "contract": "me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx"
+      }
+    },
+    {
+      "step": "humanloop: create campaign 1",
+      "ok": true,
+      "tx_hash": "F6ED7AE5A4939C6F7F29764EF911E6EF068681F0B41560A7779ADC1EC8C1127C",
+      "height": 5478501,
+      "gas_used": "306457",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/F6ED7AE5A4939C6F7F29764EF911E6EF068681F0B41560A7779ADC1EC8C1127C",
+      "time": "2026-11-23T17:58:03.411Z",
+      "details": {
+        "contract": "me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx",
+        "cid": "1",
+        "funded": "21000"
+      }
     }
   ]
 }

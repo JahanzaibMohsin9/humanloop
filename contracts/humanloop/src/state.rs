@@ -204,6 +204,10 @@ pub struct BatchCredit {
     pub value: Uint128,
     pub status: BatchStatus,
     pub challenge: Option<Challenge>,
+    /// Credited after its round was finalized (a dispute settled late), so it
+    /// has its own entry in `dataset_roots` instead of being in the round root.
+    #[serde(default)]
+    pub late: bool,
 }
 
 #[cw_serde]

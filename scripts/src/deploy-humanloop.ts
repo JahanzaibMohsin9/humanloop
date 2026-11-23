@@ -11,7 +11,7 @@ import pako from "pako";
 import { MsgInstantiateContract, MsgStoreCode } from "cosmjs-types/cosmwasm/wasm/v1/tx";
 import { toUtf8 } from "@cosmjs/encoding";
 import { ROOT_DIR, formatMec } from "./config.js";
-import { eventAttr, record, saveDeployment, send, signingClient } from "./chain.js";
+import { eventAttr, loadDeployments, record, saveDeployment, send, signingClient } from "./chain.js";
 
 const FEE_BPS = 500; // 5% platform fee on top of rewards
 const MAX_ESCROW = "10000000000"; // 100 MEC per campaign (testnet cap)
@@ -66,7 +66,11 @@ record("humanloop: instantiate (no admin)", init, { code_id: codeId, contract })
 const info = await client.getContract(contract);
 console.log(`wasm admin: ${info.admin ? info.admin : "none ✓"}`);
 
+// Keep the previous deployment: its campaigns stay live on chain.
+const prev = loadDeployments().humanloop;
+if (prev) saveDeployment(`humanloop_${(prev.version as string | undefined) ?? "previous"}`, prev);
 saveDeployment("humanloop", {
+  version: process.argv[2] ?? "dev",
   code_id: codeId,
   address: contract,
   checksum,

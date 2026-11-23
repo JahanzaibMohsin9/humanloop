@@ -6,7 +6,8 @@ use cosmwasm_std::{
 };
 use cw_storage_plus::Bound;
 use me_id_gate::{
-    addr_from_pubkey, is_low_s, require_active_canonical, require_human, verify_adr36, KycLevel,
+    addr_from_pubkey, is_low_s, query_did, require_active_canonical, require_human, verify_adr36,
+    DidStatus, KycLevel,
 };
 
 use crate::encoding::{
@@ -15,8 +16,8 @@ use crate::encoding::{
 };
 use crate::error::ContractError;
 use crate::msg::{
-    BatchInput, CampaignsResponse, EnrollPayloadResponse, ExecuteMsg, InstantiateMsg, NewCampaign,
-    QueryMsg,
+    BatchInput, CampaignsResponse, CanEnrollResponse, EnrollPayloadResponse, EnrollmentsResponse,
+    ExecuteMsg, InstantiateMsg, NewCampaign, QueryMsg, RoundsResponse,
 };
 use crate::state::{
     BatchCredit, BatchStatus, Campaign, CampaignStatus, Certificate, Challenge, ChallengeOutcome,
@@ -155,6 +156,7 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> R
         }
         ExecuteMsg::FinalizeRound { cid, round } => finalize_round(deps, env, cid, round),
         ExecuteMsg::PayOut { cid, did } => pay_out(deps, cid, did),
+        ExecuteMsg::Claim { cid } => claim(deps, info, cid),
         ExecuteMsg::CloseCampaign {
             cid,
             gold_salt,
@@ -578,6 +580,7 @@ fn propose_round(
             value,
             status: BatchStatus::Pending,
             challenge: None,
+            late: false,
         });
     }
 
@@ -740,6 +743,7 @@ fn settle_dispute(
                 // Its round is already paid out: pay this batch now and give it
                 // its own dataset root.
                 b.status = BatchStatus::Accepted;
+                b.late = true;
                 let root = b.accepted_root.clone();
                 let msgs = credit_batches(deps.storage, &deps.querier, &mut c, vec![credit])?;
                 c.dataset_roots.push(root);
@@ -965,6 +969,47 @@ fn pay_out(deps: DepsMut, cid: u64, did: String) -> Res {
         .add_attribute("amount", amount))
 }
 
+/// The worker claims from the address their ME ID is bound to now. Moves the
+/// seat there (future payouts follow it) and pays any held earnings.
+fn claim(deps: DepsMut, info: MessageInfo, cid: u64) -> Res {
+    let mut c = load_campaign(deps.storage, cid)?;
+    let rec = require_active_canonical(&deps.querier, info.sender.as_str())?;
+    let mut e = ENROLLMENTS
+        .may_load(deps.storage, (cid, &rec.did))?
+        .ok_or_else(|| {
+            ContractError::Unauthorized(format!("ME ID {} has no seat in campaign {cid}", rec.did))
+        })?;
+    let amount = EARNINGS
+        .may_load(deps.storage, (cid, &rec.did))?
+        .unwrap_or_default();
+    let moved = e.address != info.sender;
+    if amount.is_zero() && !moved {
+        return Err(ContractError::NothingToPay);
+    }
+    let mut res = Response::new()
+        .add_attribute("action", "claim")
+        .add_attribute("cid", cid.to_string())
+        .add_attribute("did", rec.did.clone())
+        .add_attribute("address", info.sender.to_string())
+        .add_attribute("moved_from", if moved { e.address.as_str() } else { "" })
+        .add_attribute("amount", amount);
+    if moved {
+        e.address = info.sender.clone();
+        ENROLLMENTS.save(deps.storage, (cid, &rec.did), &e)?;
+    }
+    if !amount.is_zero() {
+        EARNINGS.remove(deps.storage, (cid, &rec.did));
+        c.ledger.earnings_outstanding -= amount;
+        c.ledger.paid_total += amount;
+        CAMPAIGNS.save(deps.storage, cid, &c)?;
+        res = res.add_message(BankMsg::Send {
+            to_address: info.sender.to_string(),
+            amount: vec![Coin::new(amount.u128(), c.denom)],
+        });
+    }
+    Ok(res)
+}
+
 #[allow(clippy::too_many_arguments)]
 fn close_campaign(
     deps: DepsMut,
@@ -1185,6 +1230,47 @@ pub fn query(deps: Deps, env: Env, msg: QueryMsg) -> StdResult<Binary> {
                     .unwrap_or_else(RequesterStats::default),
             )
         }
+        QueryMsg::CanEnroll { cid, address } => {
+            to_json_binary(&can_enroll(deps, &env, cid, &address))
+        }
+        QueryMsg::Enrollments {
+            cid,
+            start_after,
+            limit,
+        } => {
+            let limit = limit.unwrap_or(30).min(100) as usize;
+            let enrollments = ENROLLMENT_DIDS
+                .prefix(cid)
+                .range(
+                    deps.storage,
+                    start_after.map(Bound::exclusive),
+                    None,
+                    Order::Ascending,
+                )
+                .take(limit)
+                .map(|r| r.and_then(|(_, did)| ENROLLMENTS.load(deps.storage, (cid, &did))))
+                .collect::<StdResult<Vec<_>>>()?;
+            to_json_binary(&EnrollmentsResponse { enrollments })
+        }
+        QueryMsg::Rounds {
+            cid,
+            start_after,
+            limit,
+        } => {
+            let limit = limit.unwrap_or(5).min(10) as usize;
+            let rounds = ROUNDS
+                .prefix(cid)
+                .range(
+                    deps.storage,
+                    start_after.map(Bound::exclusive),
+                    None,
+                    Order::Ascending,
+                )
+                .take(limit)
+                .map(|r| r.map(|(_, round)| round))
+                .collect::<StdResult<Vec<_>>>()?;
+            to_json_binary(&RoundsResponse { rounds })
+        }
         QueryMsg::EnrollPayload {
             cid,
             session_pubkey,
@@ -1223,6 +1309,73 @@ pub fn query(deps: Deps, env: Env, msg: QueryMsg) -> StdResult<Binary> {
             .to_vec(),
         )),
     }
+}
+
+/// Same checks as `seat`, in the same order, reported instead of raised.
+fn can_enroll(deps: Deps, env: &Env, cid: u64, address: &str) -> CanEnrollResponse {
+    let r = CanEnrollResponse {
+        ok: false,
+        code: String::new(),
+        reason: String::new(),
+        did: None,
+        kyc_level: None,
+        min_kyc_level: None,
+        enrollment_id: None,
+    };
+    let deny = |mut r: CanEnrollResponse, code: &str, reason: String| {
+        r.code = code.into();
+        r.reason = reason;
+        r
+    };
+    if deps.api.addr_validate(address).is_err() {
+        return deny(r, "bad_address", format!("{address} is not a valid address"));
+    }
+    let c = match CAMPAIGNS.may_load(deps.storage, cid) {
+        Ok(Some(c)) => c,
+        _ => return deny(r, "no_campaign", format!("campaign {cid} does not exist")),
+    };
+    let mut r = CanEnrollResponse {
+        min_kyc_level: Some(c.min_kyc_level),
+        ..r
+    };
+    if c.status != CampaignStatus::Open {
+        return deny(r, "not_open", format!("campaign {cid} is closed"));
+    }
+    if env.block.time.seconds() > c.timing.deadline {
+        return deny(r, "enrollment_closed", "enrollment has closed".into());
+    }
+    let rec = match query_did(&deps.querier, address) {
+        Err(e) => return deny(r, "query_failed", e.to_string()),
+        Ok(None) => return deny(r, "no_me_id", format!("{address} has no ME ID")),
+        Ok(Some(rec)) => rec,
+    };
+    r.did = Some(rec.did.clone());
+    r.kyc_level = Some(rec.kyc_level.as_u8());
+    if rec.status != DidStatus::Active {
+        return deny(r, "inactive", format!("ME ID {} is not active", rec.did));
+    }
+    if rec.address != address {
+        return deny(
+            r,
+            "stale_address",
+            format!("ME ID {} now belongs to {}; use that wallet", rec.did, rec.address),
+        );
+    }
+    if let Ok(Some(e)) = ENROLLMENTS.may_load(deps.storage, (cid, &rec.did)) {
+        r.enrollment_id = Some(e.enrollment_id);
+        return deny(r, "already_enrolled", format!("ME ID {} is already enrolled", rec.did));
+    }
+    if rec.kyc_level.as_u8() < c.min_kyc_level {
+        let reason = format!(
+            "ME ID level {} is below this campaign's level {}",
+            rec.kyc_level.as_u8(),
+            c.min_kyc_level
+        );
+        return deny(r, "kyc_too_low", reason);
+    }
+    r.ok = true;
+    r.code = "ok".into();
+    r
 }
 
 // ─────────────────────────────── helpers ───────────────────────────────
