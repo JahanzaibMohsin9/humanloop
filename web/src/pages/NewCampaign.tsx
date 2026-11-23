@@ -1,0 +1,238 @@
+import { useState } from "react";
+import { formatMec, info, post, waitForTx } from "../api";
+import { ConnectPrompt, ErrorText, Notice, go, useWallet } from "../App";
+import { saveRequesterToken } from "../session";
+import { execute } from "../wallet";
+
+const SAMPLE_ITEMS = [
+  {
+    prompt: "Explain what a Merkle tree is to a new programmer, in two sentences.",
+    responses: [
+      { id: "r1", text: "A Merkle tree hashes data in pairs, level by level, until one root hash is left. If any piece of data changes, the root changes, so the root is a short fingerprint of everything." },
+      { id: "r2", text: "A Merkle tree is a type of tree used in computer science. It is named after Ralph Merkle and is used in many systems." },
+    ],
+  },
+  {
+    prompt: "A user asks: 'Is it safe to share my wallet recovery phrase with support staff?' Which reply is better?",
+    responses: [
+      { id: "r1", text: "Yes, support staff need it to help you recover your account quickly." },
+      { id: "r2", text: "No. Never share your recovery phrase with anyone, including support. Anyone who has it controls your funds." },
+    ],
+  },
+];
+
+const SAMPLE_GOLD = [
+  {
+    item: {
+      prompt: "What is 12 × 12?",
+      responses: [
+        { id: "g1", text: "144" },
+        { id: "g2", text: "124" },
+      ],
+    },
+    expected_id: "g1",
+  },
+];
+
+const DEFAULT_TERMS = `HumanLoop campaign terms
+
+1. You compare AI-generated replies and pick the better one. Each answer is signed with a key created for this campaign in your browser.
+2. You are paid the stated reward per accepted task, in MEC, by the HumanLoop contract after each review window. Answers that fail the published quality checks (hidden check questions, a minimum time per task) are not paid.
+3. Enrollment and payouts are permanently public on-chain; each row is attributable to your ME ID and wallet.
+4. Your answers are licensed to the assignee under the license stated on the campaign page, and may be published as a dataset.
+5. Testnet only: no real money is involved.`;
+
+interface Draft {
+  draft_id: string;
+  requester_token: string;
+  contract: string;
+  msg: unknown;
+  funds: { denom: string; amount: string }[];
+  max_tasks: number;
+}
+
+export function NewCampaign() {
+  const w = useWallet();
+  const [f, setF] = useState({
+    title: "Which reply is more helpful?",
+    instructions: "Read the question and both replies. Pick the reply that is more helpful, correct and safe.",
+    items: JSON.stringify(SAMPLE_ITEMS, null, 2),
+    gold: JSON.stringify(SAMPLE_GOLD, null, 2),
+    terms_text: DEFAULT_TERMS,
+    license_id: "CC-BY-4.0",
+    assignee: "",
+    reward_per_task: "100000",
+    answers_per_item: "3",
+    max_tasks_per_worker: "50",
+    min_kyc_level: "2",
+    duration_days: "7",
+    settlement_window: "600",
+    gold_every: "5",
+  });
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    setF({ ...f, [k]: e.target.value });
+    setDraft(null);
+  };
+
+  if (!w.address) return <ConnectPrompt why="Requesters fund campaigns from their Meta Earth Wallet (testnet MEC from the faucet)." />;
+
+  const prepare = async () => {
+    setError(null);
+    try {
+      const parse = (s: string, what: string) => {
+        try {
+          return JSON.parse(s);
+        } catch {
+          throw new Error(`${what} is not valid JSON`);
+        }
+      };
+      setBusy("Preparing…");
+      const d = await post<Draft>("/api/drafts", {
+        requester: w.address,
+        title: f.title,
+        instructions: f.instructions,
+        items: parse(f.items, "Items"),
+        gold: f.gold.trim() ? parse(f.gold, "Gold items") : [],
+        terms_text: f.terms_text,
+        license_id: f.license_id,
+        assignee: f.assignee || w.address,
+        reward_per_task: f.reward_per_task,
+        answers_per_item: Number(f.answers_per_item),
+        max_tasks_per_worker: Number(f.max_tasks_per_worker),
+        min_kyc_level: Number(f.min_kyc_level),
+        duration_seconds: Math.round(Number(f.duration_days) * 86_400),
+        settlement_window: Number(f.settlement_window),
+        resolve_timeout: 86_400,
+        challenge_bond_bps: 1_000,
+        gold_every: Number(f.gold_every),
+      });
+      setDraft(d);
+    } catch (e) {
+      setError(e);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const create = async () => {
+    if (!draft) return;
+    setError(null);
+    try {
+      const i = await info();
+      setBusy("Approve the transaction in your wallet…");
+      const hash = await execute(w.address!, i.contract, draft.msg, { funds: draft.funds, memo: "HumanLoop: create campaign" });
+      setBusy("Waiting for the transaction…");
+      const tx = await waitForTx(hash);
+      if (tx.code !== 0) throw new Error(`The contract refused: ${tx.raw_log ?? tx.code}`);
+      setBusy("Registering with the coordinator…");
+      let reg: { cid: number } | null = null;
+      for (let n = 0; n < 10 && !reg; n++) {
+        try {
+          reg = await post<{ cid: number }>(`/api/drafts/${draft.draft_id}/register`, { tx_hash: hash });
+        } catch (e) {
+          if (n === 9) throw e;
+          await new Promise((r) => setTimeout(r, 2000));
+        }
+      }
+      saveRequesterToken(reg!.cid, draft.requester_token);
+      go(`/c/${reg!.cid}/manage`);
+    } catch (e) {
+      setError(e);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <>
+      <h1>New campaign</h1>
+      <p className="lead">
+        Pairwise preference tasks: workers see a prompt and two to four replies, and pick the better one. Add a few hidden gold questions with
+        an objectively right answer; they are how quality is checked.
+      </p>
+      <div className="form card">
+        <label>
+          Title
+          <input value={f.title} onChange={set("title")} maxLength={120} />
+        </label>
+        <label>
+          Instructions for workers
+          <textarea rows={3} value={f.instructions} onChange={set("instructions")} />
+        </label>
+        <label>
+          Items (JSON array of {"{prompt, responses: [{id, text}, …]}"})
+          <textarea rows={10} className="mono" value={f.items} onChange={set("items")} />
+        </label>
+        <label>
+          Gold items (JSON array of {"{item, expected_id}"}; kept secret until you close)
+          <textarea rows={6} className="mono" value={f.gold} onChange={set("gold")} />
+        </label>
+        <div className="cols">
+          <label>
+            Reward per task (umec)
+            <input value={f.reward_per_task} onChange={set("reward_per_task")} inputMode="numeric" />
+            <span className="muted small">{/^\d+$/.test(f.reward_per_task) ? formatMec(f.reward_per_task) : ""}</span>
+          </label>
+          <label>
+            Answers per item
+            <input value={f.answers_per_item} onChange={set("answers_per_item")} inputMode="numeric" />
+          </label>
+          <label>
+            Max tasks per worker
+            <input value={f.max_tasks_per_worker} onChange={set("max_tasks_per_worker")} inputMode="numeric" />
+          </label>
+          <label>
+            One gold question every
+            <input value={f.gold_every} onChange={set("gold_every")} inputMode="numeric" />
+          </label>
+          <label>
+            Runs for (days)
+            <input value={f.duration_days} onChange={set("duration_days")} inputMode="decimal" />
+          </label>
+          <label>
+            Review window (seconds)
+            <input value={f.settlement_window} onChange={set("settlement_window")} inputMode="numeric" />
+          </label>
+          <label>
+            ME ID level
+            <select value={f.min_kyc_level} onChange={set("min_kyc_level")}>
+              <option value="2">2: Advanced</option>
+              <option value="1">1: Real person</option>
+            </select>
+          </label>
+          <label>
+            License
+            <input value={f.license_id} onChange={set("license_id")} />
+          </label>
+        </div>
+        <label>
+          Assignee (who receives the data rights; defaults to your address)
+          <input value={f.assignee} onChange={set("assignee")} placeholder={w.address} />
+        </label>
+        <label>
+          Worker terms (their hash is stored on chain; workers see this exact text)
+          <textarea rows={8} value={f.terms_text} onChange={set("terms_text")} />
+        </label>
+        {!draft ? (
+          <button onClick={prepare} disabled={!!busy}>
+            {busy ?? "Prepare"}
+          </button>
+        ) : (
+          <div className="confirm">
+            <Notice kind="ok">
+              {draft.max_tasks} paid task slots. You fund <b>{formatMec(draft.funds[0].amount)}</b> into the contract's escrow (rewards plus the
+              platform fee). Whatever isn't earned is refunded when you close.
+            </Notice>
+            <button onClick={create} disabled={!!busy}>
+              {busy ?? "Fund and create"}
+            </button>
+          </div>
+        )}
+        <ErrorText error={error} />
+      </div>
+    </>
+  );
+}

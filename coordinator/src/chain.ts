@@ -57,6 +57,7 @@ export interface BatchInput {
 export interface TxSummary {
   hash: string;
   code: number;
+  raw_log?: string;
   sender?: string;
   wasm: Record<string, string>;
 }
@@ -192,7 +193,7 @@ export async function liveChain(cfg: Config): Promise<Chain> {
         if (ev.type !== "wasm") continue;
         for (const a of ev.attributes) if (!(a.key in wasm)) wasm[a.key] = a.value;
       }
-      return { hash, code: t.code, sender: tx?.body?.messages?.[0]?.sender, wasm };
+      return { hash, code: t.code, raw_log: t.code ? t.raw_log : undefined, sender: tx?.body?.messages?.[0]?.sender, wasm };
     },
     async proposeRound(cid, batches) {
       const res = await exec({ propose_round: { cid, batches } }, `HumanLoop: round for campaign ${cid}`);

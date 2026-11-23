@@ -9,7 +9,7 @@ HumanLoop is a marketplace for human judgment (preference pairs, evaluations and
 - every answer is signed by that person's key
 - every dataset ships with a certificate that anyone can check
 
-> **Status: early development.** The ME ID gate library and the core `humanloop` contract are done and **live on testnet** (immutable, no wasm admin). Spike 1 passed: the contract reads ME IDs in-contract and verifies wallet signatures on chain (`deployments/testnet.json`, `demo/run_records.json`). The shared proofs package (TypeScript encodings, row signatures, dataset verifier) is done and checked against the contract with cross-language test vectors. The coordinator and web app are next.
+> **Status: early development.** The ME ID gate library and the core `humanloop` contract are done and **live on testnet** (immutable, no wasm admin). Spike 1 passed: the contract reads ME IDs in-contract and verifies wallet signatures on chain (`deployments/testnet.json`, `demo/run_records.json`). The shared proofs package, the coordinator and the web app (worker, requester, certificate and verifier pages) are built and tested end to end against an in-memory contract. Next: a full testnet run with real ME IDs.
 
 ## Network
 
@@ -27,7 +27,9 @@ contracts/
   humanloop/    the marketplace contract: campaigns, ME ID-gated enrollment, receipts, disputes, payouts, certificate
   did-probe/    Spike 1 contract: exercises me-id-gate on testnet, one seat per ME ID
 packages/
-  proofs/       cross-language test vectors (ADR-36, encodings)
+  proofs/       TypeScript: encodings, Merkle, session signatures, dataset verifier; cross-language test vectors
+coordinator/    Fastify + SQLite service: tasks, QA, worker receipts, payout rounds, exports
+web/            Vite + React app: worker, requester, certificate and verifier pages (Meta Earth Wallet)
 scripts/        TypeScript tooling: keygen, deploy, probe, status, vectors
 deployments/    deployed code IDs and contract addresses (testnet)
 demo/           run records (tx hashes) for the submission
@@ -107,6 +109,24 @@ npm run hl -- show <cid>
 ```
 
 Every transaction is appended to `demo/run_records.json`.
+
+### Run the app
+
+```bash
+npm install
+npm run build -w @humanloop/web            # → web/dist, served by the coordinator
+npm run start -w @humanloop/coordinator    # http://localhost:8787
+```
+
+The coordinator uses the deployed contract from `deployments/testnet.json` and the operator key `DEPLOYER_MNEMONIC` from `scripts/.env` (or `HL_CONTRACT` / `OPERATOR_MNEMONIC` in `coordinator/.env`). For development, run `npm run dev -w @humanloop/web` too; it proxies `/api` to the coordinator.
+
+How a campaign runs:
+1. **Requester** fills in items, hidden gold items and worker terms. The coordinator computes `item_root`, the terms hash and the gold commitment; the requester's wallet funds `create_campaign`.
+2. **Worker** connects the Meta Earth Wallet. `can_enroll` explains any refusal (no ME ID, level too low, …) before the wallet opens. The browser checks the terms against the on-chain hash, creates a per-campaign session key, and the wallet sends `enroll`.
+3. Each answer is signed by the session key over the task id, the chosen response id and the order the responses were shown in. Every coordinator request is signed by that key too.
+4. Every few answers the coordinator seals a batch. The worker's browser re-checks every row against what it signed, recomputes the batch root and signs a receipt.
+5. The coordinator proposes receipted batches in a round. The requester can review rows with QA signals (gold hit rate, time, agreement) and challenge with a bond. After the window, `finalize_round` pays workers directly.
+6. The requester closes: the gold set is revealed and checked against its commitment, unused escrow is refunded, and the contract writes the certificate. The audit bundle and a DPO-format JSONL export are published, and anyone can verify the bundle in the browser on the certificate page.
 
 ### Fees on ME testnet
 

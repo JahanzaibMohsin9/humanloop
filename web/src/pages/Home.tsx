@@ -1,0 +1,160 @@
+import { useEffect, useState } from "react";
+import { Campaign, CanEnroll, formatMec, get } from "../api";
+import { ErrorText, useWallet } from "../App";
+
+export const FAUCET = "https://www.mec.me/en-US/faucet";
+
+export function Home() {
+  const [campaigns, setCampaigns] = useState<Campaign[] | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  useEffect(() => {
+    get<Campaign[]>("/api/campaigns").then(setCampaigns, setError);
+  }, []);
+  const open = campaigns?.filter((c) => c.status === "open") ?? [];
+  const closed = campaigns?.filter((c) => c.status !== "open") ?? [];
+
+  return (
+    <>
+      <section className="hero">
+        <h1>Human judgment you can verify.</h1>
+        <p>
+          HumanLoop collects AI feedback (preference votes) where <b>every row is signed by a verified unique human</b>. The contract checks
+          each worker's ME ID itself, pays only for work the worker confirmed, and publishes a certificate anyone can re-check.
+        </p>
+      </section>
+
+      <JudgePanel firstOpen={open[0]} />
+
+      <h2>Open campaigns</h2>
+      <ErrorText error={error} />
+      {campaigns === null && !error && <p className="muted">Loading…</p>}
+      {campaigns && !open.length && <p className="muted">No open campaigns right now.</p>}
+      <div className="grid">
+        {open.map((c) => (
+          <CampaignCard key={c.cid} c={c} />
+        ))}
+      </div>
+
+      {closed.length > 0 && (
+        <>
+          <h2>Closed campaigns</h2>
+          <div className="grid">
+            {closed.map((c) => (
+              <CampaignCard key={c.cid} c={c} />
+            ))}
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+
+function CampaignCard({ c }: { c: Campaign }) {
+  const done = c.stats.tasks_credited ?? 0;
+  return (
+    <div className="card campaign">
+      <div className="row between">
+        <span className={`pill ${c.status}`}>{c.status}</span>
+        <span className="muted small">#{c.cid}</span>
+      </div>
+      <h3>{c.title}</h3>
+      <p className="muted clamp">{c.instructions || "Compare two AI replies and pick the better one."}</p>
+      <dl className="facts">
+        <div>
+          <dt>Pay per task</dt>
+          <dd>{formatMec(c.reward_per_task)}</dd>
+        </div>
+        <div>
+          <dt>Paid tasks</dt>
+          <dd>
+            {done} / {c.max_tasks}
+          </dd>
+        </div>
+        <div>
+          <dt>Workers</dt>
+          <dd>{c.stats.n_unique_humans ?? 0} verified</dd>
+        </div>
+        <div>
+          <dt>ME ID level</dt>
+          <dd>≥ {c.min_kyc_level}</dd>
+        </div>
+      </dl>
+      <div className="row gap">
+        {c.status === "open" ? (
+          <a className="button" href={`#/c/${c.cid}`}>
+            Work on it
+          </a>
+        ) : (
+          <a className="button" href={`#/cert/${c.cid}`}>
+            Certificate
+          </a>
+        )}
+        <a className="button ghost" href={`#/cert/${c.cid}`}>
+          On-chain record
+        </a>
+      </div>
+    </div>
+  );
+}
+
+/** "Try it as a judge": a live checklist for evaluators using their own testnet accounts. */
+function JudgePanel({ firstOpen }: { firstOpen?: Campaign }) {
+  const w = useWallet();
+  const [check, setCheck] = useState<CanEnroll | null>(null);
+  useEffect(() => {
+    setCheck(null);
+    if (w.address && firstOpen) get<CanEnroll>(`/api/campaigns/${firstOpen.cid}/can-enroll?address=${w.address}`).then(setCheck, () => setCheck(null));
+  }, [w.address, firstOpen?.cid]);
+
+  const hasId = check ? check.code !== "no_me_id" && check.code !== "query_failed" : null;
+  const levelOk = check?.kyc_level != null && check.min_kyc_level != null ? check.kyc_level >= check.min_kyc_level : null;
+  const steps: Array<[string, boolean | null, React.ReactNode]> = [
+    ["Meta Earth Wallet installed", w.installed, w.installed === false && "Install the extension, then switch it to testnet."],
+    ["Wallet connected", !!w.address, !w.address && w.installed && <button className="small" onClick={w.connect}>Connect</button>],
+    [
+      "ME ID found for this wallet",
+      w.address ? hasId : null,
+      w.address && hasId === false && (
+        <span>
+          Get a testnet ME ID at the{" "}
+          <a href={FAUCET} target="_blank" rel="noreferrer">
+            ME faucet
+          </a>{" "}
+          (choose Advanced verification), using this exact address.
+        </span>
+      ),
+    ],
+    [
+      `ME ID level ≥ ${check?.min_kyc_level ?? 2} (Advanced)`,
+      w.address && hasId ? levelOk : null,
+      levelOk === false && "Upgrade to Advanced verification at the faucet.",
+    ],
+  ];
+  return (
+    <details className="card judge" open={!w.address}>
+      <summary>
+        <b>Try it as a judge</b> <span className="muted">· about 5 minutes with your own testnet wallet</span>
+      </summary>
+      <ol className="checklist">
+        {steps.map(([label, ok, help]) => (
+          <li key={label} className={ok === true ? "ok" : ok === false ? "bad" : ""}>
+            <span className="mark">{ok === true ? "✓" : ok === false ? "✗" : "·"}</span>
+            <span>
+              {label}
+              {help && <div className="help">{help}</div>}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p className="muted small">
+        Then open a campaign, read the terms and enroll: one transaction from your wallet (fee about 0.0001 MEC; the faucet gives 2 MEC a
+        day). Answer a few tasks; confirm your batch; you are paid automatically after the review window. Optionally create your own small
+        campaign as a requester.
+      </p>
+      <p className="muted small">
+        On testnet, ME IDs come from ME's self-serve faucet and are simulated (no real identity check). On mainnet the same contract query
+        reads real KYC.
+      </p>
+    </details>
+  );
+}

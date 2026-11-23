@@ -5,6 +5,7 @@
   "workspaces": [
     "packages/proofs",
     "coordinator",
+    "web",
     "scripts"
   ],
   "scripts": {

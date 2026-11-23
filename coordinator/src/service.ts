@@ -356,6 +356,7 @@ export class Coordinator {
       min_kyc_level: c.min_kyc_level,
       deadline: c.timing.deadline,
       settlement_window: c.timing.settlement_window,
+      challenge_bond_bps: c.challenge_bond_bps,
       terms_hash: c.terms_hash,
       terms_text: spec.terms_text,
       license_id: spec.license_id,

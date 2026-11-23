@@ -71,6 +71,13 @@ export async function buildServer(svc: Coordinator, opts: ServerOptions = {}) {
 
   // Public
   app.get("/api/terms/:hash", async (req, reply) => reply.type("text/plain; charset=utf-8").send(svc.terms((req.params as { hash: string }).hash)));
+  app.get("/api/tx/:hash", async (req) => {
+    const hash = (req.params as { hash: string }).hash;
+    if (!/^[0-9A-Fa-f]{64}$/.test(hash)) throw new HttpError(400, "bad_tx", "bad tx hash");
+    const t = await svc.chain.tx(hash.toUpperCase());
+    if (!t) throw new HttpError(404, "tx_not_found", "not on chain yet");
+    return t;
+  });
   app.get("/api/campaigns", async () => svc.listCampaigns());
   app.get("/api/campaigns/:cid", async (req) => svc.campaign(cidOf(req)));
   app.get("/api/campaigns/:cid/can-enroll", async (req) => {

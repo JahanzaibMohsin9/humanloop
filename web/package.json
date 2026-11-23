@@ -1,0 +1,25 @@
+{
+  "name": "@humanloop/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "HumanLoop web app: worker, requester and certificate pages. Talks to the Meta Earth Wallet (window.meWallet) and the coordinator.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@humanloop/proofs": "0.1.0",
+    "react": "19.1.10",
+    "react-dom": "19.1.10"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.17",
+    "@types/react-dom": "19.1.11",
+    "@vitejs/plugin-react": "5.2.0",
+    "typescript": "5.6.3",
+    "vite": "7.3.8"
+  }
+}
