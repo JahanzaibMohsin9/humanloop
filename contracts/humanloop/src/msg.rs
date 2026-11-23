@@ -77,6 +77,13 @@ pub enum ExecuteMsg {
         expiry: u64,
         signature: Binary,
     },
+    /// The worker enrolls with their own transaction (wallets without
+    /// `signArbitrary`, e.g. the Meta Earth Wallet). Costs the worker one tx fee.
+    Enroll {
+        cid: u64,
+        session_pubkey: Binary,
+        terms_hash: HexBinary,
+    },
     /// Operator only; at most 50 batches.
     ProposeRound { cid: u64, batches: Vec<BatchInput> },
     /// Requester only, inside the settlement window, with a bond.

@@ -9,9 +9,9 @@
     "deployed_at": "2026-11-23T12:58:02.801Z"
   },
   "humanloop": {
-    "code_id": 30,
-    "address": "me1sne233efn7frdlacyktgtygvs0zye8y37yesv8s87rkptq6efhtsgvslxy",
-    "checksum": "d76b3b55545bb2e87a93f55b5bfc8cbc59ec3a73ce5ee00103c30967d0b93af3",
+    "code_id": 31,
+    "address": "me1upp6z6ygqxwvres4w3vy7qa2q9vr3rlp3w2w9glxgeylux3ff8fs26xs75",
+    "checksum": "e4b16e8396372e73fa8ae1d6c43822ebafa2dd37a8d1c73d6a8640fb177ebe00",
     "admin": null,
     "config": {
       "config_owner": "me14akurksy4hmqn7txvr34gq8lkvkkrec47x5mz7",
@@ -23,8 +23,8 @@
         "me14akurksy4hmqn7txvr34gq8lkvkkrec47x5mz7"
       ]
     },
-    "store_tx": "691E698B8E82EDD930794A874D01ADD6C947CCE06F0AAC064CF8328DC8E1E7E5",
-    "instantiate_tx": "AC77880541AA20FD4622A6240AD3CB84D611C0FDF29533C34ABC89C246125769",
-    "deployed_at": "2026-11-23T14:05:05.092Z"
+    "store_tx": "217C7EA20117DFE76BFBE1BCD42115249230659BC0AB60A9F4569DD6EC16DE8A",
+    "instantiate_tx": "FDEAB737465DBEEC6468D072ACEE552D07197D6264BD1B71D68E73D83A14BAB1",
+    "deployed_at": "2026-11-23T14:53:11.318Z"
   }
 }

@@ -119,6 +119,11 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> R
             expiry,
             signature,
         ),
+        ExecuteMsg::Enroll {
+            cid,
+            session_pubkey,
+            terms_hash,
+        } => enroll_self(deps, env, info, cid, session_pubkey, terms_hash),
         ExecuteMsg::ProposeRound { cid, batches } => propose_round(deps, env, info, cid, batches),
         ExecuteMsg::ChallengeBatch {
             cid,
@@ -338,7 +343,7 @@ fn enroll_for(
     expiry: u64,
     signature: Binary,
 ) -> Res {
-    let mut c = load_open(deps.storage, cid)?;
+    let c = load_open(deps.storage, cid)?;
     let worker = addr_from_pubkey(&worker_pubkey)?;
     if info.sender != c.operator && info.sender.as_str() != worker {
         return Err(ContractError::Unauthorized(
@@ -346,9 +351,6 @@ fn enroll_for(
         ));
     }
     let now = env.block.time.seconds();
-    if now > c.timing.deadline {
-        return Err(ContractError::TooLate("enrollment has closed".into()));
-    }
     if expiry < now {
         return Err(ContractError::TooLate("the enrollment signature has expired".into()));
     }
@@ -358,14 +360,7 @@ fn enroll_for(
     if !valid_nonce(&nonce) {
         return Err(ContractError::Invalid("nonce must be 8–64 of [A-Za-z0-9_-]".into()));
     }
-    if session_pubkey.len() != 33 || !matches!(session_pubkey[0], 0x02 | 0x03) {
-        return Err(ContractError::Invalid(
-            "session_pubkey must be a 33-byte compressed key".into(),
-        ));
-    }
-    if terms_hash != c.terms_hash {
-        return Err(ContractError::TermsMismatch);
-    }
+    check_session_and_terms(&c, &session_pubkey, &terms_hash)?;
 
     // The contract rebuilds what the worker signed; nothing is taken on trust
     // from the relayer.
@@ -385,6 +380,56 @@ fn enroll_for(
         payload.as_bytes(),
         &signature,
     )?;
+    seat(deps, c, now, worker, session_pubkey, "relayed")
+}
+
+/// The worker enrolls with their own transaction: the transaction signature
+/// authenticates them, so no separate message signature is needed. This is the
+/// path for wallets without `signArbitrary`, such as the Meta Earth Wallet.
+fn enroll_self(
+    deps: DepsMut,
+    env: Env,
+    info: MessageInfo,
+    cid: u64,
+    session_pubkey: Binary,
+    terms_hash: HexBinary,
+) -> Res {
+    let c = load_open(deps.storage, cid)?;
+    check_session_and_terms(&c, &session_pubkey, &terms_hash)?;
+    let now = env.block.time.seconds();
+    seat(deps, c, now, info.sender.into_string(), session_pubkey, "self")
+}
+
+fn check_session_and_terms(
+    c: &Campaign,
+    session_pubkey: &Binary,
+    terms_hash: &HexBinary,
+) -> Result<(), ContractError> {
+    if session_pubkey.len() != 33 || !matches!(session_pubkey[0], 0x02 | 0x03) {
+        return Err(ContractError::Invalid(
+            "session_pubkey must be a 33-byte compressed key".into(),
+        ));
+    }
+    if *terms_hash != c.terms_hash {
+        return Err(ContractError::TermsMismatch);
+    }
+    Ok(())
+}
+
+/// Gives `worker` a seat once its ME ID passes the gate: ACTIVE, KYC level >=
+/// the campaign floor, canonical address, and no seat yet for that DID.
+fn seat(
+    deps: DepsMut,
+    mut c: Campaign,
+    now: u64,
+    worker: String,
+    session_pubkey: Binary,
+    via: &str,
+) -> Res {
+    let cid = c.id;
+    if now > c.timing.deadline {
+        return Err(ContractError::TooLate("enrollment has closed".into()));
+    }
     let level = KycLevel::from_u8(c.min_kyc_level)
         .ok_or_else(|| ContractError::Invalid("bad min_kyc_level".into()))?;
     let record = require_human(&deps.querier, &worker, level)?;
@@ -413,6 +458,7 @@ fn enroll_for(
     CAMPAIGNS.save(deps.storage, cid, &c)?;
     Ok(Response::new()
         .add_attribute("action", "enroll")
+        .add_attribute("via", via)
         .add_attribute("cid", cid.to_string())
         .add_attribute("enrollment_id", enrollment_id.to_string())
         .add_attribute("did", record.did)

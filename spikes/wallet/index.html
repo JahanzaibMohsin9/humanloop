@@ -9,69 +9,63 @@
   @media (prefers-color-scheme: dark) { :root { --bg:#151514; --fg:#ececea; --muted:#a3a39d; --card:#1e1e1c; --line:#333330; --ok:#4ade80; --bad:#f87171; --accent:#7c9bff; } }
   body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 system-ui, sans-serif; }
   main { max-width:760px; margin:0 auto; padding:24px 16px 64px; }
-  h1 { font-size:22px; margin:0 0 4px; } p.sub { color:var(--muted); margin:0 0 20px; }
+  h1 { font-size:22px; margin:0 0 4px; } p.sub { color:var(--muted); margin:0 0 16px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:14px; }
-  .card h2 { font-size:15px; margin:0 0 8px; }
+  .card h2 { font-size:15px; margin:0 0 6px; }
+  .card p { margin:0 0 10px; color:var(--muted); font-size:14px; }
   button { font:inherit; padding:8px 14px; border-radius:8px; border:1px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; }
   button:disabled { opacity:.45; cursor:not-allowed; }
-  select { font:inherit; padding:7px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--fg); }
-  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .out { margin-top:8px; word-break:break-all; }
   .ok { color:var(--ok); font-weight:600; } .bad { color:var(--bad); font-weight:600; }
+  details { margin-top:8px; } summary { cursor:pointer; color:var(--muted); }
   pre { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px; overflow:auto; font-size:12px; white-space:pre-wrap; word-break:break-all; max-height:320px; }
 </style>
 </head>
 <body>
 <main>
   <h1>HumanLoop · wallet spike</h1>
-  <p class="sub">Tests whether the wallet can connect to ME testnet and sign a HumanLoop enrollment. Every result goes to the local test server, which verifies it, including through the contract on chain. Nothing here sends a transaction or spends MEC.</p>
+  <p class="sub">Tests the Meta Earth Wallet with the HumanLoop contract on ME testnet. Each result goes to the local test server, which checks it on chain.</p>
 
   <div class="card">
-    <h2>1. Wallets found in this browser</h2>
-    <div id="found">Looking…</div>
+    <h2>Wallets found in this browser</h2>
+    <div id="found" class="out">Looking…</div>
   </div>
 
   <div class="card">
-    <h2>2. Connect to Meta Earth testnet</h2>
-    <div class="row"><select id="provider"></select><button id="connect" disabled>Connect</button></div>
-    <div id="connected"></div>
+    <h2>1. Connect the Meta Earth Wallet</h2>
+    <p>The wallet asks you to approve this site and pick an address. Pick the testnet wallet you made.</p>
+    <button id="meConnect" disabled>Connect Meta Earth Wallet</button>
+    <div id="meConnected" class="out"></div>
   </div>
 
   <div class="card">
-    <h2>3. Sign a HumanLoop enrollment (campaign 1)</h2>
-    <p class="sub" style="margin:0 0 8px">The wallet shows a message to sign. It's free and sends nothing.</p>
-    <button id="sign" disabled>Sign enrollment</button>
-    <div id="signed"></div>
+    <h2>2. Create a small campaign (requester)</h2>
+    <p>A real transaction: it locks 0.0000525 MEC in a 5-task test campaign, plus the network fee (about 0.0001 MEC). Approve it in the wallet.</p>
+    <button id="meCreate" disabled>Create test campaign</button>
+    <div id="meCreated" class="out"></div>
   </div>
 
   <div class="card">
-    <h2>Log</h2>
+    <h2>3. Enroll as a worker</h2>
+    <p>Your wallet has no testnet ME ID yet, so the contract should <b>refuse</b> this with "has no ME ID". That refusal proves the full path works. The wallet may show it as a failed transaction or a failed fee estimate.</p>
+    <button id="meEnroll" disabled>Enroll</button>
+    <div id="meEnrolled" class="out"></div>
+  </div>
+
+  <details>
+    <summary>Log</summary>
     <pre id="log"></pre>
-  </div>
+  </details>
 </main>
 <script>
-const CHAIN_ID = "mechain_400-1";
-const CHAIN_INFO = {
-  chainId: CHAIN_ID, chainName: "Meta Earth Testnet",
-  rpc: "https://beta-hub-26657.explorer-testnet.me", rest: "https://beta-hub-1317.explorer-testnet.me",
-  bip44: { coinType: 118 },
-  bech32Config: { bech32PrefixAccAddr: "me", bech32PrefixAccPub: "mepub", bech32PrefixValAddr: "mevaloper",
-    bech32PrefixValPub: "mevaloperpub", bech32PrefixConsAddr: "mevalcons", bech32PrefixConsPub: "mevalconspub" },
-  currencies: [{ coinDenom: "MEC", coinMinimalDenom: "umec", coinDecimals: 8 }],
-  stakeCurrency: { coinDenom: "MEC", coinMinimalDenom: "umec", coinDecimals: 8 },
-  feeCurrencies: [{ coinDenom: "MEC", coinMinimalDenom: "umec", coinDecimals: 8, gasPriceStep: { low: 0.05, average: 0.1, high: 0.2 } }],
-};
-const NAMES = ["metaearth", "metaEarth", "MetaEarth", "meWallet", "mewallet", "MEWallet", "metaearthWallet", "metaEarthWallet", "mechain",
-  "keplr", "leap", "cosmostation", "ethereum", "okxwallet", "bitkeep", "trustwallet", "station", "xfi"];
-const OWN_GLOBALS = ["CHAIN_ID", "CHAIN_INFO", "NAMES", "OWN_GLOBALS", "$", "log", "b64", "safe", "report", "describe", "state", "discover", "connect", "sign", "methodsOf"];
 const $ = (id) => document.getElementById(id);
 const log = (msg, obj) => { $("log").textContent += msg + (obj === undefined ? "" : " " + JSON.stringify(obj, null, 1)) + "\n"; };
-const b64 = (u8) => btoa(String.fromCharCode(...new Uint8Array(u8)));
-const safe = (v) => JSON.parse(JSON.stringify(v, (k, x) => (x instanceof Uint8Array ? { base64: b64(x) } : x)));
-const state = { provider: null, address: null };
+const errText = (e) => (e && e.message) || (typeof e === "object" ? JSON.stringify(e) : String(e));
+const state = { address: null, cid: null };
 
 async function report(step, data) {
   try {
-    const r = await fetch("/report", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ step, data: safe(data) }) });
+    const r = await fetch("/report", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ step, data }) });
     return await r.json();
   } catch (e) {
     log("could not reach the test server: " + e);
@@ -79,98 +73,105 @@ async function report(step, data) {
   }
 }
 
-function describe(o) {
-  const own = Object.keys(o).slice(0, 50);
-  let proto = [];
-  try { proto = Object.getOwnPropertyNames(Object.getPrototypeOf(o) || {}).filter((k) => k !== "constructor").slice(0, 80); } catch (e) {}
-  const flags = Object.keys(o).filter((k) => /^is[A-Z]/.test(k) && o[k] === true);
-  return { own, proto, flags };
-}
-const methodsOf = (f) => f.own.concat(f.proto);
-
-async function discover() {
-  const found = NAMES.filter((n) => { try { return !!window[n]; } catch (e) { return false; } })
-    .map((n) => Object.assign({ name: n }, describe(window[n])));
-  const frame = document.createElement("iframe");
-  frame.style.display = "none";
-  document.body.appendChild(frame);
-  const clean = new Set(Object.getOwnPropertyNames(frame.contentWindow));
-  const injected = Object.getOwnPropertyNames(window).filter((k) => !clean.has(k) && !OWN_GLOBALS.includes(k));
-  frame.remove();
-  await report("discover", { found, injected, userAgent: navigator.userAgent });
-  log("wallet objects:", found.map((f) => f.name));
-  log("other injected globals:", injected);
-  $("found").innerHTML = found.length
-    ? found.map((f) => {
-        const m = methodsOf(f).filter((k) => /enable|getKey|signArbitrary|sign|request|suggest/i.test(k));
-        return "<div><b>window." + f.name + "</b>" + (f.flags.length ? " · " + f.flags.join(", ") : "") + " · " + (m.join(", ") || "no obvious signing methods") + "</div>";
-      }).join("")
-    : '<span class="bad">No wallet object found.</span> Is the extension installed, enabled and unlocked? Reload this page after unlocking it.';
-  const usable = found.filter((f) => methodsOf(f).includes("enable"));
-  $("provider").innerHTML = (usable.length ? usable : found).map((f) => "<option>" + f.name + "</option>").join("");
-  $("connect").disabled = !found.length;
+function discover() {
+  const names = ["meWallet", "keplr", "leap", "ethereum"];
+  const found = names.filter((n) => { try { return !!window[n]; } catch (e) { return false; } });
+  const notes = { meWallet: "Meta Earth Wallet", keplr: window.keplr && window.keplr.__isHotWallet ? "taken over by HOT Wallet" : "Keplr-compatible", ethereum: window.ethereum && window.ethereum.isHotWallet ? "taken over by HOT Wallet" : "EVM wallet", leap: "Leap" };
+  $("found").innerHTML = found.map((n) => "<div><b>window." + n + "</b> · " + notes[n] + "</div>").join("") || '<span class="bad">No wallet found.</span>';
+  if (window.meWallet) {
+    $("meConnect").disabled = false;
+    window.meWallet.on("accountsChanged", (list) => { log("accountsChanged", list); report("me-accountsChanged", { list }); });
+  } else {
+    $("found").innerHTML += '<div class="bad">Meta Earth Wallet not found. Is it installed and enabled? Reload after unlocking it.</div>';
+  }
 }
 
-async function connect() {
-  const name = $("provider").value;
-  const p = window[name];
-  state.provider = p;
-  $("connected").textContent = "Check the wallet for a popup…";
-  if (typeof p.experimentalSuggestChain === "function") {
+const pickAddress = (list) => {
+  if (!Array.isArray(list) || !list.length) return null;
+  const active = list.find((a) => a && a.isActive);
+  const first = active || list[0];
+  return typeof first === "string" ? first : first.address;
+};
+
+async function meConnect() {
+  $("meConnected").textContent = "Check the wallet for a popup…";
+  try {
+    const res = await window.meWallet.connect(JSON.stringify({ appName: "HumanLoop", icon: location.origin + "/favicon.ico" }));
+    log("connect:", res);
+    await report("me-connect", { result: res });
+    if (res.status !== "success") { $("meConnected").innerHTML = '<span class="bad">' + (res.code || "") + " " + (res.message || "") + "</span>"; return; }
+    state.address = pickAddress(res.addressList);
+    let account = null;
     try {
-      await p.experimentalSuggestChain(CHAIN_INFO);
-      log("experimentalSuggestChain: ok");
-      await report("suggestChain", { name, ok: true });
-    } catch (e) {
-      log("experimentalSuggestChain failed: " + (e && e.message));
-      await report("suggestChain", { name, ok: false, error: String((e && e.message) || e) });
-    }
-  }
-  try {
-    await p.enable(CHAIN_ID);
-    const key = await p.getKey(CHAIN_ID);
-    state.address = key.bech32Address;
-    const info = { name, bech32Address: key.bech32Address, algo: key.algo, pubKey: key.pubKey, isNanoLedger: key.isNanoLedger, isKeystone: key.isKeystone, ethereumHexAddress: key.ethereumHexAddress };
-    const res = await report("connect", info);
-    log("getKey:", safe(info));
-    $("connected").innerHTML = "<div>Address <b>" + state.address + "</b></div><div>Key algorithm <b>" + key.algo + "</b></div>" + (res && res.note ? "<div>" + res.note + "</div>" : "");
-    const canSign = typeof p.signArbitrary === "function";
-    $("sign").disabled = !canSign;
-    if (!canSign) {
-      $("signed").innerHTML = '<span class="bad">This wallet object has no signArbitrary.</span>';
-      await report("signArbitrary-missing", { name });
-    }
+      account = await window.meWallet.getAccount(JSON.stringify({ address: state.address }));
+      log("getAccount:", account);
+      await report("me-getAccount", { result: account });
+      const fromAccount = pickAddress(account && account.addressList);
+      if (fromAccount) state.address = fromAccount;
+    } catch (e) { log("getAccount failed: " + errText(e)); await report("me-getAccount-error", { error: errText(e) }); }
+    $("meConnected").innerHTML = 'Connected <span class="ok">✓</span> <b>' + state.address + "</b>";
+    $("meCreate").disabled = false;
+    $("meEnroll").disabled = false;
   } catch (e) {
-    $("connected").innerHTML = '<span class="bad">Connect failed:</span> ' + ((e && e.message) || e);
-    await report("connect-error", { name, error: String((e && e.message) || e), stack: String((e && e.stack) || "").slice(0, 500) });
+    $("meConnected").innerHTML = '<span class="bad">Connect failed:</span> ' + errText(e);
+    await report("me-connect-error", { error: errText(e) });
   }
 }
 
-async function sign() {
-  $("signed").textContent = "Preparing the enrollment text…";
-  const prep = await (await fetch("/payload?address=" + encodeURIComponent(state.address))).json();
-  if (prep.error) { $("signed").innerHTML = '<span class="bad">' + prep.error + "</span>"; return; }
-  log("payload to sign:", prep.payload);
-  $("signed").textContent = "Check the wallet for a signing popup…";
-  try {
-    const sig = await state.provider.signArbitrary(CHAIN_ID, state.address, prep.payload);
-    const res = await report("signArbitrary", { address: state.address, payload: prep.payload, result: sig });
-    log("signature:", safe(sig));
-    log("verification:", res);
-    const v = (res && res.verify) || {};
-    const yes = '<span class="ok">yes</span>', no = '<span class="bad">no</span>';
-    $("signed").innerHTML =
-      "<div>Address derived from the key matches: " + (v.derived_matches ? yes : no) + "</div>" +
-      "<div>Signature checked by the contract on chain: " + (v.contract_ok ? '<span class="ok">accepted</span>' : '<span class="bad">' + (v.contract_error || "rejected") + "</span>") + "</div>";
-  } catch (e) {
-    $("signed").innerHTML = '<span class="bad">Signing failed:</span> ' + ((e && e.message) || e);
-    await report("signArbitrary-error", { error: String((e && e.message) || e) });
-  }
+async function requestExecute(contract, msg, funds, memo) {
+  const params = { transactionType: "ContractExecution", initiatingAddress: state.address, contractAddress: contract, msg: JSON.stringify(msg), memo: memo };
+  if (funds) params.funds = funds;
+  return window.meWallet.requestTransaction(JSON.stringify(params));
 }
 
-$("connect").onclick = connect;
-$("sign").onclick = sign;
-window.addEventListener("load", () => setTimeout(discover, 1200));
+async function txOutcome(step, res, el) {
+  const rep = await report(step, { result: res });
+  const tx = rep && rep.tx;
+  if (res && res.txHash && tx) {
+    el.innerHTML = (tx.code === 0 ? 'On chain <span class="ok">✓ success</span>' : 'On chain <span class="bad">✗ ' + tx.raw_log + "</span>") +
+      "<div>Signer key type: <b>" + (tx.signer_key_type || "?") + "</b></div><div>Tx " + res.txHash + "</div>" + (tx.cid ? "<div>Campaign id " + tx.cid + "</div>" : "");
+    return tx;
+  }
+  el.innerHTML = '<span class="bad">' + ((res && (res.code || res.status)) || "") + "</span> " + ((res && res.message) || JSON.stringify(res));
+  return null;
+}
+
+async function meCreate() {
+  $("meCreated").textContent = "Preparing…";
+  const prep = await (await fetch("/me/create-msg?address=" + encodeURIComponent(state.address))).json();
+  const coins = prep.funds;
+  // Try the likely encodings of `funds` until the wallet accepts one.
+  const formats = [JSON.stringify(coins), JSON.stringify(coins[0]), coins[0].amount + coins[0].denom];
+  for (const funds of formats) {
+    $("meCreated").textContent = "Check the wallet for a popup…";
+    let res;
+    try { res = await requestExecute(prep.contract, prep.msg, funds, "HumanLoop spike: create campaign"); }
+    catch (e) { res = { status: "error", message: errText(e) }; }
+    log("requestTransaction (funds " + funds + "):", res);
+    if (res && res.code === "TX_CONTRACT_FUNDS_INVALID") { await report("me-create-funds-format-rejected", { funds, result: res }); continue; }
+    await report("me-create-funds-format", { funds });
+    const tx = await txOutcome("me-create", res, $("meCreated"));
+    if (tx && tx.cid) state.cid = Number(tx.cid);
+    return;
+  }
+  $("meCreated").innerHTML = '<span class="bad">The wallet rejected every funds format.</span>';
+}
+
+async function meEnroll() {
+  $("meEnrolled").textContent = "Preparing…";
+  const prep = await (await fetch("/me/enroll-msg?cid=" + (state.cid || 1))).json();
+  $("meEnrolled").textContent = "Check the wallet for a popup…";
+  let res;
+  try { res = await requestExecute(prep.contract, prep.msg, null, "HumanLoop spike: enroll"); }
+  catch (e) { res = { status: "error", message: errText(e) }; }
+  log("requestTransaction (enroll):", res);
+  await txOutcome("me-enroll", res, $("meEnrolled"));
+}
+
+$("meConnect").onclick = meConnect;
+$("meCreate").onclick = meCreate;
+$("meEnroll").onclick = meEnroll;
+window.addEventListener("load", () => setTimeout(discover, 1000));
 </script>
 </body>
 </html>

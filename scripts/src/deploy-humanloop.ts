@@ -1,6 +1,6 @@
 // Upload + instantiate the humanloop contract on mechain_400-1.
 // Deployed with NO wasm admin: the code can never be changed or migrated.
-//   npm run deploy:humanloop
+//   npm run deploy:humanloop -- <version label, e.g. v0.2>
 //
 // Until dedicated keys exist, the deployer is also config owner, operator,
 // arbiter and fee collector. UpdateConfig changes these for future campaigns.
@@ -52,7 +52,7 @@ const init = await send(client, address, [
       sender: address,
       admin: "", // immutable: no migrations, ever
       codeId: BigInt(codeId),
-      label: "humanloop v0.1",
+      label: `humanloop ${process.argv[2] ?? "dev"}`,
       msg: toUtf8(JSON.stringify(instantiateMsg)),
       funds: [],
     }),

@@ -1,0 +1,149 @@
+[
+  {
+    "at": "2026-11-23T14:45:04.541Z",
+    "step": "discover",
+    "data": {
+      "found": [
+        {
+          "name": "meWallet",
+          "own": [
+            "connect",
+            "disconnect",
+            "getAccount",
+            "estimateGasFee",
+            "getStakingDetail",
+            "requestTransaction",
+            "on",
+            "off"
+          ],
+          "proto": [
+            "__defineGetter__",
+            "__defineSetter__",
+            "hasOwnProperty",
+            "__lookupGetter__",
+            "__lookupSetter__",
+            "isPrototypeOf",
+            "propertyIsEnumerable",
+            "toString",
+            "valueOf",
+            "__proto__",
+            "toLocaleString"
+          ],
+          "flags": []
+        },
+        {
+          "name": "keplr",
+          "own": [
+            "__isHotWallet",
+            "version",
+            "mode",
+            "defaultOptions",
+            "enable",
+            "disable",
+            "getKey",
+            "getKeysSettled",
+            "signAmino",
+            "signDirect",
+            "signArbitrary",
+            "verifyArbitrary",
+            "signEthereum",
+            "sendTx",
+            "getOfflineSigner",
+            "getOfflineSignerOnlyAmino",
+            "getOfflineSignerAuto",
+            "suggestToken",
+            "experimentalSuggestChain",
+            "getChainInfosWithoutEndpoints",
+            "getEnigmaUtils",
+            "experimentalSignEIP712CosmosTx_v0",
+            "changeKeyRingName"
+          ],
+          "proto": [],
+          "flags": []
+        },
+        {
+          "name": "ethereum",
+          "own": [
+            "_isReady",
+            "isReady",
+            "isHotWallet",
+            "isMetaMask",
+            "networkVersion",
+            "isConnected",
+            "removeListener",
+            "off",
+            "on",
+            "request",
+            "enable",
+            "net_version",
+            "send",
+            "_metamask",
+            "sendAsync",
+            "injected"
+          ],
+          "proto": [],
+          "flags": [
+            "isReady",
+            "isHotWallet",
+            "isMetaMask"
+          ]
+        }
+      ],
+      "injected": [
+        "0",
+        "browser",
+        "hotWalletsProviders",
+        "hotEvm",
+        "web3",
+        "ethereum",
+        "hotWallet",
+        "keplr",
+        "getOfflineSigner",
+        "getOfflineSignerOnlyAmino",
+        "getOfflineSignerAuto",
+        "getEnigmaUtils",
+        "hotExtension",
+        "Eh",
+        "dc",
+        "Bh",
+        "Ae",
+        "pc",
+        "mr",
+        "wr",
+        "Ar",
+        "hotSolana",
+        "define",
+        "qorex",
+        "meWallet"
+      ],
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0"
+    }
+  },
+  {
+    "at": "2026-11-23T14:45:33.051Z",
+    "step": "connect-error",
+    "data": {
+      "name": "ethereum",
+      "error": "[object Object]",
+      "stack": ""
+    }
+  },
+  {
+    "at": "2026-11-23T14:45:37.224Z",
+    "step": "suggestChain",
+    "data": {
+      "name": "keplr",
+      "ok": false,
+      "error": "[object Object]"
+    }
+  },
+  {
+    "at": "2026-11-23T14:45:40.798Z",
+    "step": "connect-error",
+    "data": {
+      "name": "keplr",
+      "error": "[object Object]",
+      "stack": ""
+    }
+  }
+]

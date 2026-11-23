@@ -93,6 +93,46 @@
         "cid": 1,
         "worker": "me14akurksy4hmqn7txvr34gq8lkvkkrec47x5mz7"
       }
+    },
+    {
+      "step": "humanloop: store code",
+      "ok": true,
+      "tx_hash": "217C7EA20117DFE76BFBE1BCD42115249230659BC0AB60A9F4569DD6EC16DE8A",
+      "height": 5476244,
+      "gas_used": "19562865",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/217C7EA20117DFE76BFBE1BCD42115249230659BC0AB60A9F4569DD6EC16DE8A",
+      "time": "2026-11-23T14:52:58.596Z",
+      "details": {
+        "code_id": 31,
+        "checksum": "e4b16e8396372e73fa8ae1d6c43822ebafa2dd37a8d1c73d6a8640fb177ebe00"
+      }
+    },
+    {
+      "step": "humanloop: instantiate (no admin)",
+      "ok": true,
+      "tx_hash": "FDEAB737465DBEEC6468D072ACEE552D07197D6264BD1B71D68E73D83A14BAB1",
+      "height": 5476246,
+      "gas_used": "242943",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/FDEAB737465DBEEC6468D072ACEE552D07197D6264BD1B71D68E73D83A14BAB1",
+      "time": "2026-11-23T14:53:06.183Z",
+      "details": {
+        "code_id": 31,
+        "contract": "me1upp6z6ygqxwvres4w3vy7qa2q9vr3rlp3w2w9glxgeylux3ff8fs26xs75"
+      }
+    },
+    {
+      "step": "humanloop: create campaign 1",
+      "ok": true,
+      "tx_hash": "FD2B624F38BB5DDE5CD595FB452B9876F7602C900656ED369B7AE37488EC214B",
+      "height": 5476253,
+      "gas_used": "306409",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/FD2B624F38BB5DDE5CD595FB452B9876F7602C900656ED369B7AE37488EC214B",
+      "time": "2026-11-23T14:53:39.511Z",
+      "details": {
+        "contract": "me1upp6z6ygqxwvres4w3vy7qa2q9vr3rlp3w2w9glxgeylux3ff8fs26xs75",
+        "cid": "1",
+        "funded": "10500"
+      }
     }
   ]
 }

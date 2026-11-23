@@ -492,6 +492,51 @@ fn enrollment_signature_is_rebuilt_by_the_contract() {
 }
 
 #[test]
+fn workers_can_enroll_with_their_own_transaction() {
+    let (w1, w2) = (worker(1), worker(2));
+    let unverified = worker(4);
+    let mut deps = setup(&[(&w1, KycLevel::Two), (&w2, KycLevel::One)]);
+    let msg = |w: &Worker, terms: HexBinary| ExecuteMsg::Enroll {
+        cid: 1,
+        session_pubkey: Binary::from(w.session_pk.clone()),
+        terms_hash: terms,
+    };
+
+    // The ME ID gate applies exactly as for relayed enrollment.
+    assert!(matches!(
+        exec(&mut deps, T0 + 10, &unverified.addr, msg(&unverified, terms())),
+        Err(ContractError::Gate(GateError::NotVerified { .. }))
+    ));
+    assert_eq!(
+        exec(&mut deps, T0 + 10, &w2.addr, msg(&w2, terms())),
+        Err(ContractError::Gate(GateError::KycTooLow { have: 1, need: 2 }))
+    );
+    assert_eq!(
+        exec(&mut deps, T0 + 10, &w1.addr, msg(&w1, hex32("other terms"))),
+        Err(ContractError::TermsMismatch)
+    );
+    assert!(matches!(
+        exec(&mut deps, DEADLINE + 1, &w1.addr, msg(&w1, terms())),
+        Err(ContractError::TooLate(_))
+    ));
+
+    let res = exec(&mut deps, T0 + 10, &w1.addr, msg(&w1, terms())).unwrap();
+    assert!(res.attributes.iter().any(|a| a.key == "via" && a.value == "self"));
+    // One seat per ME ID, whichever path is used.
+    assert!(matches!(enroll(&mut deps, &w1), Err(ContractError::AlreadyEnrolled { .. })));
+    assert!(matches!(
+        exec(&mut deps, T0 + 10, &w1.addr, msg(&w1, terms())),
+        Err(ContractError::AlreadyEnrolled { .. })
+    ));
+
+    // The self-enrolled worker's receipts are credited like any other.
+    propose(&mut deps, T0 + 100, vec![batch(&w1, 1, 1, 3, 3, 0)]).unwrap();
+    let res = exec(&mut deps, T0 + 100 + WINDOW, STRANGER, ExecuteMsg::FinalizeRound { cid: 1, round: 1 }).unwrap();
+    assert_eq!(sends(&res)[0], (w1.addr.clone(), 3 * REWARD));
+    assert_ledger(&deps);
+}
+
+#[test]
 fn enroll_payload_query_matches_what_the_contract_verifies() {
     let w1 = worker(1);
     let deps = setup(&[(&w1, KycLevel::Two)]);
