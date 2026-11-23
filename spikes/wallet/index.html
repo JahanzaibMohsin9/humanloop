@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wallet Spike</title>
+<style>
+  :root { --bg:#f7f7f5; --fg:#1d1d1b; --muted:#6b6b66; --card:#fff; --line:#e3e2dd; --ok:#17803d; --bad:#b42318; --accent:#2f5bea; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#151514; --fg:#ececea; --muted:#a3a39d; --card:#1e1e1c; --line:#333330; --ok:#4ade80; --bad:#f87171; --accent:#7c9bff; } }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 system-ui, sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:24px 16px 64px; }
+  h1 { font-size:22px; margin:0 0 4px; } p.sub { color:var(--muted); margin:0 0 20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:14px; }
+  .card h2 { font-size:15px; margin:0 0 8px; }
+  button { font:inherit; padding:8px 14px; border-radius:8px; border:1px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  select { font:inherit; padding:7px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--fg); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .ok { color:var(--ok); font-weight:600; } .bad { color:var(--bad); font-weight:600; }
+  pre { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px; overflow:auto; font-size:12px; white-space:pre-wrap; word-break:break-all; max-height:320px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>HumanLoop · wallet spike</h1>
+  <p class="sub">Tests whether the wallet can connect to ME testnet and sign a HumanLoop enrollment. Every result goes to the local test server, which verifies it, including through the contract on chain. Nothing here sends a transaction or spends MEC.</p>
+
+  <div class="card">
+    <h2>1. Wallets found in this browser</h2>
+    <div id="found">Looking…</div>
+  </div>
+
+  <div class="card">
+    <h2>2. Connect to Meta Earth testnet</h2>
+    <div class="row"><select id="provider"></select><button id="connect" disabled>Connect</button></div>
+    <div id="connected"></div>
+  </div>
+
+  <div class="card">
+    <h2>3. Sign a HumanLoop enrollment (campaign 1)</h2>
+    <p class="sub" style="margin:0 0 8px">The wallet shows a message to sign. It's free and sends nothing.</p>
+    <button id="sign" disabled>Sign enrollment</button>
+    <div id="signed"></div>
+  </div>
+
+  <div class="card">
+    <h2>Log</h2>
+    <pre id="log"></pre>
+  </div>
+</main>
+<script>
+const CHAIN_ID = "mechain_400-1";
+const CHAIN_INFO = {
+  chainId: CHAIN_ID, chainName: "Meta Earth Testnet",
+  rpc: "https://beta-hub-26657.explorer-testnet.me", rest: "https://beta-hub-1317.explorer-testnet.me",
+  bip44: { coinType: 118 },
+  bech32Config: { bech32PrefixAccAddr: "me", bech32PrefixAccPub: "mepub", bech32PrefixValAddr: "mevaloper",
+    bech32PrefixValPub: "mevaloperpub", bech32PrefixConsAddr: "mevalcons", bech32PrefixConsPub: "mevalconspub" },
+  currencies: [{ coinDenom: "MEC", coinMinimalDenom: "umec", coinDecimals: 8 }],
+  stakeCurrency: { coinDenom: "MEC", coinMinimalDenom: "umec", coinDecimals: 8 },
+  feeCurrencies: [{ coinDenom: "MEC", coinMinimalDenom: "umec", coinDecimals: 8, gasPriceStep: { low: 0.05, average: 0.1, high: 0.2 } }],
+};
+const NAMES = ["metaearth", "metaEarth", "MetaEarth", "meWallet", "mewallet", "MEWallet", "metaearthWallet", "metaEarthWallet", "mechain",
+  "keplr", "leap", "cosmostation", "ethereum", "okxwallet", "bitkeep", "trustwallet", "station", "xfi"];
+const OWN_GLOBALS = ["CHAIN_ID", "CHAIN_INFO", "NAMES", "OWN_GLOBALS", "$", "log", "b64", "safe", "report", "describe", "state", "discover", "connect", "sign", "methodsOf"];
+const $ = (id) => document.getElementById(id);
+const log = (msg, obj) => { $("log").textContent += msg + (obj === undefined ? "" : " " + JSON.stringify(obj, null, 1)) + "\n"; };
+const b64 = (u8) => btoa(String.fromCharCode(...new Uint8Array(u8)));
+const safe = (v) => JSON.parse(JSON.stringify(v, (k, x) => (x instanceof Uint8Array ? { base64: b64(x) } : x)));
+const state = { provider: null, address: null };
+
+async function report(step, data) {
+  try {
+    const r = await fetch("/report", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ step, data: safe(data) }) });
+    return await r.json();
+  } catch (e) {
+    log("could not reach the test server: " + e);
+    return null;
+  }
+}
+
+function describe(o) {
+  const own = Object.keys(o).slice(0, 50);
+  let proto = [];
+  try { proto = Object.getOwnPropertyNames(Object.getPrototypeOf(o) || {}).filter((k) => k !== "constructor").slice(0, 80); } catch (e) {}
+  const flags = Object.keys(o).filter((k) => /^is[A-Z]/.test(k) && o[k] === true);
+  return { own, proto, flags };
+}
+const methodsOf = (f) => f.own.concat(f.proto);
+
+async function discover() {
+  const found = NAMES.filter((n) => { try { return !!window[n]; } catch (e) { return false; } })
+    .map((n) => Object.assign({ name: n }, describe(window[n])));
+  const frame = document.createElement("iframe");
+  frame.style.display = "none";
+  document.body.appendChild(frame);
+  const clean = new Set(Object.getOwnPropertyNames(frame.contentWindow));
+  const injected = Object.getOwnPropertyNames(window).filter((k) => !clean.has(k) && !OWN_GLOBALS.includes(k));
+  frame.remove();
+  await report("discover", { found, injected, userAgent: navigator.userAgent });
+  log("wallet objects:", found.map((f) => f.name));
+  log("other injected globals:", injected);
+  $("found").innerHTML = found.length
+    ? found.map((f) => {
+        const m = methodsOf(f).filter((k) => /enable|getKey|signArbitrary|sign|request|suggest/i.test(k));
+        return "<div><b>window." + f.name + "</b>" + (f.flags.length ? " · " + f.flags.join(", ") : "") + " · " + (m.join(", ") || "no obvious signing methods") + "</div>";
+      }).join("")
+    : '<span class="bad">No wallet object found.</span> Is the extension installed, enabled and unlocked? Reload this page after unlocking it.';
+  const usable = found.filter((f) => methodsOf(f).includes("enable"));
+  $("provider").innerHTML = (usable.length ? usable : found).map((f) => "<option>" + f.name + "</option>").join("");
+  $("connect").disabled = !found.length;
+}
+
+async function connect() {
+  const name = $("provider").value;
+  const p = window[name];
+  state.provider = p;
+  $("connected").textContent = "Check the wallet for a popup…";
+  if (typeof p.experimentalSuggestChain === "function") {
+    try {
+      await p.experimentalSuggestChain(CHAIN_INFO);
+      log("experimentalSuggestChain: ok");
+      await report("suggestChain", { name, ok: true });
+    } catch (e) {
+      log("experimentalSuggestChain failed: " + (e && e.message));
+      await report("suggestChain", { name, ok: false, error: String((e && e.message) || e) });
+    }
+  }
+  try {
+    await p.enable(CHAIN_ID);
+    const key = await p.getKey(CHAIN_ID);
+    state.address = key.bech32Address;
+    const info = { name, bech32Address: key.bech32Address, algo: key.algo, pubKey: key.pubKey, isNanoLedger: key.isNanoLedger, isKeystone: key.isKeystone, ethereumHexAddress: key.ethereumHexAddress };
+    const res = await report("connect", info);
+    log("getKey:", safe(info));
+    $("connected").innerHTML = "<div>Address <b>" + state.address + "</b></div><div>Key algorithm <b>" + key.algo + "</b></div>" + (res && res.note ? "<div>" + res.note + "</div>" : "");
+    const canSign = typeof p.signArbitrary === "function";
+    $("sign").disabled = !canSign;
+    if (!canSign) {
+      $("signed").innerHTML = '<span class="bad">This wallet object has no signArbitrary.</span>';
+      await report("signArbitrary-missing", { name });
+    }
+  } catch (e) {
+    $("connected").innerHTML = '<span class="bad">Connect failed:</span> ' + ((e && e.message) || e);
+    await report("connect-error", { name, error: String((e && e.message) || e), stack: String((e && e.stack) || "").slice(0, 500) });
+  }
+}
+
+async function sign() {
+  $("signed").textContent = "Preparing the enrollment text…";
+  const prep = await (await fetch("/payload?address=" + encodeURIComponent(state.address))).json();
+  if (prep.error) { $("signed").innerHTML = '<span class="bad">' + prep.error + "</span>"; return; }
+  log("payload to sign:", prep.payload);
+  $("signed").textContent = "Check the wallet for a signing popup…";
+  try {
+    const sig = await state.provider.signArbitrary(CHAIN_ID, state.address, prep.payload);
+    const res = await report("signArbitrary", { address: state.address, payload: prep.payload, result: sig });
+    log("signature:", safe(sig));
+    log("verification:", res);
+    const v = (res && res.verify) || {};
+    const yes = '<span class="ok">yes</span>', no = '<span class="bad">no</span>';
+    $("signed").innerHTML =
+      "<div>Address derived from the key matches: " + (v.derived_matches ? yes : no) + "</div>" +
+      "<div>Signature checked by the contract on chain: " + (v.contract_ok ? '<span class="ok">accepted</span>' : '<span class="bad">' + (v.contract_error || "rejected") + "</span>") + "</div>";
+  } catch (e) {
+    $("signed").innerHTML = '<span class="bad">Signing failed:</span> ' + ((e && e.message) || e);
+    await report("signArbitrary-error", { error: String((e && e.message) || e) });
+  }
+}
+
+$("connect").onclick = connect;
+$("sign").onclick = sign;
+window.addEventListener("load", () => setTimeout(discover, 1200));
+</script>
+</body>
+</html>

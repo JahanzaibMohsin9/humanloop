@@ -11,7 +11,8 @@
     "deploy:humanloop": "tsx src/deploy-humanloop.ts",
     "probe": "tsx src/probe.ts",
     "hl": "tsx src/hl.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "spike2": "tsx src/spike2.ts"
   },
   "dependencies": {
     "@cosmjs/amino": "0.38.1",
