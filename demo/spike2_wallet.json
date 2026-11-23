@@ -145,5 +145,166 @@
       "error": "[object Object]",
       "stack": ""
     }
+  },
+  {
+    "at": "2026-11-23T15:00:52.642Z",
+    "step": "me-connect",
+    "data": {
+      "result": {
+        "status": "error",
+        "code": "AUTH_POPUP_CLOSED",
+        "message": "Authorization popup was closed before confirmation."
+      }
+    }
+  },
+  {
+    "at": "2026-11-23T15:00:56.843Z",
+    "step": "me-connect",
+    "data": {
+      "result": {
+        "status": "success",
+        "addressList": [
+          "me145dl2sphkucy2tq8zmd98eas0u9gzpnpscmpee"
+        ]
+      }
+    }
+  },
+  {
+    "at": "2026-11-23T15:00:56.856Z",
+    "step": "me-getAccount",
+    "data": {
+      "result": {
+        "status": "success",
+        "addressList": [
+          {
+            "address": "me145dl2sphkucy2tq8zmd98eas0u9gzpnpscmpee",
+            "accountName": "Account 1",
+            "isActive": true,
+            "avatar": 1,
+            "accountIndex": 0,
+            "type": "mnemonic",
+            "regionId": "experience_region",
+            "level": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "at": "2026-11-23T15:01:26.663Z",
+    "step": "me-create-funds-format",
+    "data": {
+      "funds": "[{\"denom\":\"umec\",\"amount\":\"5250\"}]"
+    }
+  },
+  {
+    "at": "2026-11-23T15:01:26.681Z",
+    "step": "me-create",
+    "data": {
+      "result": {
+        "status": "error",
+        "code": "TX_POPUP_CLOSED",
+        "message": "Transaction approval popup was closed before confirmation."
+      }
+    }
+  },
+  {
+    "at": "2026-11-23T15:01:51.352Z",
+    "step": "me-enroll",
+    "data": {
+      "result": {
+        "status": "error",
+        "code": "TX_POPUP_CLOSED",
+        "message": "Transaction approval popup was closed before confirmation."
+      }
+    }
+  },
+  {
+    "at": "2026-11-23T15:02:02.728Z",
+    "step": "me-create-funds-format",
+    "data": {
+      "funds": "[{\"denom\":\"umec\",\"amount\":\"5250\"}]"
+    }
+  },
+  {
+    "at": "2026-11-23T15:02:02.735Z",
+    "step": "me-create",
+    "data": {
+      "result": {
+        "txHash": "6FF2FCDB1CB19A86DC61055CF15ADD95CC16B7CE8122D97DF9B62D6A49B2714C"
+      }
+    },
+    "tx": {
+      "hash": "6FF2FCDB1CB19A86DC61055CF15ADD95CC16B7CE8122D97DF9B62D6A49B2714C",
+      "code": 0,
+      "raw_log": "[{\"msg_index\":0,\"events\":[{\"type\":\"message\",\"attributes\":[{\"key\":\"action\",\"value\":\"/cosmwasm.wasm.v1.MsgExecuteContract\"},{\"key\":\"sender\",\"value\":\"me145dl2sphkucy2tq8zmd98eas0u9gzpnpscmpee\"},{\"key\":\"module\",\"value\":\"wasm\"}]},{\"type\":\"coin_spent\",\"attributes\":[{\"key\":\"spender\",\"value\":\"me145dl2sphkucy2tq8zmd98eas0u9gzpnpscmpee\"},{\"key\":\"amount\",\"value\":\"5250umec\"}]},{\"type\":\"coin_received\",\"attributes\":[{\"key\":\"receiver\",\"value\":\"me1upp6z6ygqxwvres4w3vy7qa2q9vr3rlp3w2w9glxgeylux3ff8fs26xs75\"},{\"key\":\"amount\",\"value\":\"5250umec\"}]},{\"type\":\"transfer\",\"attributes\":[{\"key\":\"recipient\",\"value\":\"me1upp6z6ygqxwvres4w3vy7qa2q9vr3rlp3w2w9glxgeylux3ff8fs26xs75\"},{\"key\":\"sender\",\"value\":\"me145dl2sphkucy2tq8zmd98eas0u9gzpnpscmpee\"},{\"key\":\"amount\",\"value\":\"5250umec\"}]},{\"type\":\"execute\",\"attributes\":[{\"key\":\"_contract_address\",\"value\":\"me1upp6z6ygqxwvres4w3vy7qa2q9vr3rlp3w2w9glxgeylux3ff8fs26xs75\"}]},{\"type\":\"wasm\",\"attributes\":[{\"key\":\"_contract_address\",\"value\":\"me1upp6z6ygqxwvres4w3vy7qa2q9vr3rlp3w2w9glxgeylux3ff8fs26xs75\"},{\"key\":\"action\",\"value\":\"create_campaign\"},{\"key\":\"cid\",\"value\":\"2\"},{\"key\":\"requester\",\"value\":\"me145dl2sphkucy2tq8zmd98eas0u9gzpnpscmpee\"},{\"key\":\"funded\",\"value\":\"5250\"}]}]}]",
+      "height": "5476356",
+      "gas_used": "339530",
+      "fee": [
+        {
+          "denom": "umec",
+          "amount": "11865"
+        }
+      ],
+      "signer_key_type": "/ethermint.crypto.v1.ethsecp256k1.PubKey",
+      "sign_mode": "SIGN_MODE_DIRECT",
+      "cid": "2",
+      "action": "create_campaign"
+    }
+  },
+  {
+    "at": "2026-11-23T15:02:38.225Z",
+    "step": "me-enroll",
+    "data": {
+      "result": {
+        "status": "error",
+        "code": "TX_POPUP_CLOSED",
+        "message": "Transaction approval popup was closed before confirmation."
+      }
+    }
+  },
+  {
+    "at": "2026-11-23T15:02:45.636Z",
+    "step": "me-enroll",
+    "data": {
+      "result": {
+        "status": "error",
+        "code": "TX_USER_REJECTED",
+        "message": "User rejected the transaction request."
+      }
+    }
+  },
+  {
+    "at": "2026-11-23T15:03:07.999Z",
+    "step": "me-enroll",
+    "data": {
+      "result": {
+        "status": "error",
+        "code": "TX_POPUP_CLOSED",
+        "message": "Transaction approval popup was closed before confirmation."
+      }
+    }
+  },
+  {
+    "at": "2026-11-23T15:06:34.957Z",
+    "step": "me-enroll",
+    "data": {
+      "result": {
+        "status": "error",
+        "code": "TX_POPUP_CLOSED",
+        "message": "Transaction approval popup was closed before confirmation."
+      }
+    }
+  },
+  {
+    "at": "2026-11-23T15:08:08.192Z",
+    "step": "me-enroll",
+    "data": {
+      "result": {
+        "status": "error",
+        "code": "BRIDGE_REQUEST_TIMEOUT",
+        "message": "Bridge request timed out before a response was received."
+      }
+    }
   }
 ]
