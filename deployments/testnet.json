@@ -1,0 +1,11 @@
+{
+  "did_probe": {
+    "code_id": 27,
+    "address": "me1tynmzk68pq6kzawqffrqdhquq475gw9ccmlf9gk24mxjjy6ugl3qylcp9n",
+    "checksum": "4593069e02ee832aff70be4b2d0275eedbc4c8ca19ad8a881ed8e3bd2952b06f",
+    "min_level": 2,
+    "store_tx": "C099B4D1D131A860DB98BF6CBF2743033C4C0EF281EEDBD089FCAC204BF48577",
+    "instantiate_tx": "B53D88D8F8EDDC81EDA292F8198D3E82323E2B5C3A926968C110E828C33C8CCD",
+    "deployed_at": "2026-11-23T12:58:02.801Z"
+  }
+}

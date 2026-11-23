@@ -1,0 +1,7 @@
+[resolver]
+# Pick dependency versions that still build with rust-version (1.81), so the
+# wasm toolchain and the lockfile agree.
+incompatible-rust-versions = "fallback"
+
+[alias]
+unit-test = "test --workspace"

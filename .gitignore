@@ -1,0 +1,51 @@
+# ── Internal: plans, analysis, ideas, reviews, internal docs (never pushed) ──
+/PLAN.md
+/FINDINGS_AND_OUTREACH.md
+/IDEAS*.md
+/REVIEWS.md
+/SPEC.md
+/archive/
+/internal/
+/docs/*
+# public docs that ARE part of the submission
+!/docs/JUDGE_QUICKSTART.md
+!/docs/evidence/
+
+
+# ── Secrets: never commit ──
+.env
+.env.*
+!.env.example
+*.mnemonic
+*.key
+*.pem
+keys/
+secrets/
+**/keyring-test/
+
+# ── Rust / CosmWasm ──
+target/
+artifacts/*.wasm
+!artifacts/checksums.txt
+
+# ── Node / Next.js ──
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+
+# ── Python (agent) ──
+__pycache__/
+.venv/
+
+# ── Local devnet data ──
+devnet/data/
+devnet/.med/
+
+# ── OS / editors ──
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,31 @@
+{
+  "name": "@humanloop/scripts",
+  "private": true,
+  "type": "module",
+  "description": "Deploy, probe and test-vector tooling for HumanLoop on Meta Earth testnet (mechain_400-1).",
+  "scripts": {
+    "keygen": "tsx src/keygen.ts",
+    "status": "tsx src/status.ts",
+    "vectors": "tsx src/gen-vectors.ts",
+    "deploy:probe": "tsx src/deploy-probe.ts",
+    "probe": "tsx src/probe.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@cosmjs/amino": "0.38.1",
+    "@cosmjs/cosmwasm": "0.38.1",
+    "@cosmjs/crypto": "0.38.1",
+    "@cosmjs/encoding": "0.38.1",
+    "@cosmjs/proto-signing": "0.38.1",
+    "@cosmjs/stargate": "0.38.1",
+    "cosmjs-types": "0.11.0",
+    "dotenv": "16.4.5",
+    "pako": "2.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.9.0",
+    "@types/pako": "2.0.3",
+    "tsx": "4.23.15",
+    "typescript": "5.6.3"
+  }
+}

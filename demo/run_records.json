@@ -1,0 +1,44 @@
+{
+  "network": "mechain_400-1",
+  "records": [
+    {
+      "step": "probe: store code",
+      "ok": true,
+      "tx_hash": "C099B4D1D131A860DB98BF6CBF2743033C4C0EF281EEDBD089FCAC204BF48577",
+      "height": 5474843,
+      "gas_used": "9247925",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/C099B4D1D131A860DB98BF6CBF2743033C4C0EF281EEDBD089FCAC204BF48577",
+      "time": "2026-11-23T12:57:58.609Z",
+      "details": {
+        "code_id": 27,
+        "checksum": "4593069e02ee832aff70be4b2d0275eedbc4c8ca19ad8a881ed8e3bd2952b06f"
+      }
+    },
+    {
+      "step": "probe: instantiate",
+      "ok": true,
+      "tx_hash": "B53D88D8F8EDDC81EDA292F8198D3E82323E2B5C3A926968C110E828C33C8CCD",
+      "height": 5474844,
+      "gas_used": "200013",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/B53D88D8F8EDDC81EDA292F8198D3E82323E2B5C3A926968C110E828C33C8CCD",
+      "time": "2026-11-23T12:58:02.800Z",
+      "details": {
+        "code_id": 27,
+        "contract": "me1tynmzk68pq6kzawqffrqdhquq475gw9ccmlf9gk24mxjjy6ugl3qylcp9n"
+      }
+    },
+    {
+      "step": "probe: register (deployer)",
+      "ok": false,
+      "tx_hash": "993A1A854A625C0FCC26935EB5F0B96690F5B4B10DAB4F1FDD8C688B6C3B5D5E",
+      "height": 5474849,
+      "gas_used": "166437",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/993A1A854A625C0FCC26935EB5F0B96690F5B4B10DAB4F1FDD8C688B6C3B5D5E",
+      "time": "2026-11-23T12:58:28.091Z",
+      "details": {
+        "contract": "me1tynmzk68pq6kzawqffrqdhquq475gw9ccmlf9gk24mxjjy6ugl3qylcp9n",
+        "sender": "me14akurksy4hmqn7txvr34gq8lkvkkrec47x5mz7"
+      }
+    }
+  ]
+}

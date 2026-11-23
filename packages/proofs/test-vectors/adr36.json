@@ -1,0 +1,39 @@
+{
+  "description": "ADR-36 signArbitrary vectors from CosmJS Secp256k1HdWallet.signAmino. Public test mnemonic; do not use for funds.",
+  "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+  "pubkey_of_signer": "Ak9OKtmcNNYLm6YoPJQxqEGK+GcyEpYfl6d7Y3f80Fti",
+  "cases": [
+    {
+      "name": "ascii",
+      "signer": "me19rl4cm2hmr8afy4kldpxz3fka4jguq0a0nq5az",
+      "pubkey": "Ak9OKtmcNNYLm6YoPJQxqEGK+GcyEpYfl6d7Y3f80Fti",
+      "data": "SHVtYW5Mb29wIGVucm9sbG1lbnQgdGVzdA==",
+      "sign_doc": "{\"account_number\":\"0\",\"chain_id\":\"\",\"fee\":{\"amount\":[],\"gas\":\"0\"},\"memo\":\"\",\"msgs\":[{\"type\":\"sign/MsgSignData\",\"value\":{\"data\":\"SHVtYW5Mb29wIGVucm9sbG1lbnQgdGVzdA==\",\"signer\":\"me19rl4cm2hmr8afy4kldpxz3fka4jguq0a0nq5az\"}}],\"sequence\":\"0\"}",
+      "signature": "YwXwILzrihprVLHuD9/aPPTxBca5m0lHSN0BQRMmwkca9fY0ZI3qKpQWa0n8tKxZSSfSAFKLcYoenquHi2iMRQ=="
+    },
+    {
+      "name": "jcs-enroll-payload",
+      "signer": "me19rl4cm2hmr8afy4kldpxz3fka4jguq0a0nq5az",
+      "pubkey": "Ak9OKtmcNNYLm6YoPJQxqEGK+GcyEpYfl6d7Y3f80Fti",
+      "data": "eyJjaGFpbl9pZCI6Im1lY2hhaW5fNDAwLTEiLCJjaWQiOjEsImNvbnRyYWN0IjoibWUxY29udHJhY3QiLCJkb21haW4iOiJodW1hbmxvb3AvZW5yb2xsL3YxIiwiZXhwaXJ5IjoxNzY3MjI1NjAwLCJub25jZSI6IjAwMDEiLCJzZXNzaW9uX3B1YmtleSI6IkExYjIiLCJ0ZXJtc19oYXNoIjoiMDBmZiJ9",
+      "sign_doc": "{\"account_number\":\"0\",\"chain_id\":\"\",\"fee\":{\"amount\":[],\"gas\":\"0\"},\"memo\":\"\",\"msgs\":[{\"type\":\"sign/MsgSignData\",\"value\":{\"data\":\"eyJjaGFpbl9pZCI6Im1lY2hhaW5fNDAwLTEiLCJjaWQiOjEsImNvbnRyYWN0IjoibWUxY29udHJhY3QiLCJkb21haW4iOiJodW1hbmxvb3AvZW5yb2xsL3YxIiwiZXhwaXJ5IjoxNzY3MjI1NjAwLCJub25jZSI6IjAwMDEiLCJzZXNzaW9uX3B1YmtleSI6IkExYjIiLCJ0ZXJtc19oYXNoIjoiMDBmZiJ9\",\"signer\":\"me19rl4cm2hmr8afy4kldpxz3fka4jguq0a0nq5az\"}}],\"sequence\":\"0\"}",
+      "signature": "ndVMptHftoRdlraMceDvOLZ72NoJ0ySTLxQyArFf/Z0cixu6Lb7GR09kzjahYL0cQFt8xxkE1v6NoOzJWVnauA=="
+    },
+    {
+      "name": "binary",
+      "signer": "me19rl4cm2hmr8afy4kldpxz3fka4jguq0a0nq5az",
+      "pubkey": "Ak9OKtmcNNYLm6YoPJQxqEGK+GcyEpYfl6d7Y3f80Fti",
+      "data": "AAEC+vv8/f7/",
+      "sign_doc": "{\"account_number\":\"0\",\"chain_id\":\"\",\"fee\":{\"amount\":[],\"gas\":\"0\"},\"memo\":\"\",\"msgs\":[{\"type\":\"sign/MsgSignData\",\"value\":{\"data\":\"AAEC+vv8/f7/\",\"signer\":\"me19rl4cm2hmr8afy4kldpxz3fka4jguq0a0nq5az\"}}],\"sequence\":\"0\"}",
+      "signature": "PMEq4zru6Sk1MVInuw256jp2hOSnex42plWX5zNrbXQbluyF+AiMDYiKaQwD4MBb2PdnrOHfczlRy53kQD6Ywg=="
+    },
+    {
+      "name": "empty",
+      "signer": "me19rl4cm2hmr8afy4kldpxz3fka4jguq0a0nq5az",
+      "pubkey": "Ak9OKtmcNNYLm6YoPJQxqEGK+GcyEpYfl6d7Y3f80Fti",
+      "data": "",
+      "sign_doc": "{\"account_number\":\"0\",\"chain_id\":\"\",\"fee\":{\"amount\":[],\"gas\":\"0\"},\"memo\":\"\",\"msgs\":[{\"type\":\"sign/MsgSignData\",\"value\":{\"data\":\"\",\"signer\":\"me19rl4cm2hmr8afy4kldpxz3fka4jguq0a0nq5az\"}}],\"sequence\":\"0\"}",
+      "signature": "P4qfFjY3vh02r9/YVITJmNt9Rx2Y/+CgGGolG7zErgdce4yfcddjFbRqvCernKAZcwY4CVCzjUJJFnvwQXg/1Q=="
+    }
+  ]
+}
