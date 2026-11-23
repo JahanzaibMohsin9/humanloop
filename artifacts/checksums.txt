@@ -1,1 +1,2 @@
 4593069e02ee832aff70be4b2d0275eedbc4c8ca19ad8a881ed8e3bd2952b06f *./did_probe.wasm
+d76b3b55545bb2e87a93f55b5bfc8cbc59ec3a73ce5ee00103c30967d0b93af3 *./humanloop.wasm

@@ -20,6 +20,7 @@
 *.key
 *.pem
 keys/
+.secrets/
 secrets/
 **/keyring-test/
 

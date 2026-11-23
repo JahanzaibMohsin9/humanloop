@@ -90,7 +90,7 @@ pub fn query(deps: Deps, _env: Env, msg: QueryMsg) -> StdResult<Binary> {
         QueryMsg::CheckHuman { address, min_level } => {
             let res = level(min_level)
                 .map_err(|e| StdError::generic_err(e.to_string()))
-                .and_then(|lvl| Ok(require_human(&deps.querier, &address, lvl)));
+                .map(|lvl| require_human(&deps.querier, &address, lvl));
             to_json_binary(&check(res?.map(|_| ())))
         }
         QueryMsg::AddrFromPubkey { pubkey } => {

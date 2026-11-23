@@ -9,7 +9,7 @@ HumanLoop is a marketplace for human judgment (preference pairs, evaluations and
 - every answer is signed by that person's key
 - every dataset ships with a certificate that anyone can check
 
-> **Status: early development.** The ME ID gate library is done, and the Spike 1 probe contract is live on testnet: it reads ME IDs in-contract and verifies wallet signatures on chain (`deployments/testnet.json`, `demo/run_records.json`). The marketplace contract, coordinator and web app are next.
+> **Status: early development.** The ME ID gate library and the core `humanloop` contract are done and **live on testnet** (immutable, no wasm admin). Spike 1 passed: the contract reads ME IDs in-contract and verifies wallet signatures on chain (`deployments/testnet.json`, `demo/run_records.json`). The coordinator, proofs package and web app are next.
 
 ## Network
 
@@ -24,6 +24,7 @@ HumanLoop is a marketplace for human judgment (preference pairs, evaluations and
 ```
 contracts/
   me-id-gate/   Rust library: ME ID checks for any CosmWasm contract on Meta Earth
+  humanloop/    the marketplace contract: campaigns, ME ID-gated enrollment, receipts, disputes, payouts, certificate
   did-probe/    Spike 1 contract: exercises me-id-gate on testnet, one seat per ME ID
 packages/
   proofs/       cross-language test vectors (ADR-36, encodings)
@@ -42,6 +43,21 @@ demo/           run records (tx hashes) for the submission
 | `verify_adr36` | Verifies wallet `signArbitrary` signatures in-contract and **rejects high-S** signatures |
 | `testing` feature | A mock querier that answers DID queries exactly like the chain, including re-KYC stale mappings and infrastructure errors |
 
+### `humanloop`
+
+| Message | Who | What the contract enforces |
+|---|---|---|
+| `CreateCampaign` | requester | Exact escrow (`reward × max_tasks + fee`), allowlisted arbiter, terms hash, item root, gold-set commitment |
+| `EnrollFor` | operator relays (or the worker) | Rebuilds the signed payload itself, verifies the worker's ADR-36 signature, then `require_human`: ACTIVE, KYC ≥ floor, canonical address. **One seat per ME ID** |
+| `ProposeRound` | operator | ≤ 50 batches; each needs a **receipt signed by the worker's session key** (low-S). Caps and escrow are checked; value moves to *pending* |
+| `ChallengeBatch` | requester | Inside the settlement window, rows cited, bond posted; value moves to *disputed* |
+| `Resolve` / `ResolveTimeout` | arbiter / anyone | Upheld: rejected, bond refunded. Dismissed: worker paid and gets the bond. No ruling in time: worker paid |
+| `FinalizeRound` | anyone | Pays every undisputed batch (fee to the collector, reward to the worker's **canonical** address; failures fall back to `Earnings`) and appends the round's Merkle root to the dataset |
+| `PayOut` | anyone | Pays held earnings, only to the worker's current canonical address |
+| `CloseCampaign` / `ForceClose` | requester / anyone after grace | Gold reveal checked against the commitment, refund, **certificate** with contract-computed counts and `dataset_root` |
+
+A randomized property test checks the conservation invariant after every step: every funded unit sits in exactly one bucket (available, pending, disputed, fee reserve, earnings, paid, fees, refunded).
+
 ## Build & test
 
 You need:
@@ -52,7 +68,8 @@ You need:
 ```bash
 cargo test --workspace                     # unit tests, incl. CosmJS ADR-36 vectors
 rustup toolchain install 1.81.0 --profile minimal --target wasm32-unknown-unknown
-scripts/build-wasm.sh                      # → artifacts/did_probe.wasm + checksums.txt
+scripts/build-wasm.sh                      # → artifacts/{did_probe,humanloop}.wasm + checksums.txt
+                                           #   (fails if the wasm contains float instructions, when wasm-tools is installed)
 
 cd scripts && npm install
 npm run vectors                            # regenerate packages/proofs/test-vectors/adr36.json
@@ -71,6 +88,15 @@ npm run deploy:probe            # upload + instantiate did-probe (min_level 2)
 npm run probe -- did <me1...>   # contract DID query vs LCD, and the level-2 check
 npm run probe -- adr36 deployer # ADR-36 signature verified in-contract (+ tampered case)
 npm run probe -- register deployer
+```
+
+### HumanLoop contract on testnet
+
+```bash
+npm run deploy:humanloop                   # upload + instantiate with NO wasm admin
+npm run hl -- create                       # small funded campaign
+npm run hl -- enroll <key> <cid> [--force] # worker signs the contract's payload, operator relays
+npm run hl -- show <cid>
 ```
 
 Every transaction is appended to `demo/run_records.json`.

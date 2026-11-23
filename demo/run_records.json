@@ -39,6 +39,60 @@
         "contract": "me1tynmzk68pq6kzawqffrqdhquq475gw9ccmlf9gk24mxjjy6ugl3qylcp9n",
         "sender": "me14akurksy4hmqn7txvr34gq8lkvkkrec47x5mz7"
       }
+    },
+    {
+      "step": "humanloop: store code",
+      "ok": true,
+      "tx_hash": "691E698B8E82EDD930794A874D01ADD6C947CCE06F0AAC064CF8328DC8E1E7E5",
+      "height": 5475660,
+      "gas_used": "19454322",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/691E698B8E82EDD930794A874D01ADD6C947CCE06F0AAC064CF8328DC8E1E7E5",
+      "time": "2026-11-23T14:05:00.024Z",
+      "details": {
+        "code_id": 30,
+        "checksum": "d76b3b55545bb2e87a93f55b5bfc8cbc59ec3a73ce5ee00103c30967d0b93af3"
+      }
+    },
+    {
+      "step": "humanloop: instantiate (no admin)",
+      "ok": true,
+      "tx_hash": "AC77880541AA20FD4622A6240AD3CB84D611C0FDF29533C34ABC89C246125769",
+      "height": 5475661,
+      "gas_used": "242961",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/AC77880541AA20FD4622A6240AD3CB84D611C0FDF29533C34ABC89C246125769",
+      "time": "2026-11-23T14:05:04.679Z",
+      "details": {
+        "code_id": 30,
+        "contract": "me1sne233efn7frdlacyktgtygvs0zye8y37yesv8s87rkptq6efhtsgvslxy"
+      }
+    },
+    {
+      "step": "humanloop: create campaign 1",
+      "ok": true,
+      "tx_hash": "CBE386235F2827A9A2BE2A10DCF390716B1C21DA770797C3CD9D8CD46E2A91E7",
+      "height": 5475663,
+      "gas_used": "306421",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/CBE386235F2827A9A2BE2A10DCF390716B1C21DA770797C3CD9D8CD46E2A91E7",
+      "time": "2026-11-23T14:05:15.242Z",
+      "details": {
+        "contract": "me1sne233efn7frdlacyktgtygvs0zye8y37yesv8s87rkptq6efhtsgvslxy",
+        "cid": "1",
+        "funded": "21000"
+      }
+    },
+    {
+      "step": "humanloop: enroll deployer in campaign 1",
+      "ok": false,
+      "tx_hash": "0996D583B8DB3A0510141F4B4A6A52A5E8CA2CDD4CF627B9F37476E8F5B6424A",
+      "height": 5475666,
+      "gas_used": "208366",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/0996D583B8DB3A0510141F4B4A6A52A5E8CA2CDD4CF627B9F37476E8F5B6424A",
+      "time": "2026-11-23T14:05:28.762Z",
+      "details": {
+        "contract": "me1sne233efn7frdlacyktgtygvs0zye8y37yesv8s87rkptq6efhtsgvslxy",
+        "cid": 1,
+        "worker": "me14akurksy4hmqn7txvr34gq8lkvkkrec47x5mz7"
+      }
     }
   ]
 }
