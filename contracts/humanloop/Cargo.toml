@@ -25,3 +25,4 @@ me-id-gate = { workspace = true }
 [dev-dependencies]
 me-id-gate = { workspace = true, features = ["testing"] }
 k256 = { workspace = true }
+serde_json = { workspace = true }

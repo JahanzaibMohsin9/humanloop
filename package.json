@@ -1,0 +1,13 @@
+{
+  "name": "humanloop",
+  "private": true,
+  "description": "HumanLoop: verified-human AI feedback data on Meta Earth.",
+  "workspaces": [
+    "packages/proofs",
+    "scripts"
+  ],
+  "scripts": {
+    "test": "npm test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}

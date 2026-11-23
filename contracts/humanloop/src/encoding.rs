@@ -227,4 +227,90 @@ mod tests {
         assert!(!valid_nonce("has space in it"));
         assert!(!valid_nonce("quote\"inside"));
     }
+    /// Every value in packages/proofs/test-vectors/encodings.json was made by
+    /// the TypeScript library; recompute it here.
+    #[test]
+    fn matches_typescript_vectors() {
+        use cosmwasm_std::testing::mock_dependencies;
+        use cosmwasm_std::Api;
+        use serde_json::Value;
+
+        let raw = include_str!("../../../packages/proofs/test-vectors/encodings.json");
+        let v: Value = serde_json::from_str(raw).unwrap();
+        let s = |x: &Value| x.as_str().unwrap().to_string();
+        let n = |x: &Value| x.as_u64().unwrap();
+        let hex = |x: &Value| HexBinary::from_hex(x.as_str().unwrap()).unwrap().to_vec();
+        let b64 = |x: &Value| Binary::from_base64(x.as_str().unwrap()).unwrap().to_vec();
+
+        for c in v["enroll_payload"].as_array().unwrap() {
+            let got = enroll_payload(
+                &s(&c["chain_id"]),
+                &s(&c["contract"]),
+                n(&c["cid"]),
+                &b64(&c["session_pubkey"]),
+                &hex(&c["terms_hash"]),
+                &s(&c["nonce"]),
+                n(&c["expiry"]),
+            );
+            assert_eq!(got, s(&c["payload"]));
+        }
+
+        let api = mock_dependencies().api;
+        for c in v["receipt"].as_array().unwrap() {
+            let h = receipt_hash(
+                &s(&c["chain_id"]),
+                &s(&c["contract"]),
+                n(&c["cid"]),
+                n(&c["enrollment_id"]),
+                n(&c["batch_seq"]),
+                &hex(&c["batch_root"]),
+                n(&c["submitted_count"]),
+            );
+            assert_eq!(h.to_vec(), hex(&c["hash"]));
+            let pk = b64(&c["session_pubkey"]);
+            let low = b64(&c["sig_low_s"]);
+            let high = b64(&c["sig_high_s"]);
+            assert!(me_id_gate::is_low_s(&low));
+            assert!(api.secp256k1_verify(&h, &low, &pk).unwrap());
+            // The malleated twin is valid math, so the low-S rule is what stops it.
+            assert!(!me_id_gate::is_low_s(&high));
+        }
+
+        for c in v["merkle"].as_array().unwrap() {
+            let leaves: Vec<[u8; 32]> = c["leaves"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|l| hex(l).try_into().unwrap())
+                .collect();
+            assert_eq!(merkle_root(&leaves).unwrap().to_vec(), hex(&c["root"]));
+        }
+        for c in v["accepted_root"].as_array().unwrap() {
+            assert_eq!(
+                accepted_root(n(&c["count"]), &hex(&c["subtree"])).to_vec(),
+                hex(&c["root"])
+            );
+        }
+        for c in v["dataset_root"].as_array().unwrap() {
+            let roots: Vec<HexBinary> = c["roots"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|r| HexBinary::from(hex(r)))
+                .collect();
+            assert_eq!(dataset_root(&roots).unwrap().to_vec(), hex(&c["root"]));
+        }
+        for c in v["gold_commitment"].as_array().unwrap() {
+            assert_eq!(
+                gold_commitment(&hex(&c["salt"]), &hex(&c["file_hash"])).to_vec(),
+                hex(&c["commitment"])
+            );
+        }
+        for c in v["chain_receipt"].as_array().unwrap() {
+            assert_eq!(
+                chain_receipt(&hex(&c["prev"]), &hex(&c["receipt_hash"])).to_vec(),
+                hex(&c["next"])
+            );
+        }
+    }
 }

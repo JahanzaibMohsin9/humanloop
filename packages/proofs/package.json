@@ -1,0 +1,26 @@
+{
+  "name": "@humanloop/proofs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "HumanLoop byte-exact encodings, Merkle trees, session-key signatures and the dataset verifier. Mirrors contracts/humanloop/src/encoding.rs.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "tsx --test test/*.test.ts",
+    "vectors": "tsx scripts/gen-vectors.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@noble/curves": "1.9.7",
+    "@noble/hashes": "1.8.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.9.0",
+    "tsx": "4.23.15",
+    "typescript": "5.6.3"
+  }
+}
