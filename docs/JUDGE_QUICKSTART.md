@@ -1,40 +1,50 @@
-# Try HumanLoop in 3 Minutes (Judge Quickstart)
+# Try HumanLoop in 5 minutes (judge quickstart)
 
-> **DRAFT.** It becomes the README's "Experience mode" section and the in-app "Try it as a judge" panel. Fill in the `[…]` placeholders before submission.
+> **DRAFT.** It becomes the README's "Experience mode" section. Fill in the `[…]` placeholders before submission.
 
-HumanLoop runs on the **Meta Earth Beta Testnet (`mechain_400-1`)**. You use **your own testnet account**. As a worker you need **no MEC and no gas**.
+HumanLoop runs on the **Meta Earth Beta Testnet (`mechain_400-1`)**, with **your own testnet account**. Nothing here uses real money.
 
-**App:** [HOSTED URL] · **Certificate example:** [CERT URL] · **Contract:** [CONTRACT ADDRESS] ([explorer link])
+**App:** [HOSTED URL] · **Certificate example:** [CERT URL] · **Contract:** `me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx` (v0.3, no admin)
 
 ## 1. Wallet (1 minute)
-1. Install the **Meta Earth Wallet** browser extension (ME's recommended wallet): https://chromewebstore.google.com/search/Meta%20Earth%20Wallet
-2. Create a wallet and switch it to **Testnet**.
-3. Copy your `me1…` address.
 
-*Fallback:* Keplr or Leap also works. The app adds the testnet chain automatically when you connect.
+1. Install the **Meta Earth Wallet** browser extension (ME's recommended wallet), create a wallet and switch it to **testnet**.
+2. Copy your `me1…` address.
 
-## 2. Testnet ME ID (1 minute)
-1. Open https://www.mec.me/en-US/faucet → **Testnet ME ID**.
-2. Paste your address, choose **Advanced Verification**, and submit.
-3. *(Only if you want to try the requester side)* On the **Faucet** tab, claim 2 MEC.
+## 2. Testnet ME ID and MEC (1 minute)
 
-## 3. Try it (1 minute+)
-1. Open [HOSTED URL] and click **Connect**. The judge panel checks your setup live: wallet ✓ · ME ID found ✓ · KYC level ≥ 2 ✓.
-2. **As a worker:**
-   - Open the pre-seeded campaign, read the terms, and **sign once**.
-   - Label a few items; there are no more popups.
-   - After the round settles, your payout arrives automatically.
-3. **As a verifier:**
-   - Open the certificate page and drag in the exported dataset. Every row is checked in your browser.
-   - Edit one row and watch it turn red.
-4. **As a requester** *(needs 2 MEC)*: create a small campaign from the template, fund it, and watch it fill.
+1. Open https://www.mec.me/en-US/faucet → **Testnet ME ID**. Paste your exact address (not a sub-address), choose **Advanced** verification, and submit.
+2. On the **Faucet** tab, claim testnet MEC (2 MEC a day). Enrolling as a worker costs one transaction fee of about 0.0001 MEC.
+
+On testnet, ME IDs are simulated (the faucet does no real identity check). On mainnet the same contract query reads real KYC.
+
+## 3. Work as a verified human (2 minutes)
+
+1. Open [HOSTED URL] and connect the Meta Earth Wallet. The **Try it as a judge** panel checks your setup live: wallet ✓ · connected ✓ · ME ID found ✓ · level ≥ 2 ✓.
+2. Open the pre-seeded campaign. If your wallet can't enroll, the page says why (no ME ID, level too low, …) before the wallet opens; the contract runs the same check.
+3. Read the terms; the page shows whether they match the hash stored on chain. **Enroll**: one transaction from your wallet.
+4. Answer a few tasks: pick the better reply. Each answer is signed by a key created for this campaign in your browser; there are no more wallet popups.
+5. Every few answers (or **Finish for now**), your browser re-checks the batch against what you signed and signs a receipt. The contract only pays batches with a valid receipt.
+6. After the review window, the round is finalized and your payout arrives in your wallet.
+
+## 4. Verify a dataset
+
+Open a closed campaign's certificate page and press **Verify the published audit bundle**. Your browser checks every row signature, every batch root and worker receipt, the chain up to the on-chain dataset root, the contract-computed counts and the gold reveal. Download the bundle, edit one answer, drop the file back on the page and watch the check fail.
+
+## 5. Optional: be a requester (needs MEC)
+
+1. **New campaign**: items (a prompt and 2–4 replies), a few hidden gold questions with an objectively right answer, and the worker terms.
+2. **Fund and create**: your wallet locks the rewards in the contract's escrow.
+3. On the manage page, review batches with QA signals (gold hit rate, time per task, agreement) and challenge rows with a bond.
+4. **Close and certify**: the gold set is revealed and checked against its commitment, unused escrow is refunded, and the contract writes the certificate.
 
 ## Things to try
-- Connect a **fresh wallet with no ME ID**: enrollment is refused **by the contract**, not just by the UI.
-- Try to enroll the **same ME ID twice** in one campaign: it's refused (one seat per human).
-- Every action links to the testnet explorer. The full run records are in `demo/run_records.json`.
+
+- Connect a **fresh wallet with no ME ID**: the page explains why it can't enroll, and the contract itself refuses the transaction (the wallet reports a failed fee estimate).
+- Try to enroll the **same ME ID twice** in one campaign: refused (one seat per human).
+- Every transaction is on the testnet explorer; the run records are in `demo/run_records.json`.
 
 ## Notes
-- **Testnet ME IDs are simulated:** the faucet does no real identity check. On mainnet, the same contract query reads real ME ID KYC.
-- **Rows are public:** each row is attributable on-chain to a ME DID and wallet. This is stated in the terms you sign.
+
+- **Rows are public:** each row is attributable on-chain to an ME ID and wallet. This is stated in the terms you accept.
 - **Problems?** [CONTACT: team Telegram handle or GitHub issues link]
