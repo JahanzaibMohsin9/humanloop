@@ -66,6 +66,15 @@ export function Manage({ cid }: { cid: number }) {
   };
 
   const l = c.ledger;
+  // The contract's close rule: everything settled, and either past deadline + proposal grace or no escrow left.
+  const closesAt = c.deadline + c.proposal_grace;
+  const unsettled = BigInt(l.escrow_pending ?? "0") > 0n || BigInt(l.escrow_disputed ?? "0") > 0n;
+  const early = Date.now() / 1000 <= closesAt && BigInt(l.escrow_available ?? "0") > 0n;
+  const closeBlock = unsettled
+    ? "Some batches are still in review or disputed. Closing opens once every batch is settled."
+    : early
+      ? `Closing opens on ${new Date(closesAt * 1000).toLocaleString()} (deadline plus the proposal grace), or earlier once every task is paid.`
+      : null;
   return (
     <>
       <p className="muted small">
@@ -93,7 +102,8 @@ export function Manage({ cid }: { cid: number }) {
             Closing reveals your gold set (checked against the commitment made at creation), refunds unused escrow and writes the dataset
             certificate. All batches must be settled, and either the deadline plus the proposal grace has passed or the escrow is used up.
           </p>
-          <button onClick={close} disabled={!!busy}>
+          {closeBlock && <p className="small">{closeBlock}</p>}
+          <button onClick={close} disabled={!!busy || !!closeBlock}>
             {busy ?? "Close and certify"}
           </button>
         </div>

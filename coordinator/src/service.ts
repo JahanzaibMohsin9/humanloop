@@ -355,6 +355,7 @@ export class Coordinator {
       max_tasks_per_worker: c.max_tasks_per_worker,
       min_kyc_level: c.min_kyc_level,
       deadline: c.timing.deadline,
+      proposal_grace: c.timing.proposal_grace,
       settlement_window: c.timing.settlement_window,
       challenge_bond_bps: c.challenge_bond_bps,
       terms_hash: c.terms_hash,

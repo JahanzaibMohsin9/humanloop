@@ -55,6 +55,7 @@ export interface Campaign {
   max_tasks_per_worker: number;
   min_kyc_level: number;
   deadline: number;
+  proposal_grace: number;
   settlement_window: number;
   challenge_bond_bps: number;
   terms_hash: string;
