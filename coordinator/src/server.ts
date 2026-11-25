@@ -22,6 +22,8 @@ export async function buildServer(svc: Coordinator, opts: ServerOptions = {}) {
     if (err instanceof HttpError) return reply.status(err.status).send({ error: err.code, message: err.message });
     if ((err as { validation?: unknown }).validation) return reply.status(400).send({ error: "bad_request", message: (err as Error).message });
     app.log.error(err);
+    if (/fetch failed|timeout|timed out|aborted|ECONN|ETIMEDOUT|socket|Bad status|status code 5\d\d|LCD answered 5/i.test(String(err)))
+      return reply.status(503).send({ error: "chain_unavailable", message: "The Meta Earth testnet node didn't answer. Try again in a few seconds." });
     return reply.status(500).send({ error: "internal", message: "something went wrong" });
   });
 

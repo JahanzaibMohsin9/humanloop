@@ -13,6 +13,19 @@ export class ApiError extends Error {
 }
 
 async function request<T>(method: string, path: string, body?: unknown, headers: Record<string, string> = {}): Promise<T> {
+  // Reads are retried once: the testnet node behind the coordinator sometimes fails a request.
+  if (method === "GET") {
+    try {
+      return await requestOnce<T>(method, path, body, headers);
+    } catch (e) {
+      if (!(e instanceof TypeError) && !(e instanceof ApiError && e.status >= 500)) throw e;
+      await new Promise((r) => setTimeout(r, 1500));
+    }
+  }
+  return requestOnce<T>(method, path, body, headers);
+}
+
+async function requestOnce<T>(method: string, path: string, body?: unknown, headers: Record<string, string> = {}): Promise<T> {
   const res = await fetch(path, {
     method,
     headers: { ...(body !== undefined ? { "content-type": "application/json" } : {}), ...headers },

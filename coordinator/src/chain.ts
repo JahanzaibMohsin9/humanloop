@@ -112,6 +112,21 @@ function patchAccounts<T extends CosmWasmClient>(client: T, lcd: string): T {
   return client;
 }
 
+/** Errors that will not change on retry: the contract answered, or the thing isn't there. */
+const DETERMINISTIC = /not found|query wasm contract failed|invalid|unknown variant|parse|Unauthorized/i;
+
+/** Retries a read up to 3 times (0.5 s, 1.5 s) when the node failed rather than the query. */
+export async function withRetry<T>(f: () => Promise<T>, delays = [500, 1500]): Promise<T> {
+  for (let i = 0; ; i++) {
+    try {
+      return await f();
+    } catch (e) {
+      if (i >= delays.length || DETERMINISTIC.test(String(e))) throw e;
+      await new Promise((r) => setTimeout(r, delays[i]));
+    }
+  }
+}
+
 export async function liveChain(cfg: Config): Promise<Chain> {
   const wallet = await DirectSecp256k1HdWallet.fromMnemonic(cfg.operatorMnemonic, { prefix: "me" });
   const [{ address: operator }] = await wallet.getAccounts();
@@ -119,7 +134,8 @@ export async function liveChain(cfg: Config): Promise<Chain> {
   const chainId = await client.getChainId();
   if (chainId !== cfg.chainId) throw new Error(`connected to ${chainId}, expected ${cfg.chainId}`);
   const contract = cfg.contract;
-  const q = <T>(msg: unknown) => client.queryContractSmart(contract, msg) as Promise<T>;
+  // The public testnet nodes sometimes fail or stall a request; reads are retried.
+  const q = <T>(msg: unknown) => withRetry(() => client.queryContractSmart(contract, msg) as Promise<T>);
 
   // One operator tx at a time, so account sequences never collide.
   let queue: Promise<unknown> = Promise.resolve();
@@ -143,7 +159,7 @@ export async function liveChain(cfg: Config): Promise<Chain> {
     ctx: { chainId, contract },
     operator,
     async now() {
-      const b = await client.getBlock();
+      const b = await withRetry(() => client.getBlock());
       return Math.floor(new Date(b.header.time).getTime() / 1000);
     },
     config: () => q({ config: {} }),
@@ -185,7 +201,11 @@ export async function liveChain(cfg: Config): Promise<Chain> {
     certificate: (cid) => q({ certificate: { cid } }),
     canEnroll: (cid, address) => q({ can_enroll: { cid, address } }),
     async tx(hash) {
-      const r = await fetch(`${cfg.lcd}/cosmos/tx/v1beta1/txs/${hash}`);
+      const r = await withRetry(async () => {
+        const r = await fetch(`${cfg.lcd}/cosmos/tx/v1beta1/txs/${hash}`, { signal: AbortSignal.timeout(15_000) });
+        if (r.status >= 500) throw new Error(`LCD answered ${r.status}`);
+        return r;
+      });
       if (!r.ok) return null;
       const { tx, tx_response: t } = (await r.json()) as any;
       const wasm: Record<string, string> = {};
