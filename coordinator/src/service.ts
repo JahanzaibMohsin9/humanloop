@@ -452,6 +452,10 @@ export class Coordinator {
           candidates = open.filter((r) => r.n === least);
         }
       }
+      if (!candidates.length && !wantGold) {
+        // No real items left for this worker: still serve gold they haven't seen.
+        candidates = this.db.prepare(`SELECT task_id FROM items WHERE cid = ? AND is_gold = 1 AND task_id NOT IN (${seen})`).all(cid, cid, eid) as any;
+      }
       if (!candidates.length) return null;
       const choice = candidates[randomBytes(4).readUInt32BE(0) % candidates.length].task_id;
       const item = JSON.parse((this.db.prepare("SELECT item FROM items WHERE cid = ? AND task_id = ?").get(cid, choice) as { item: string }).item) as PreferenceItem;

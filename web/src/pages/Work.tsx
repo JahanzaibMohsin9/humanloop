@@ -323,7 +323,10 @@ function Enrolled({ c, inf, address, eid }: { c: Campaign; inf: Info; address: s
             {busy && <p className="muted small">{busy}</p>}
           </div>
         ) : next?.kind === "done" ? (
-          <Notice kind="ok">No more tasks for you in this campaign. Thank you! Payouts arrive after each review window.</Notice>
+          <Notice kind="ok">
+            You've answered everything available to you in this campaign. Each question takes one answer per person (the rest are for other
+            verified humans), or you've reached the per-worker limit. Thank you! Payouts arrive after each review window.
+          </Notice>
         ) : next?.kind === "closed" ? (
           <Notice>This campaign is no longer taking answers.</Notice>
         ) : (
