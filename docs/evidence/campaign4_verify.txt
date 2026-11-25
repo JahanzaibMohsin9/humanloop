@@ -1,0 +1,43 @@
+# npx tsx coordinator/scripts/verify-live.ts 4 --tamper   (2026-11-25T16:45Z, testnet mechain_400-1, contract v0.3)
+{
+  "ok": true,
+  "rows": 3,
+  "labels": 2,
+  "humans": 1,
+  "problems": []
+}
+✓ bundle format: got humanloop/audit/v1
+✓ campaign id: bundle 4, chain 4
+✓ items hash to their task ids
+✓ items match the on-chain item_root: computed 79c566a7c97278dc…
+✓ gold file matches the commitment made at creation
+✓ gold file matches the certificate
+✓ round 1 batch 0 exists on chain
+✓ round 1 batch 0 identity
+✓ round 1 batch 0 enrollment 1 known
+✓ round 1 batch 0 answer signatures
+✓ round 1 batch 0 rows are campaign items
+✓ round 1 batch 0 batch_root
+✓ round 1 batch 0 counts: rows give 3/3/1, chain 3/3/1
+✓ round 1 batch 0 accepted_root
+✓ round 1 batch 0 worker receipt signature
+✓ no duplicate row 1:36a16771c0bebbd1ac…
+✓ no duplicate row 1:9156a089d215f12dd6…
+✓ no duplicate row 1:f1963b34c1d94dab95…
+✓ bundle covers every accepted batch: missing 
+✓ round 1 root
+✓ every dataset root comes from a round or a late batch
+✓ dataset_root
+✓ n_labels matches the rows: rows 2, certificate 2
+✓ gold_credited matches the rows: rows 1, certificate 1
+✓ rows_settled matches: rows 3, certificate 3
+✓ rows_rejected matches: rows 0, certificate 0
+✓ max_labels_per_human matches: rows 2, certificate 2
+✓ n_unique_humans matches: rows 1, certificate 1
+
+tamper test (one answer changed): detected
+  ✗ round 1 batch 0: bad answer signature on task 36a16771c0be…
+  ✗ round 1 batch 0 answer signatures
+  ✗ round 1 batch 0 batch_root
+  ✗ round 1 batch 0 accepted_root
+  ✗ round 1 batch 0 worker receipt signature

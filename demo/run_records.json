@@ -173,6 +173,109 @@
         "cid": "1",
         "funded": "21000"
       }
+    },
+    {
+      "step": "worker e2e (campaign 3): enroll a verified human (testnet ME ID, KYC level 2)",
+      "ok": true,
+      "tx_hash": "667232CFE4F50274B27173D03D9AAEFF798B383657A705A7F41E96C768AFF617",
+      "height": 5511227,
+      "gas_used": "282325",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/667232CFE4F50274B27173D03D9AAEFF798B383657A705A7F41E96C768AFF617",
+      "time": "2026-11-25T14:41:17Z",
+      "details": {
+        "cid": 3,
+        "enrollment_id": 1
+      }
+    },
+    {
+      "step": "worker e2e (campaign 3): coordinator proposes round 1 (1 batch, worker receipt)",
+      "ok": true,
+      "tx_hash": "C005AA64899A7BE16BD167DB30C063C2780D2FA42CD38BF85DFF5F91D615C915",
+      "height": 5511384,
+      "gas_used": "305245",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/C005AA64899A7BE16BD167DB30C063C2780D2FA42CD38BF85DFF5F91D615C915",
+      "time": "2026-11-25T14:54:08Z",
+      "details": {
+        "cid": 3,
+        "round": 1
+      }
+    },
+    {
+      "step": "worker e2e (campaign 3): finalize round 1, worker paid 0.002 MEC",
+      "ok": true,
+      "tx_hash": "0A27B058FE5F4D3E23C0108F3AA05A0CE712AE65CC7318D13DA5DA16D70350A0",
+      "height": 5511513,
+      "gas_used": "320168",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/0A27B058FE5F4D3E23C0108F3AA05A0CE712AE65CC7318D13DA5DA16D70350A0",
+      "time": "2026-11-25T15:04:42Z",
+      "details": {
+        "cid": 3,
+        "round": 1
+      }
+    },
+    {
+      "step": "full e2e (campaign 4): requester creates campaign from the Meta Earth Wallet",
+      "ok": true,
+      "tx_hash": "89BCFF9ADA7530455651BBD9683AE7D92216FE337C5179E62175DF4E0E391781",
+      "height": 5512366,
+      "gas_used": "345600",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/89BCFF9ADA7530455651BBD9683AE7D92216FE337C5179E62175DF4E0E391781",
+      "time": "2026-11-25T16:14:32Z",
+      "details": {
+        "cid": 4
+      }
+    },
+    {
+      "step": "full e2e (campaign 4): enroll a verified human",
+      "ok": true,
+      "tx_hash": "E52A7884FD772DC981AC1D92E6DB4C821F4D9CE1144524AB951C22F5D824F604",
+      "height": 5512380,
+      "gas_used": "282325",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/E52A7884FD772DC981AC1D92E6DB4C821F4D9CE1144524AB951C22F5D824F604",
+      "time": "2026-11-25T16:15:41Z",
+      "details": {
+        "cid": 4,
+        "enrollment_id": 1
+      }
+    },
+    {
+      "step": "full e2e (campaign 4): coordinator proposes round 1 (3 rows incl. 1 gold)",
+      "ok": true,
+      "tx_hash": "FC18705345DD21339FFF00B3C47DFA6DFB5CDDB9D7823D3A492A72BF7249AB2F",
+      "height": 5512397,
+      "gas_used": "305164",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/FC18705345DD21339FFF00B3C47DFA6DFB5CDDB9D7823D3A492A72BF7249AB2F",
+      "time": "2026-11-25T16:17:04Z",
+      "details": {
+        "cid": 4,
+        "round": 1
+      }
+    },
+    {
+      "step": "full e2e (campaign 4): finalize round 1, worker paid 0.003 MEC",
+      "ok": true,
+      "tx_hash": "1F2E41366C4620FF1356B39181642077A297431391823D41B36AA508CD113DC9",
+      "height": 5512524,
+      "gas_used": "319881",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/1F2E41366C4620FF1356B39181642077A297431391823D41B36AA508CD113DC9",
+      "time": "2026-11-25T16:27:28Z",
+      "details": {
+        "cid": 4,
+        "round": 1
+      }
+    },
+    {
+      "step": "full e2e (campaign 4): requester closes and certifies (gold revealed)",
+      "ok": true,
+      "tx_hash": "D19B2FA4F6E3CC34CE8E97A0D1A96E4B76C9A03CE1FCA0DAEBEDB684D790272F",
+      "height": 5512707,
+      "gas_used": "308274",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/D19B2FA4F6E3CC34CE8E97A0D1A96E4B76C9A03CE1FCA0DAEBEDB684D790272F",
+      "time": "2026-11-25T16:42:27Z",
+      "details": {
+        "cid": 4,
+        "verifier": "coordinator/scripts/verify-live.ts 4 --tamper: 28/28 checks pass; a changed answer is detected"
+      }
     }
   ]
 }
