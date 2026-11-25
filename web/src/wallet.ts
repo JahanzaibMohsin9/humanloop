@@ -70,6 +70,23 @@ export function onAccountsChanged(fn: () => void) {
   window.meWallet?.on?.("accountsChanged", fn);
 }
 
+type TxResult = { txHash?: string; status?: string; code?: string; message?: string };
+
+const authExpired = (res: TxResult | undefined) =>
+  !!res &&
+  !/REJECT/i.test(res.code ?? "") &&
+  (/^AUTH/i.test(res.code ?? "") || /authori[sz]ation|session expired|not (authori[sz]ed|connected)/i.test(res.message ?? ""));
+
+/** requestTransaction, with a thrown error turned into a result. */
+async function request(params: Record<string, string>): Promise<TxResult> {
+  try {
+    return (await window.meWallet!.requestTransaction(JSON.stringify(params))) ?? {};
+  } catch (e) {
+    const err = e as { code?: string; message?: string };
+    return { code: err?.code, message: err?.message ?? String(e) };
+  }
+}
+
 /** Signs and broadcasts one contract call. Returns the tx hash. */
 export async function execute(
   sender: string,
@@ -86,7 +103,14 @@ export async function execute(
     memo: opts.memo ?? "HumanLoop",
   };
   if (opts.funds?.length) params.funds = JSON.stringify(opts.funds);
-  const res = await window.meWallet!.requestTransaction(JSON.stringify(params));
+  let res = await request(params);
+  // The wallet's per-tab authorization expires (e.g. "Authorization session
+  // expired for the current tab"). Re-authorize once and retry.
+  if (!res?.txHash && authExpired(res)) {
+    const again = await connect();
+    if (again !== sender) throw new WalletError("ACCOUNT_CHANGED", `The wallet is now on ${again}, not ${sender}. Reload the page.`);
+    res = await request(params);
+  }
   if (!res?.txHash) {
     const code = res?.code ?? "TX_FAILED";
     throw new WalletError(code, FRIENDLY[code] ?? res?.message ?? "The transaction failed.");
