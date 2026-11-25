@@ -11,7 +11,17 @@ const cfg = loadConfig();
 if (!cfg.contract) throw new Error("no contract: set HL_CONTRACT or deploy (deployments/testnet.json)");
 if (!cfg.operatorMnemonic) throw new Error("no operator key: set OPERATOR_MNEMONIC (or DEPLOYER_MNEMONIC in scripts/.env)");
 
-const chain = await liveChain(cfg);
+// The public testnet nodes can be slow or briefly unreachable: keep trying instead of exiting.
+let chain: Awaited<ReturnType<typeof liveChain>> | undefined;
+for (let attempt = 1; !chain; attempt++) {
+  try {
+    chain = await liveChain(cfg);
+  } catch (e) {
+    const wait = Math.min(5 * attempt, 30);
+    console.error(`Can't reach the testnet node (${cfg.rpc}): ${(e as Error).cause ?? (e as Error).message}. Retrying in ${wait} s…`);
+    await new Promise((r) => setTimeout(r, wait * 1000));
+  }
+}
 const svc = new Coordinator(openDb(cfg.dbPath), chain, cfg);
 const app = await buildServer(svc, { webDist: cfg.webDist, logger: true, info: { lcd: cfg.lcd, rpc: cfg.rpc, denom: cfg.denom } });
 await app.listen({ port: cfg.port, host: cfg.host });
