@@ -56,7 +56,15 @@ export function Work({ cid }: { cid: number }) {
     <>
       <div className="row between wrap">
         <div>
-          <p className="muted small">Campaign #{c.cid}</p>
+          <p className="muted small">
+            Campaign #{c.cid}
+            {w.address === c.requester && (
+              <>
+                {" "}
+                · <a href={`#/c/${c.cid}/manage`}>manage (you created it)</a>
+              </>
+            )}
+          </p>
           <h1>{c.title}</h1>
         </div>
         <div className="facts inline">

@@ -50,6 +50,8 @@ export function Home() {
 }
 
 function CampaignCard({ c }: { c: Campaign }) {
+  const w = useWallet();
+  const mine = w.address === c.requester;
   const done = c.stats.tasks_credited ?? 0;
   return (
     <div className="card campaign">
@@ -87,6 +89,11 @@ function CampaignCard({ c }: { c: Campaign }) {
         ) : (
           <a className="button" href={`#/cert/${c.cid}`}>
             Certificate
+          </a>
+        )}
+        {mine && (
+          <a className="button ghost" href={`#/c/${c.cid}/manage`} title="You created this campaign">
+            Manage
           </a>
         )}
         <a className="button ghost" href={`#/cert/${c.cid}`}>
