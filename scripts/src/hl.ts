@@ -3,6 +3,8 @@
 //   npm run hl -- enroll <worker-key> <cid> [--force]   worker signs (ADR-36), operator relays
 //   npm run hl -- show <cid>                            campaign summary
 //   npm run hl -- cancel <cid>                          refund (only with zero enrollments)
+//   npm run hl -- disputes <cid>                        list challenged batches
+//   npm run hl -- resolve <cid> <round> <index> upheld|dismissed [--key deployer]   arbiter ruling
 //
 // Campaign secrets (gold salt) are kept in scripts/.secrets/, which is gitignored.
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -158,6 +160,27 @@ async function cancel(cid: number) {
   console.log(`✓ cancelled; ${record(`humanloop: cancel campaign ${cid}`, res, { contract, cid }).link}`);
 }
 
+async function disputes(cid: number) {
+  const q = await queryClient();
+  const { rounds } = (await q.queryContractSmart(contract, { rounds: { cid, limit: 100 } })) as { rounds: any[] };
+  let n = 0;
+  for (const r of rounds)
+    (r.batches as any[]).forEach((b, i) => {
+      if (!b.challenge) return;
+      n++;
+      console.log(`round ${r.round} index ${i} · ${b.status} · enrollment ${b.enrollment_id} · rows ${JSON.stringify(b.challenge.rows)} · "${b.challenge.reason}"${b.challenge.outcome ? ` · ${b.challenge.outcome}` : ""}`);
+    });
+  if (!n) console.log("no challenged batches");
+}
+
+async function resolve(cid: number, round: number, index: number, ruling: string, key: string) {
+  if (ruling !== "upheld" && ruling !== "dismissed") throw new Error("ruling must be upheld or dismissed");
+  const res = await execute(key, { resolve: { cid, round, index, upheld: ruling === "upheld" } });
+  if (res.code !== 0) throw new Error(res.rawLog);
+  const rec = record(`humanloop: arbiter rules on challenged batch (${ruling})`, res, { contract, cid, round, index, upheld: ruling === "upheld" });
+  console.log(`✓ ${ruling}; ${rec.link}`);
+}
+
 switch (cmd) {
   case "create":
     await create();
@@ -171,6 +194,14 @@ switch (cmd) {
   case "cancel":
     await cancel(Number(args[0]));
     break;
+  case "disputes":
+    await disputes(Number(args[0]));
+    break;
+  case "resolve": {
+    const k = args.indexOf("--key");
+    await resolve(Number(args[0]), Number(args[1]), Number(args[2]), args[3], k >= 0 ? args[k + 1] : "deployer");
+    break;
+  }
   default:
-    console.log("usage: npm run hl -- create | enroll <key> <cid> [--force] | show <cid> | cancel <cid>");
+    console.log("usage: npm run hl -- create | enroll <key> <cid> [--force] | show <cid> | cancel <cid> | disputes <cid> | resolve <cid> <round> <index> upheld|dismissed");
 }
