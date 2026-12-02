@@ -1,0 +1,33 @@
+# HumanLoop: one container serves the web app and the coordinator API.
+#   docker build -t humanloop .
+#   docker run -p 8787:8787 -v humanloop-data:/data --env-file coordinator/.env humanloop
+# Needs OPERATOR_MNEMONIC (testnet operator key) and PUBLIC_URL (this server's https address).
+# Keep /data on a persistent volume: it holds the coordinator database, including
+# each campaign's secret gold salt, which is needed to close the campaign.
+FROM node:24-slim
+
+WORKDIR /app
+COPY package.json package-lock.json ./
+COPY packages/proofs/package.json packages/proofs/
+COPY coordinator/package.json coordinator/
+COPY web/package.json web/
+COPY scripts/package.json scripts/
+RUN npm ci --no-audit --no-fund
+
+COPY packages/proofs packages/proofs
+COPY coordinator coordinator
+COPY web web
+COPY deployments deployments
+RUN npm run build -w @humanloop/web
+
+ENV NODE_ENV=production \
+    HOST=0.0.0.0 \
+    PORT=8787 \
+    HL_DB=/data/coordinator.db
+RUN mkdir -p /data && chown node:node /data
+VOLUME /data
+EXPOSE 8787
+
+WORKDIR /app/coordinator
+USER node
+CMD ["node", "--import", "tsx", "src/main.ts"]

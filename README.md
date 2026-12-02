@@ -9,7 +9,9 @@ HumanLoop is a marketplace for human judgment (preference pairs, evaluations and
 - every answer is signed by that person's key
 - every dataset ships with a certificate that anyone can check
 
-> **Status: early development.** The ME ID gate library and the core `humanloop` contract are done and **live on testnet** (immutable, no wasm admin). Spike 1 passed: the contract reads ME IDs in-contract and verifies wallet signatures on chain (`deployments/testnet.json`, `demo/run_records.json`). The shared proofs package, the coordinator and the web app (worker, requester, certificate and verifier pages) are built and tested end to end against an in-memory contract. Next: a full testnet run with real ME IDs.
+> **Status: working end to end on Meta Earth testnet.** On 2026-11-25 a verified human (testnet ME ID, KYC level 2) ran the whole flow from the web app with the Meta Earth Wallet: create and fund a campaign → enroll → signed answers (including a hidden gold item) → worker receipt → payout round proposed and finalized (paid on chain) → close and certify. The published dataset then passed all 28 independent verifier checks, and a single edited answer is detected. Transactions: [`demo/run_records.json`](demo/run_records.json) · verifier output: [`docs/evidence/campaign4_verify.txt`](docs/evidence/campaign4_verify.txt). The contract is immutable (no wasm admin).
+>
+> **Prior work:** none. Everything in this repository was designed and built for HARBOR (first commit 2026-11-23).
 
 ## Network
 
@@ -18,6 +20,17 @@ HumanLoop is a marketplace for human judgment (preference pairs, evaluations and
 | Chain | Meta Earth Beta Testnet `mechain_400-1` |
 | RPC / REST | https://beta-hub-26657.explorer-testnet.me · https://beta-hub-1317.explorer-testnet.me |
 | Testnet ME ID + MEC | https://www.mec.me/en-US/faucet |
+
+## How HumanLoop uses Meta Earth
+
+- **ME ID inside the contract.** At enrollment the contract calls ME's whitelisted Stargate query `/metaearth.did.Query/Did` and requires an ACTIVE ME ID at KYC level ≥ the campaign's floor (level 2, Advanced, by default). It also requires the address to be the ME ID's current **canonical** address, which rejects old addresses left behind by re-KYC.
+- **One seat per human, not per wallet.** Seats are keyed by the ME DID, so a second wallet doesn't get a second seat: it has no ME ID, or the same DID is already enrolled.
+- **Answers tied to a verified person.** Each answer is signed by a session key that the person's wallet registers on chain at enrollment. The contract only pays batches that carry the worker's receipt signed by that key.
+- **Escrow and payouts in MEC.** Requesters fund rewards in the contract; `finalize_round` pays workers on chain, and closing refunds the rest and writes a certificate with contract-computed counts (unique verified humans, labels, dataset root).
+- **Meta Earth Wallet** (`window.meWallet`), ME's recommended wallet, signs every user transaction. Before the wallet opens, the `can_enroll` query tells a worker why their wallet can't join, if it can't.
+- **Everything is a testnet transaction** on `mechain_400-1`: see [`demo/run_records.json`](demo/run_records.json) and [`deployments/testnet.json`](deployments/testnet.json).
+
+On testnet, ME IDs come from the ME faucet and are simulated. On mainnet the same contract query reads real ME ID KYC.
 
 ## Repository
 
@@ -119,6 +132,18 @@ npm run start -w @humanloop/coordinator    # http://localhost:8787
 ```
 
 The coordinator uses the deployed contract from `deployments/testnet.json` and the operator key `DEPLOYER_MNEMONIC` from `scripts/.env` (or `HL_CONTRACT` / `OPERATOR_MNEMONIC` in `coordinator/.env`). For development, run `npm run dev -w @humanloop/web` too; it proxies `/api` to the coordinator.
+
+### Host it (Docker)
+
+One container serves the web app and the coordinator API:
+
+```bash
+cp coordinator/.env.example coordinator/.env   # set OPERATOR_MNEMONIC (testnet key) and PUBLIC_URL
+docker build -t humanloop .
+docker run -d --name humanloop -p 8787:8787 -v humanloop-data:/data --env-file coordinator/.env humanloop
+```
+
+Keep `/data` on a persistent volume. It holds the coordinator database, including each campaign's secret gold salt, which the requester needs to close the campaign. Set `PUBLIC_URL` before creating campaigns: it is written into each campaign's spec, terms and gold links.
 
 How a campaign runs:
 1. **Requester** fills in items, hidden gold items and worker terms. The coordinator computes `item_root`, the terms hash and the gold commitment; the requester's wallet funds `create_campaign`.

@@ -1,0 +1,16 @@
+.git
+**/node_modules
+**/dist
+target
+artifacts
+spikes
+archive
+internal
+docs
+demo
+contracts
+**/.env
+**/.env.*
+**/.secrets
+coordinator/data
+*.md
