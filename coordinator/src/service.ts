@@ -27,6 +27,7 @@ import {
   verifyDigest,
 } from "@humanloop/proofs";
 import type { BatchInput, Chain, ChainCampaign } from "./chain.js";
+import type { ChainCertificate } from "@humanloop/proofs";
 import type { Config } from "./config.js";
 import { Db, logEvent, tx } from "./db.js";
 
@@ -862,6 +863,83 @@ export class Coordinator {
       gold: { salt: d.gold_salt, file: JSON.parse(d.gold_file) },
       batches: out,
     };
+  }
+
+  /** Hugging Face dataset card (README.md) for the JSONL export, with the provenance facts from the certificate. */
+  async datasetCard(cid: number): Promise<string> {
+    const c = await this.requireClosed(cid);
+    const cert = (await this.chain.certificate(cid)) as (ChainCertificate & Record<string, unknown>) | null;
+    const spec = this.spec(cid);
+    const stats = this.stats(cid);
+    const rows = (await this.exportJsonl(cid)).split("\n").filter(Boolean).length;
+    const base = this.cfg.publicUrl;
+    const size = rows < 1_000 ? "n<1K" : rows < 10_000 ? "1K<n<10K" : rows < 100_000 ? "10K<n<100K" : rows < 1_000_000 ? "100K<n<1M" : "n>1M";
+    const yaml = (v: string) => JSON.stringify(v);
+    const license = String(cert?.license_id ?? spec.license_id);
+    const certUrl = `${base}/#/cert/${cid}`;
+    const api = `${base}/api/campaigns/${cid}`;
+    return [
+      "---",
+      `pretty_name: ${yaml(c.title)}`,
+      `license: ${yaml(license.toLowerCase())}`,
+      "task_categories:",
+      "  - text-generation",
+      "tags:",
+      "  - human-feedback",
+      "  - preference",
+      "  - dpo",
+      "  - verified-humans",
+      "  - provenance",
+      "  - meta-earth",
+      "size_categories:",
+      `  - ${yaml(size)}`,
+      "configs:",
+      "  - config_name: default",
+      "    data_files: export.jsonl",
+      "---",
+      "",
+      `# ${c.title}`,
+      "",
+      `Human preference data collected with [HumanLoop](${base}) on Meta Earth (\`${this.ctx.chainId}\`). Every row was answered by a person holding an ME ID at KYC level ≥ ${c.min_kyc_level}, with one seat per ME ID, and signed with that person's campaign key. The numbers below are computed by the HumanLoop contract, not reported by the operator.`,
+      "",
+      "| | |",
+      "|---|---|",
+      `| Labels | ${cert?.n_labels ?? "–"} |`,
+      `| Unique verified humans (ME IDs) | ${cert?.n_unique_humans ?? "–"} |`,
+      `| Max labels per human | ${cert?.max_labels_per_human ?? "–"} |`,
+      `| ME ID level required | ≥ ${c.min_kyc_level} |`,
+      `| Gold set revealed and matches its commitment | ${cert?.gold_revealed ? "yes" : "no"} |`,
+      `| License · assignee | ${license} · ${cert?.assignee ?? spec.assignee} |`,
+      `| Dataset root | \`${cert?.dataset_root ?? "–"}\` |`,
+      `| Contract | \`${this.ctx.contract}\` |`,
+      "",
+      `Certificate and in-browser verifier: ${certUrl}`,
+      "",
+      "## Files",
+      "",
+      `- \`export.jsonl\` (${rows} rows): accepted, non-gold answers from batches the contract paid for. Fields: \`prompt\`, \`chosen\`, \`rejected\` (a string, or a list when more than two replies were shown), \`task_id\`, \`annotator\` (a per-campaign pseudonym of the ME ID, not linkable across campaigns from this file), \`displayed_order\`, \`campaign\`, \`round\`. Download: ${api}/export.jsonl`,
+      `- \`audit.json\`: every row with its signature, the batches, the items and the revealed gold set. ${api}/audit.json`,
+      `- \`stats.json\`: QA results and rules, operator-reported, with its hash in the certificate. ${api}/stats.json`,
+      "",
+      "## How it was collected",
+      "",
+      `- Instructions to workers: ${spec.instructions.replace(/\s+/g, " ").trim()}`,
+      `- Reward: ${Number(c.reward_per_task) / 1e8} MEC (${c.reward_per_task} umec) per accepted task, paid by the contract after each review window.`,
+      `- Quality checks: hidden gold questions with an objectively right answer (gold accuracy ${stats.gold_accuracy === null ? "–" : `${(stats.gold_accuracy * 100).toFixed(0)}%`}), and a minimum of ${stats.qa_rules.time_floor_ms / 1000} s per task. Rejected: ${stats.rejected_too_fast} too fast, ${stats.rejected_low_gold_accuracy} low gold accuracy.`,
+      "- Replies were shown in a random order per task; the order is in `displayed_order` and in each signed answer.",
+      `- Worker terms (hash \`${c.terms_hash}\`): ${base}/api/terms/${c.terms_hash}`,
+      "",
+      "## Verify it",
+      "",
+      `Open ${certUrl} and press **Verify the published audit bundle**, or run the verifier (\`verifyBundle\` in \`@humanloop/proofs\`) on \`audit.json\` against the contract's on-chain records. It checks every row signature, the worker-signed batch roots, the chain of roots up to the dataset root, the counts and the gold reveal.`,
+      "",
+      "## Limitations",
+      "",
+      "- \"Unique humans\" means unique ME IDs. On the Meta Earth testnet, ME IDs are simulated by ME's faucet; on mainnet the same contract query reads real KYC.",
+      "- Verified people may still use AI tools; the QA checks reduce but don't remove this.",
+      "- Each row is attributable on chain to an ME ID and wallet. Workers accepted this in the terms.",
+      "",
+    ].join("\n");
   }
 
   /** DPO-shaped JSONL: accepted, non-gold rows of accepted batches. */

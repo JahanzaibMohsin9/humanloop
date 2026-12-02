@@ -101,6 +101,9 @@ export async function buildServer(svc: Coordinator, opts: ServerOptions = {}) {
   app.get("/api/campaigns/:cid/stats.json", async (req) => svc.stats(cidOf(req)));
   app.get("/api/campaigns/:cid/gold.json", async (req) => svc.goldFile(cidOf(req)));
   app.get("/api/campaigns/:cid/audit.json", async (req) => svc.auditBundle(cidOf(req)));
+  app.get("/api/campaigns/:cid/README.md", async (req, reply: FastifyReply) =>
+    reply.type("text/markdown; charset=utf-8").send(await svc.datasetCard(cidOf(req))),
+  );
   app.get("/api/campaigns/:cid/export.jsonl", async (req, reply: FastifyReply) =>
     reply.type("application/x-ndjson; charset=utf-8").header("content-disposition", `attachment; filename="humanloop-${cidOf(req)}.jsonl"`).send(await svc.exportJsonl(cidOf(req))),
   );

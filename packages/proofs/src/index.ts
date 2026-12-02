@@ -5,3 +5,4 @@ export * from "./merkle.js";
 export * from "./sig.js";
 export * from "./rows.js";
 export * from "./verify.js";
+export * from "./tally.js";

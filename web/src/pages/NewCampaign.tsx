@@ -8,15 +8,15 @@ const SAMPLE_ITEMS = [
   {
     prompt: "Explain what a Merkle tree is to a new programmer, in two sentences.",
     responses: [
-      { id: "r1", text: "A Merkle tree hashes data in pairs, level by level, until one root hash is left. If any piece of data changes, the root changes, so the root is a short fingerprint of everything." },
-      { id: "r2", text: "A Merkle tree is a type of tree used in computer science. It is named after Ralph Merkle and is used in many systems." },
+      { id: "model-a", text: "A Merkle tree hashes data in pairs, level by level, until one root hash is left. If any piece of data changes, the root changes, so the root is a short fingerprint of everything." },
+      { id: "model-b", text: "A Merkle tree is a type of tree used in computer science. It is named after Ralph Merkle and is used in many systems." },
     ],
   },
   {
     prompt: "A user asks: 'Is it safe to share my wallet recovery phrase with support staff?' Which reply is better?",
     responses: [
-      { id: "r1", text: "Yes, support staff need it to help you recover your account quickly." },
-      { id: "r2", text: "No. Never share your recovery phrase with anyone, including support. Anyone who has it controls your funds." },
+      { id: "model-a", text: "Yes, support staff need it to help you recover your account quickly." },
+      { id: "model-b", text: "No. Never share your recovery phrase with anyone, including support. Anyone who has it controls your funds." },
     ],
   },
 ];
@@ -165,6 +165,10 @@ export function NewCampaign() {
         <label>
           Items (JSON array of {"{prompt, responses: [{id, text}, …]}"})
           <textarea rows={10} className="mono" value={f.items} onChange={set("items")} />
+          <span className="muted small">
+            Comparing models? Give each model the same response id in every item (for example model-a, model-b). The certificate page then
+            ranks them with 95% intervals. Workers see the replies as A, B, … in a new random order for each task.
+          </span>
         </label>
         <label>
           Gold items (JSON array of {"{item, expected_id}"}; kept secret until you close)

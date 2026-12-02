@@ -17,6 +17,7 @@ import {
   taskId,
   toBase64,
   toHex,
+  tallyPreferences,
   verifyBundle,
 } from "@humanloop/proofs";
 import { openDb } from "../src/db.js";
@@ -201,6 +202,18 @@ test("end to end: draft → enroll → answers → receipts → rounds → close
   assert.equal(jsonl.length, 8);
   assert.equal(new Set(jsonl.map((r) => r.annotator)).size, 2);
   assert.ok(jsonl.every((r) => typeof r.chosen === "string" && typeof r.rejected === "string"));
+
+  // The dataset card carries the contract's numbers and points at the export.
+  const card = await app.inject({ method: "GET", url: `/api/campaigns/${cid}/README.md` });
+  assert.equal(card.statusCode, 200);
+  assert.match(card.body, /^---\npretty_name: /);
+  assert.match(card.body, /data_files: export\.jsonl/);
+  assert.match(card.body, /\| Unique verified humans \(ME IDs\) \| 2 \|/);
+  assert.match(card.body, /export\.jsonl` \(8 rows\)/);
+
+  // The browser's recomputed results count the same paid rows.
+  const tally = tallyPreferences(bundle, onchain);
+  assert.equal(tally.rows, 8);
 
   // Tampering with the published bundle is caught.
   (bundle.batches[0].rows[0].answer as { chosen_id: string }).chosen_id = "zzz";
