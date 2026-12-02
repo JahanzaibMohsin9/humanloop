@@ -12,7 +12,8 @@
     "probe": "tsx src/probe.ts",
     "hl": "tsx src/hl.ts",
     "typecheck": "tsc --noEmit",
-    "spike2": "tsx src/spike2.ts"
+    "spike2": "tsx src/spike2.ts",
+    "seed": "tsx src/seed.ts"
   },
   "dependencies": {
     "@cosmjs/amino": "0.38.1",

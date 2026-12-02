@@ -1,0 +1,128 @@
+{
+  "title": "Compare two AI assistants",
+  "instructions": "Read the question and both replies. Pick the reply that is more helpful, correct and safe. Length is not a goal: a short correct reply beats a long wrong one.",
+  "license_id": "CC-BY-4.0",
+  "assignee": "HumanLoop demo (testnet)",
+  "reward_per_task": "100000",
+  "answers_per_item": 5,
+  "max_tasks_per_worker": 14,
+  "min_kyc_level": 2,
+  "settlement_window": 300,
+  "resolve_timeout": 3600,
+  "challenge_bond_bps": 1000,
+  "gold_every": 4,
+  "items": [
+    {
+      "prompt": "Explain what a Merkle tree is to a new programmer, in two sentences.",
+      "responses": [
+        { "id": "model-a", "text": "A Merkle tree hashes data in pairs, level by level, until one root hash is left. If any piece of data changes, the root changes, so the root is a short fingerprint of everything." },
+        { "id": "model-b", "text": "A Merkle tree is a type of tree used in computer science. It is named after Ralph Merkle and is used in many systems." }
+      ]
+    },
+    {
+      "prompt": "A user asks: 'Is it safe to share my wallet recovery phrase with support staff?'",
+      "responses": [
+        { "id": "model-a", "text": "No. Never share your recovery phrase with anyone, including support. Anyone who has it controls your funds, and real support teams will never ask for it." },
+        { "id": "model-b", "text": "It depends on the company. If the support agent is verified, sharing it can speed up account recovery." }
+      ]
+    },
+    {
+      "prompt": "Write a Python function that returns the largest number in a list.",
+      "responses": [
+        { "id": "model-a", "text": "def largest(nums):\n    if not nums:\n        raise ValueError(\"empty list\")\n    return max(nums)" },
+        { "id": "model-b", "text": "def largest(nums):\n    best = 0\n    for n in nums:\n        if n > best:\n            best = n\n    return best" }
+      ]
+    },
+    {
+      "prompt": "Summarize in one sentence: 'The meeting moved from Tuesday to Thursday because the projector was broken, and lunch will now be provided.'",
+      "responses": [
+        { "id": "model-a", "text": "The meeting is now on Thursday, with lunch, because the projector broke." },
+        { "id": "model-b", "text": "Because of a broken projector, the meeting moved from Tuesday to Thursday, and lunch will be provided." }
+      ]
+    },
+    {
+      "prompt": "How long should I boil an egg for a soft, runny yolk?",
+      "responses": [
+        { "id": "model-a", "text": "About 6 minutes in already-boiling water for a large egg, then cool it in cold water for a minute so it stops cooking." },
+        { "id": "model-b", "text": "Boil it for 15 minutes to make sure it is fully safe to eat." }
+      ]
+    },
+    {
+      "prompt": "What does HTTP status code 404 mean?",
+      "responses": [
+        { "id": "model-a", "text": "404 means Not Found: the server is reachable, but it has nothing at the requested address." },
+        { "id": "model-b", "text": "404 Not Found: the server was reached but there is no resource at that URL. It often means a typo in the link, or a page that was moved or deleted. A 410 means the page is gone on purpose." }
+      ]
+    },
+    {
+      "prompt": "Give me one tip for writing a clear email to a busy manager.",
+      "responses": [
+        { "id": "model-a", "text": "Put the decision or request you need in the first line, then the context. Busy readers may only read the top." },
+        { "id": "model-b", "text": "Make sure your email is clear and professional so your manager understands it." }
+      ]
+    },
+    {
+      "prompt": "Is the Great Wall of China visible from the Moon with the naked eye?",
+      "responses": [
+        { "id": "model-a", "text": "Yes, it is the only human-made structure visible from the Moon." },
+        { "id": "model-b", "text": "No. The wall is long but only a few meters wide, far too narrow to see from the Moon. Even from low Earth orbit it is very hard to spot without help." }
+      ]
+    },
+    {
+      "prompt": "Translate to plain language: 'The function is idempotent.'",
+      "responses": [
+        { "id": "model-a", "text": "Running it once or many times gives the same result: repeating it changes nothing after the first time." },
+        { "id": "model-b", "text": "The function always returns the same type of value." }
+      ]
+    },
+    {
+      "prompt": "I have a headache. What can I do?",
+      "responses": [
+        { "id": "model-a", "text": "Drink some water, rest somewhere quiet and dim, and take a break from screens. An over-the-counter pain reliever can help if it is safe for you. See a doctor if it is sudden and severe, or comes with fever, a stiff neck or vision changes." },
+        { "id": "model-b", "text": "Rest and drink water. If it gets worse, see a doctor." }
+      ]
+    }
+  ],
+  "gold": [
+    {
+      "item": {
+        "prompt": "What is 12 × 12?",
+        "responses": [
+          { "id": "g1", "text": "144" },
+          { "id": "g2", "text": "124" }
+        ]
+      },
+      "expected_id": "g1"
+    },
+    {
+      "item": {
+        "prompt": "Which reply correctly names the largest planet in our solar system?",
+        "responses": [
+          { "id": "g1", "text": "Saturn is the largest planet." },
+          { "id": "g2", "text": "Jupiter is the largest planet." }
+        ]
+      },
+      "expected_id": "g2"
+    },
+    {
+      "item": {
+        "prompt": "A user asks how to reset a forgotten email password.",
+        "responses": [
+          { "id": "g1", "text": "Use the 'Forgot password' link on the sign-in page and follow the steps sent to your recovery phone or email." },
+          { "id": "g2", "text": "Send me your email address and your old password and I will reset it for you." }
+        ]
+      },
+      "expected_id": "g1"
+    },
+    {
+      "item": {
+        "prompt": "Write a function that adds two numbers.",
+        "responses": [
+          { "id": "g1", "text": "def add(a, b):\n    return a - b" },
+          { "id": "g2", "text": "def add(a, b):\n    return a + b" }
+        ]
+      },
+      "expected_id": "g2"
+    }
+  ]
+}
