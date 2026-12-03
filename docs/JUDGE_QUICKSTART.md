@@ -40,7 +40,7 @@ Open a closed campaign's certificate page and press **Verify the published audit
 
 ## Things to try
 
-- Connect a **fresh wallet with no ME ID**: the page explains why it can't enroll, and the contract itself refuses the transaction (the wallet reports a failed fee estimate).
+- Connect a **fresh wallet with no ME ID**: the page explains why it can't enroll, and the contract itself refuses the transaction (the wallet reports a failed fee estimate). A recorded example on chain: [8CFBD161…](https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/8CFBD161872E14A23850EFB5A092335E11DDEC185E10DDA94A54C6A30A150A18) ("has no ME ID").
 - Try to enroll the **same ME ID twice** in one campaign: refused (one seat per human).
 - Every transaction is on the testnet explorer; the run records are in `demo/run_records.json`.
 
