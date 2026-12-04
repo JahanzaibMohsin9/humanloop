@@ -272,3 +272,70 @@ test("drafts are validated", async () => {
   assert.equal(await bad({ reward_per_task: "-1" }), "bad_spec");
   assert.equal(await bad({ items: [item(1), item(1)] }), "bad_spec");
 });
+
+test("hidden gold: one per block at a per-worker secret position, never revealed before the close", async () => {
+  const { chain, app } = await setup();
+  const goldSpec = {
+    ...spec,
+    items: [1, 2, 3, 4, 5, 6].map(item),
+    gold: [91, 92, 93].map((i) => ({ item: item(i), expected_id: `a${i}` })),
+    answers_per_item: 6,
+    max_tasks_per_worker: 9,
+    gold_every: 3,
+  };
+  const draft = (await app.inject({ method: "POST", url: "/api/drafts", payload: goldSpec })).json();
+  const hash = chain.createCampaign(REQUESTER, draft.msg);
+  const cid = (await app.inject({ method: "POST", url: `/api/drafts/${draft.draft_id}/register`, payload: { tx_hash: hash } })).json().cid as number;
+
+  const patterns = new Set<string>();
+  for (let k = 0; k < 6; k++) {
+    const addr = `me1gold${k}`;
+    chain.dids.set(addr, { did: `26119000${k}`, level: 2 });
+    const w = new WorkerClient(app, chain.ctx, cid, addr);
+    w.eid = chain.enroll(cid, addr, w.key.publicKey);
+    const served: boolean[] = [];
+    // Always picks the wrong reply, so every gold task is missed.
+    await w.work((it) => {
+      served.push(/question 9\d/.test(it.prompt));
+      return it.responses[1].id;
+    });
+    assert.equal(served.length, 9);
+    for (let b = 0; b < 3; b++) assert.equal(served.slice(b * 3, b * 3 + 3).filter(Boolean).length, 1, `block ${b}: ${served}`);
+    patterns.add(served.map((g) => (g ? "G" : ".")).join(""));
+    const me = (await w.call("GET", `/api/campaigns/${cid}/work/me`)).body;
+    const gold = me.batches.flatMap((b: any) => b.rejected).filter((r: any) => r.reason === "quality_check_failed");
+    assert.ok(gold.length >= 1);
+    assert.ok(gold.every((r: any) => r.task_id === null), "gold task ids stay hidden while the campaign is open");
+  }
+  assert.ok(patterns.size > 1, "gold positions differ between workers");
+});
+
+test("a round that reached the chain but not the database is adopted, not proposed twice", async () => {
+  const { chain, svc, app } = await setup();
+  const { cid, token } = await createCampaign(app, chain);
+  chain.dids.set("me1w", { did: "1", level: 2 });
+  const w = new WorkerClient(app, chain.ctx, cid, "me1w");
+  w.eid = chain.enroll(cid, "me1w", w.key.publicKey);
+  await w.work((it) => it.responses[0].id);
+
+  // The propose tx lands, but the coordinator only sees an error (e.g. a broadcast timeout).
+  const real = chain.proposeRound.bind(chain);
+  chain.proposeRound = async (c, b) => {
+    await real(c, b);
+    throw new Error("timed out waiting for the tx");
+  };
+  assert.match((await svc.tick()).join("\n"), /timed out/);
+  chain.proposeRound = real;
+
+  const log = (await svc.tick()).join("\n");
+  assert.match(log, /adopted round 1 from the chain/);
+  assert.doesNotMatch(log, /proposed round/);
+  chain.time += 300;
+  assert.match((await svc.tick()).join("\n"), /finalized round 1/);
+
+  const close = await app.inject({ method: "GET", url: `/api/campaigns/${cid}/close-msg`, headers: { "x-hl-requester": token } });
+  chain.close(cid, close.json());
+  const bundle = (await app.inject({ method: "GET", url: `/api/campaigns/${cid}/audit.json` })).json() as AuditBundle;
+  const onchain = (await app.inject({ method: "GET", url: `/api/campaigns/${cid}/onchain` })).json();
+  assert.deepEqual(verifyBundle(bundle, onchain).problems, []);
+});

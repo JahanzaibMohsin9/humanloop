@@ -187,7 +187,7 @@ type Status = {
   answered: number;
   unbatched: number;
   reward_per_task: string;
-  batches: { batch_seq: number; status: string; submitted: number; accepted: number; round: number | null; rejected: { task_id: string; reason: string }[] }[];
+  batches: { batch_seq: number; status: string; submitted: number; accepted: number; round: number | null; rejected: { task_id: string | null; reason: string }[] }[];
 };
 
 function Enrolled({ c, inf, address, eid }: { c: Campaign; inf: Info; address: string; eid: number }) {
@@ -371,8 +371,8 @@ function Enrolled({ c, inf, address, eid }: { c: Campaign; inf: Info; address: s
                   <div className="muted small">
                     {b.accepted}/{b.submitted} accepted{b.round ? ` · round ${b.round}` : ""}
                   </div>
-                  {b.rejected.map((r) => (
-                    <div key={r.task_id} className="small bad-text">
+                  {b.rejected.map((r, i) => (
+                    <div key={r.task_id ?? `hidden-${i}`} className="small bad-text">
                       ✗ {REASONS[r.reason] ?? r.reason}
                     </div>
                   ))}

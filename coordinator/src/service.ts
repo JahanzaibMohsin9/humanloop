@@ -431,7 +431,7 @@ export class Coordinator {
       if (used.n >= c.max_tasks) return null;
 
       const row = this.campaignRow(cid);
-      const wantGold = row.gold_every > 0 && (mine.n + 1) % row.gold_every === 0;
+      const wantGold = row.gold_every > 0 && mine.n % row.gold_every === this.goldSlot(cid, eid, Math.floor(mine.n / row.gold_every), row.gold_every);
       const seen = `SELECT task_id FROM assignments WHERE cid = ? AND eid = ?`;
       let candidates: { task_id: string }[] = [];
       if (wantGold) {
@@ -472,6 +472,14 @@ export class Coordinator {
       return b ? { kind: "receipt_needed" as const, batch_seq: b } : { kind: "done" as const };
     }
     return this.taskView(cid, pick.task_id, pick.order);
+  }
+
+  /**
+   * Which task in a block of `every` is the hidden gold one, for this worker. Keyed by a
+   * server secret, so a worker can't predict it or tell other workers where gold falls.
+   */
+  private goldSlot(cid: number, eid: number, block: number, every: number) {
+    return createHmac("sha256", this.cfg.nullifierSecret).update(`gold-slot:${cid}:${eid}:${block}`).digest().readUInt32BE(0) % every;
   }
 
   private taskView(cid: number, task_id: string, order: string[]) {
@@ -540,6 +548,17 @@ export class Coordinator {
     return { batch_seq: this.makeBatch(cid, eid, await this.enrollment(cid, eid)) };
   }
 
+  private skippedGold(cid: number, eid: number) {
+    return (
+      this.db
+        .prepare(
+          `SELECT COUNT(*) AS n FROM assignments a JOIN items i ON i.cid = a.cid AND i.task_id = a.task_id
+           WHERE a.cid = ? AND a.eid = ? AND a.answered = 0 AND i.is_gold = 1 AND a.served_at <= ?`,
+        )
+        .get(cid, eid, Date.now() - this.cfg.assignmentTtlSeconds * 1000) as { n: number }
+    ).n;
+  }
+
   private awaitingBatch(cid: number, eid: number) {
     return this.db.prepare("SELECT * FROM batches WHERE cid = ? AND eid = ? AND status = 'awaiting_receipt'").get(cid, eid) as BatchRowDb | undefined;
   }
@@ -553,7 +572,10 @@ export class Coordinator {
       const g = this.db
         .prepare("SELECT COUNT(*) AS n, SUM(CASE WHEN reason = 'quality_check_failed' THEN 0 ELSE 1 END) AS ok FROM rows WHERE cid = ? AND eid = ? AND gold = 1")
         .get(cid, eid) as { n: number; ok: number | null };
-      if (g.n >= 2 && (g.ok ?? 0) / g.n < 0.5) {
+      // A gold task left to expire counts as a miss: skipping checks doesn't help.
+      const skipped = this.skippedGold(cid, eid);
+      const goldSeen = g.n + skipped;
+      if (goldSeen >= 2 && (g.ok ?? 0) / goldSeen < 0.5) {
         for (const r of rows) if (r.accepted) {
           r.accepted = 0;
           r.reason = "low_gold_accuracy";
@@ -624,7 +646,10 @@ export class Coordinator {
         submitted: b.submitted,
         accepted: b.accepted,
         round: b.round,
-        rejected: rows.filter((r) => r.batch_seq === b.batch_seq && !r.accepted).map((r) => ({ task_id: r.task_id, reason: r.reason })),
+        // Which tasks were hidden gold stays secret until the close, so it can't be shared.
+        rejected: rows
+          .filter((r) => r.batch_seq === b.batch_seq && !r.accepted)
+          .map((r) => ({ task_id: r.reason === "quality_check_failed" && c?.status === "open" ? null : r.task_id, reason: r.reason })),
       })),
     };
   }
@@ -650,6 +675,7 @@ export class Coordinator {
     const c = await this.chain.campaign(cid);
     if (!c || c.status !== "open") return;
     const now = await this.chain.now();
+    await this.adoptRounds(cid, c.n_rounds, log);
 
     // Finalize rounds whose window has passed.
     const open = this.db.prepare("SELECT * FROM rounds WHERE cid = ? AND finalize_tx IS NULL").all(cid) as any[];
@@ -701,6 +727,27 @@ export class Coordinator {
       chosen.forEach((b, i) => upd.run(round, i, cid, b.eid, b.batch_seq));
     });
     log.push(`campaign ${cid}: proposed round ${round} with ${chosen.length} batches (${txHash})`);
+  }
+
+  /**
+   * A propose tx can land on chain even when broadcasting reported an error (a timeout,
+   * a node restart). Rounds the chain has but the database doesn't are adopted here, so
+   * their batches aren't proposed twice and the audit bundle still covers them.
+   */
+  async adoptRounds(cid: number, chainRounds: number, log: string[] = []) {
+    const known = (this.db.prepare("SELECT MAX(round) AS r FROM rounds WHERE cid = ?").get(cid) as { r: number | null }).r ?? 0;
+    for (let round = known + 1; round <= chainRounds; round++) {
+      const r = await this.chain.round(cid, round);
+      if (!r) continue;
+      tx(this.db, () => {
+        this.db
+          .prepare("INSERT OR IGNORE INTO rounds (cid, round, proposed_at, propose_tx, finalize_tx) VALUES (?,?,?,?,?)")
+          .run(cid, round, r.proposed_at, "recovered-from-chain", r.status === "proposed" ? null : "by-someone-else");
+        const upd = this.db.prepare("UPDATE batches SET status = 'proposed', round = ?, idx = ? WHERE cid = ? AND eid = ? AND batch_seq = ?");
+        r.batches.forEach((b, i) => upd.run(round, i, cid, b.enrollment_id, b.batch_seq));
+      });
+      log.push(`campaign ${cid}: adopted round ${round} from the chain (${r.batches.length} batches)`);
+    }
   }
 
   /** Copies on-chain batch statuses (accepted, disputed, rejected) into the local table. */
