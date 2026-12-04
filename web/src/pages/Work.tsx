@@ -80,6 +80,11 @@ export function Work({ cid }: { cid: number }) {
         <Notice>
           This campaign is {c.status}. <a href={`#/cert/${cid}`}>See its certificate</a>.
         </Notice>
+      ) : c.deadline <= Date.now() / 1000 && !w.address ? (
+        <Notice>
+          This campaign stopped taking answers on {new Date(c.deadline * 1000).toLocaleString()}. Pending payouts settle, then the requester closes
+          it and the certificate is written. <a href={`#/cert/${cid}`}>See its live on-chain record</a>.
+        </Notice>
       ) : !w.address ? (
         <ConnectPrompt why="Workers need a testnet ME ID on this wallet. Your wallet is only used to enroll once and to receive payouts." />
       ) : !check ? (

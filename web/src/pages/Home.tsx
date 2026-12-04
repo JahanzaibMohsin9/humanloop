@@ -10,7 +10,10 @@ export function Home() {
   useEffect(() => {
     get<Campaign[]>("/api/campaigns").then(setCampaigns, setError);
   }, []);
-  const open = campaigns?.filter((c) => c.status === "open") ?? [];
+  const now = Date.now() / 1000;
+  const open = campaigns?.filter((c) => c.status === "open" && c.deadline > now) ?? [];
+  // Past the deadline but not closed yet: payouts and the close are still to come.
+  const finishing = campaigns?.filter((c) => c.status === "open" && c.deadline <= now) ?? [];
   const closed = campaigns?.filter((c) => c.status !== "open") ?? [];
 
   return (
@@ -35,9 +38,22 @@ export function Home() {
         ))}
       </div>
 
+      {finishing.length > 0 && (
+        <>
+          <h2>Finishing</h2>
+          <p className="muted small">Past their deadline: no new answers. Pending payouts settle, then the requester closes and certifies.</p>
+          <div className="grid">
+            {finishing.map((c) => (
+              <CampaignCard key={c.cid} c={c} />
+            ))}
+          </div>
+        </>
+      )}
+
       {closed.length > 0 && (
         <>
-          <h2>Closed campaigns</h2>
+          <h2>Certified datasets</h2>
+          <p className="muted small">Closed campaigns. Open a certificate to check the whole dataset in your browser; no wallet needed.</p>
           <div className="grid">
             {closed.map((c) => (
               <CampaignCard key={c.cid} c={c} />
@@ -53,10 +69,11 @@ function CampaignCard({ c }: { c: Campaign }) {
   const w = useWallet();
   const mine = w.address === c.requester;
   const done = c.stats.tasks_credited ?? 0;
+  const accepting = c.status === "open" && c.deadline > Date.now() / 1000;
   return (
     <div className="card campaign">
       <div className="row between">
-        <span className={`pill ${c.status}`}>{c.status}</span>
+        <span className={`pill ${c.status}`}>{c.status === "open" && !accepting ? "finishing" : c.status}</span>
         <span className="muted small">#{c.cid}</span>
       </div>
       <h3>{c.title}</h3>
@@ -82,11 +99,11 @@ function CampaignCard({ c }: { c: Campaign }) {
         </div>
       </dl>
       <div className="row gap">
-        {c.status === "open" ? (
+        {accepting ? (
           <a className="button" href={`#/c/${c.cid}`}>
             Work on it
           </a>
-        ) : (
+        ) : c.status === "open" ? null : (
           <a className="button" href={`#/cert/${c.cid}`}>
             Certificate
           </a>
