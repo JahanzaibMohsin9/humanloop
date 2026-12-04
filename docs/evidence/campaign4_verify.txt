@@ -1,4 +1,5 @@
-# npx tsx coordinator/scripts/verify-live.ts 4 --tamper   (2026-11-25T16:45Z, testnet mechain_400-1, contract v0.3)
+# npx tsx coordinator/scripts/verify-live.ts 4 --tamper   (2026-12-04T08:15Z, testnet mechain_400-1, contract v0.3; chain read directly from the public LCD, bundle from the coordinator)
+chain data read from https://beta-hub-1317.explorer-testnet.me (contract me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx), not from the coordinator
 {
   "ok": true,
   "rows": 3,
@@ -8,6 +9,8 @@
 }
 ✓ bundle format: got humanloop/audit/v1
 ✓ campaign id: bundle 4, chain 4
+✓ bundle names the contract that was read: bundle me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx, read me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx
+✓ bundle names the chain that was read: bundle mechain_400-1
 ✓ items hash to their task ids
 ✓ items match the on-chain item_root: computed 79c566a7c97278dc…
 ✓ gold file matches the commitment made at creation

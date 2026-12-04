@@ -9,7 +9,7 @@ HumanLoop is a marketplace for human judgment (preference pairs, evaluations and
 - every answer is signed by that person's key
 - every dataset ships with a certificate that anyone can check
 
-> **Status: working end to end on Meta Earth testnet.** On 2026-11-25 a verified human (testnet ME ID, KYC level 2) ran the whole flow from the web app with the Meta Earth Wallet: create and fund a campaign → enroll → signed answers (including a hidden gold item) → worker receipt → payout round proposed and finalized (paid on chain) → close and certify. The published dataset then passed all 28 independent verifier checks, and a single edited answer is detected. Transactions: [`demo/run_records.json`](demo/run_records.json) · verifier output: [`docs/evidence/campaign4_verify.txt`](docs/evidence/campaign4_verify.txt). The contract is immutable (no wasm admin).
+> **Status: working end to end on Meta Earth testnet.** On 2026-11-25 a verified human (testnet ME ID, KYC level 2) ran the whole flow from the web app with the Meta Earth Wallet: create and fund a campaign → enroll → signed answers (including a hidden gold item) → worker receipt → payout round proposed and finalized (paid on chain) → close and certify. The published dataset passes all 30 independent verifier checks, with the chain data read straight from a Meta Earth node rather than from our server, and a single edited answer is detected. Transactions: [`demo/run_records.json`](demo/run_records.json) · verifier output: [`docs/evidence/campaign4_verify.txt`](docs/evidence/campaign4_verify.txt). The contract is immutable (no wasm admin).
 >
 > **Prior work:** none. Everything in this repository was designed and built for HARBOR (first commit 2026-11-23).
 
