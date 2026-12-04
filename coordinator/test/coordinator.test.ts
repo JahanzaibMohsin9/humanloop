@@ -339,3 +339,24 @@ test("a round that reached the chain but not the database is adopted, not propos
   const onchain = (await app.inject({ method: "GET", url: `/api/campaigns/${cid}/onchain` })).json();
   assert.deepEqual(verifyBundle(bundle, onchain).problems, []);
 });
+
+test("clients are rate limited per IP", async () => {
+  const chain = new FakeChain();
+  const svc = new Coordinator(openDb(":memory:"), chain, {
+    publicUrl: "http://test",
+    batchSize: 3,
+    timeFloorMs: 0,
+    assignmentTtlSeconds: 1800,
+    nullifierSecret: "test secret",
+    denom: "umec",
+  });
+  const app = await buildServer(svc, { limits: { api: { max: 3, windowMs: 60_000 }, drafts: { max: 1, windowMs: 60_000 } } });
+  for (let i = 0; i < 3; i++) assert.equal((await app.inject({ method: "GET", url: "/api/info" })).statusCode, 200);
+  const limited = await app.inject({ method: "GET", url: "/api/info" });
+  assert.equal(limited.statusCode, 429);
+  assert.ok(Number(limited.headers["retry-after"]) > 0);
+  // Another client is unaffected; drafts have their own tighter budget.
+  assert.equal((await app.inject({ method: "GET", url: "/api/info", remoteAddress: "10.0.0.2" })).statusCode, 200);
+  assert.equal((await app.inject({ method: "POST", url: "/api/drafts", payload: spec, remoteAddress: "10.0.0.3" })).statusCode, 200);
+  assert.equal((await app.inject({ method: "POST", url: "/api/drafts", payload: spec, remoteAddress: "10.0.0.3" })).statusCode, 429);
+});

@@ -30,6 +30,8 @@ export interface Config {
   nullifierSecret: string;
   /** Built web app to serve at /, if present. */
   webDist: string;
+  /** Behind a reverse proxy (Fly.io, Railway): take the client IP from X-Forwarded-For. */
+  trustProxy: boolean;
 }
 
 export function loadConfig(): Config {
@@ -58,5 +60,6 @@ export function loadConfig(): Config {
     assignmentTtlSeconds: Number(env.HL_ASSIGNMENT_TTL ?? 1800),
     nullifierSecret: env.HL_NULLIFIER_SECRET ?? operatorMnemonic,
     webDist: env.HL_WEB_DIST ?? path.join(ROOT_DIR, "web", "dist"),
+    trustProxy: /^(1|true|yes)$/i.test(env.HL_TRUST_PROXY ?? ""),
   };
 }

@@ -2,6 +2,7 @@ import Fastify, { FastifyReply, FastifyRequest } from "fastify";
 import cors from "@fastify/cors";
 import fastifyStatic from "@fastify/static";
 import { existsSync } from "node:fs";
+import { Limit, RateLimiter } from "./rate-limit.js";
 import { Coordinator, HttpError } from "./service.js";
 
 export interface ServerOptions {
@@ -9,14 +10,30 @@ export interface ServerOptions {
   logger?: boolean;
   /** Extra public info for /api/info (LCD, explorer links). */
   info?: Record<string, unknown>;
+  /** Read the client address from X-Forwarded-For (only behind a trusted proxy). */
+  trustProxy?: boolean;
+  limits?: { api: Limit; drafts: Limit };
 }
 
 const AUTH = "x-hl-auth";
 const REQUESTER = "x-hl-requester";
 
 export async function buildServer(svc: Coordinator, opts: ServerOptions = {}) {
-  const app = Fastify({ logger: opts.logger ?? false, bodyLimit: 5 * 1024 * 1024 });
+  const app = Fastify({ logger: opts.logger ?? false, bodyLimit: 1024 * 1024, trustProxy: opts.trustProxy ?? false });
   await app.register(cors, { origin: true, allowedHeaders: ["content-type", AUTH, REQUESTER] });
+
+  // Per-IP limits: a generous one for everything, a tight one for creating drafts.
+  const limiter = new RateLimiter();
+  const limits = opts.limits ?? { api: { max: 600, windowMs: 60_000 }, drafts: { max: 30, windowMs: 3_600_000 } };
+  app.addHook("onRequest", async (req, reply) => {
+    if (!req.url.startsWith("/api/")) return;
+    const isDraft = req.method === "POST" && req.url === "/api/drafts";
+    const wait = limiter.take(`${isDraft ? "drafts" : "api"}:${req.ip}`, isDraft ? limits.drafts : limits.api);
+    if (wait > 0) {
+      reply.header("retry-after", String(wait));
+      return reply.status(429).send({ error: "rate_limited", message: `Too many requests. Try again in ${wait} s.` });
+    }
+  });
 
   app.setErrorHandler((err: unknown, _req, reply) => {
     if (err instanceof HttpError) return reply.status(err.status).send({ error: err.code, message: err.message });

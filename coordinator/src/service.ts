@@ -326,12 +326,11 @@ export class Coordinator {
 
   async listCampaigns() {
     const rows = this.db.prepare("SELECT cid FROM campaigns ORDER BY cid DESC").all() as { cid: number }[];
-    const out = [];
-    for (const { cid } of rows) {
-      const c = await this.chain.campaign(cid);
-      if (c) out.push(this.publicCampaign(cid, c));
-    }
-    return out;
+    // Read in parallel, a few at a time, so the home page stays quick as campaigns accumulate.
+    const found: (ChainCampaign | null)[] = new Array(rows.length).fill(null);
+    for (let i = 0; i < rows.length; i += 8)
+      await Promise.all(rows.slice(i, i + 8).map(async ({ cid }, j) => (found[i + j] = await this.chain.campaign(cid))));
+    return rows.flatMap(({ cid }, i) => (found[i] ? [this.publicCampaign(cid, found[i]!)] : []));
   }
 
   async campaign(cid: number) {

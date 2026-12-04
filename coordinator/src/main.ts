@@ -23,7 +23,12 @@ for (let attempt = 1; !chain; attempt++) {
   }
 }
 const svc = new Coordinator(openDb(cfg.dbPath), chain, cfg);
-const app = await buildServer(svc, { webDist: cfg.webDist, logger: true, info: { lcd: cfg.lcd, rpc: cfg.rpc, denom: cfg.denom } });
+const app = await buildServer(svc, {
+  webDist: cfg.webDist,
+  logger: true,
+  trustProxy: cfg.trustProxy,
+  info: { lcd: cfg.lcd, rpc: cfg.rpc, denom: cfg.denom },
+});
 await app.listen({ port: cfg.port, host: cfg.host });
 console.log(`coordinator on ${cfg.publicUrl} · contract ${cfg.contract} · operator ${chain.operator}`);
 
