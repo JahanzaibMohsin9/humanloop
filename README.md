@@ -32,6 +32,28 @@ HumanLoop is a marketplace for human judgment (preference pairs, evaluations and
 
 On testnet, ME IDs come from the ME faucet and are simulated. On mainnet the same contract query reads real ME ID KYC.
 
+## Trust model
+
+Who can do what, as enforced by the contract (`contracts/humanloop/src/contract.rs`). The contract has **no wasm admin**: nobody can change its code.
+
+| Role | Can | Can't |
+|---|---|---|
+| **Worker** (an ME ID) | Enroll once per campaign, sign answers with a per-campaign session key, sign a receipt for each batch, claim earnings at the address their ME ID currently points to | Take a second seat with another wallet; be paid for rows outside a batch they signed a receipt for |
+| **Requester** | Fund a campaign; challenge rows of a pending batch during the settlement window (with a bond); close with the gold reveal; cancel only while nobody has enrolled | Withdraw escrow owed to workers; change the gold answers after creation (they're committed at creation and checked at close); reject work without an arbiter ruling |
+| **Operator** (coordinator key, fixed per campaign) | Propose payout rounds of receipted batches; decide which rows of a batch pass QA (gold, minimum time) | Pay a batch without the worker's receipt signature; move escrow anywhere except to workers, the fee reserve or the requester's refund |
+| **Arbiter** (chosen by the requester from the contract's allowlist) | Uphold a challenge (batch rejected, bond refunded) or dismiss it (batch paid, bond goes to the worker) | Delay forever: after `resolve_timeout` anyone can settle the batch in the worker's favour |
+| **Config owner** | Change the allowlist, the default operator, the fee rate and the fee collector for future campaigns | Change an existing campaign's reward, fee rate, operator or arbiter; touch escrow |
+| **Anyone** | Finalize a round after its window, settle an arbiter timeout, pay out earnings, force-close after `deadline + grace` | — |
+
+What still relies on trust, and how it is contained:
+- **QA decisions.** The operator marks rows as accepted or not; the worker's receipt covers every row they submitted, not that decision. Each rejected row's reason is published in the audit bundle and shown to the worker, and the requester can't reject paid work without the arbiter.
+- **The arbiter** is a named address, visible on the campaign before anyone enrolls.
+- **The website.** The certificate page reads the chain from a Meta Earth node you can choose, not from the HumanLoop server, and the contract address is pinned in the page build. The CLI verifier (`coordinator/scripts/verify-live.ts`) does the same.
+- **The fee collector** address is read at payout time, so the config owner could redirect the fee (never worker pay or refunds) of open campaigns.
+- **On testnet, ME IDs are simulated** by the faucet; on mainnet the same query reads real KYC.
+
+On testnet one address holds the operator, arbiter and config-owner roles. That's a demo setup, not a requirement: each role is a separate address in the contract.
+
 ## Repository
 
 ```
@@ -90,8 +112,10 @@ rustup toolchain install 1.81.0 --profile minimal --target wasm32-unknown-unknow
 scripts/build-wasm.sh                      # → artifacts/{did_probe,humanloop}.wasm + checksums.txt
                                            #   (fails if the wasm contains float instructions, when wasm-tools is installed)
 
-npm install                                # npm workspaces: packages/proofs, scripts
-npm test -w @humanloop/proofs              # encodings, signatures, verifier
+npm install                                # npm workspaces: packages/proofs, coordinator, web, scripts
+npm test -w @humanloop/proofs              # encodings, signatures, verifier, results tally
+npm test -w @humanloop/coordinator         # end to end against a fake chain: answers, receipts, rounds, gold, close, verified bundle
+npm run build -w @humanloop/web            # the web app (served by the coordinator)
 npm run vectors -w @humanloop/proofs       # regenerate packages/proofs/test-vectors/encodings.json
 cd scripts
 npm run vectors                            # regenerate packages/proofs/test-vectors/adr36.json
