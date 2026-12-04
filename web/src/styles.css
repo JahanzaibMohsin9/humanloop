@@ -420,7 +420,8 @@ label.check {
 .form input,
 .form textarea,
 .form select,
-.challenge input {
+.challenge input,
+.nodepick input {
   font: inherit;
   font-weight: 400;
   padding: 8px 10px;
@@ -555,4 +556,14 @@ table.tally th {
   margin-left: -1px;
   background: var(--accent);
   border-radius: 1px;
+}
+
+.nodepick {
+  margin: 8px 0 12px;
+  align-items: center;
+}
+.nodepick input {
+  flex: 1 1 260px;
+  min-width: 0;
+  font-size: 13px;
 }

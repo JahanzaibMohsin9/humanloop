@@ -1,11 +1,21 @@
 // Verifies a closed campaign the way a buyer would: download the published
-// audit bundle and the on-chain record, then run the shared verifier.
+// audit bundle from the coordinator, read the on-chain record straight from a
+// Meta Earth node (not from the coordinator), then run the shared verifier.
 // With --tamper, it also flips one answer and expects the check to fail.
-//   npx tsx scripts/verify-live.ts <cid> [coordinator url] [--tamper]
-import { verifyBundle } from "@humanloop/proofs";
+//   npx tsx scripts/verify-live.ts <cid> [coordinator url] [--tamper] [--lcd <url>] [--contract <me1…>]
+import { readFileSync } from "node:fs";
+import { TESTNET, readOnChain, verifyBundle } from "@humanloop/proofs";
 
-const args = process.argv.slice(2).filter((a) => a !== "--tamper");
-const tamper = process.argv.includes("--tamper");
+const argv = process.argv.slice(2);
+const opt = (name: string) => {
+  const i = argv.indexOf(`--${name}`);
+  return i >= 0 ? argv.splice(i, 2)[1] : undefined;
+};
+const lcd = opt("lcd") ?? TESTNET.lcd;
+const contract =
+  opt("contract") ?? JSON.parse(readFileSync(new URL("../../deployments/testnet.json", import.meta.url), "utf8")).humanloop.address;
+const args = argv.filter((a) => a !== "--tamper");
+const tamper = argv.includes("--tamper");
 const cid = Number(args[0]);
 const base = args[1] ?? "http://127.0.0.1:8787";
 if (!Number.isSafeInteger(cid) || cid < 1) throw new Error("usage: verify-live.ts <cid> [coordinator url] [--tamper]");
@@ -15,7 +25,8 @@ const get = async (p: string) => {
   if (!r.ok) throw new Error(`${p}: ${r.status} ${await r.text()}`);
   return r.json();
 };
-const [bundle, chain] = await Promise.all([get(`/api/campaigns/${cid}/audit.json`), get(`/api/campaigns/${cid}/onchain`)]);
+const [bundle, chain] = await Promise.all([get(`/api/campaigns/${cid}/audit.json`), readOnChain({ lcd, contract, chainId: TESTNET.chainId }, cid)]);
+console.log(`chain data read from ${lcd} (contract ${contract}), not from the coordinator`);
 const report = verifyBundle(bundle, chain);
 console.log(JSON.stringify({ ok: report.ok, rows: report.rows, labels: report.labels, humans: report.humans, problems: report.problems }, null, 2));
 for (const c of report.checks) console.log(`${c.ok ? "✓" : "✗"} ${c.name}${c.detail ? `: ${c.detail}` : ""}`);

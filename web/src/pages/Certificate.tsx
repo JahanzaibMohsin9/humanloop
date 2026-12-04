@@ -1,7 +1,17 @@
 import { useEffect, useState } from "react";
-import { AuditBundle, OnChain, PreferenceTally, VerifyReport, tallyPreferences, verifyBundle } from "@humanloop/proofs";
+import { AuditBundle, OnChain, PreferenceTally, VerifyReport, readOnChain, tallyPreferences, verifyBundle } from "@humanloop/proofs";
 import { Info, get, info } from "../api";
 import { ErrorText, Notice } from "../App";
+import { PINNED } from "../network";
+
+const LCD_KEY = "hl.lcd";
+const savedLcd = () => {
+  try {
+    return localStorage.getItem(LCD_KEY) || PINNED.lcd;
+  } catch {
+    return PINNED.lcd;
+  }
+};
 
 type OnChainView = OnChain & {
   campaign: OnChain["campaign"] & { title: string; status: string; requester: string; stats: Record<string, number>; license_id?: string };
@@ -16,13 +26,29 @@ export function Certificate({ cid }: { cid: number }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [drag, setDrag] = useState(false);
+  // The chain is read straight from a Meta Earth node, never through the HumanLoop server.
+  const [lcd, setLcd] = useState(savedLcd);
+  const [lcdDraft, setLcdDraft] = useState(lcd);
 
   useEffect(() => {
-    Promise.all([get<OnChainView>(`/api/campaigns/${cid}/onchain`), info()]).then(([c, i]) => {
+    setChain(null);
+    setReport(null);
+    setTally(null);
+    setError(null);
+    Promise.all([readOnChain({ lcd, contract: PINNED.contract, chainId: PINNED.chainId }, cid) as Promise<OnChainView>, info()]).then(([c, i]) => {
       setChain(c);
       setInf(i);
     }, setError);
-  }, [cid]);
+  }, [cid, lcd]);
+  const useNode = (url: string) => {
+    const u = url.trim().replace(/\/$/, "") || PINNED.lcd;
+    try {
+      localStorage.setItem(LCD_KEY, u);
+    } catch {
+      /* per-viewer convenience only */
+    }
+    setLcd(u);
+  };
 
   const run = (bundle: AuditBundle) => {
     if (!chain) return;
@@ -53,8 +79,37 @@ export function Certificate({ cid }: { cid: number }) {
     }
   };
 
-  if (error && !chain) return <ErrorText error={error} />;
-  if (!chain || !inf) return <p className="muted">Reading the chain…</p>;
+  const nodePicker = (
+    <form
+      className="row gap wrap small nodepick"
+      onSubmit={(e) => {
+        e.preventDefault();
+        useNode(lcdDraft);
+      }}
+    >
+      <label className="muted" htmlFor="lcd">
+        Chain data read directly from Meta Earth node
+      </label>
+      <input id="lcd" className="mono grow" value={lcdDraft} onChange={(e) => setLcdDraft(e.target.value)} spellCheck={false} />
+      <button className="ghost" type="submit">
+        Use this node
+      </button>
+      {lcd !== PINNED.lcd && (
+        <button className="ghost" type="button" onClick={() => (setLcdDraft(PINNED.lcd), useNode(PINNED.lcd))}>
+          Reset
+        </button>
+      )}
+    </form>
+  );
+  if (error && !chain)
+    return (
+      <>
+        <ErrorText error={error} />
+        {nodePicker}
+      </>
+    );
+  if (!chain || !inf) return <p className="muted">Reading the chain from {lcd}…</p>;
+  const contractMismatch = inf.contract !== PINNED.contract;
   const cert = chain.certificate;
   const c = chain.campaign;
 
@@ -62,6 +117,12 @@ export function Certificate({ cid }: { cid: number }) {
     <>
       <p className="muted small">Dataset Provenance Certificate · campaign #{cid}</p>
       <h1>{c.title}</h1>
+      {contractMismatch && (
+        <Notice kind="bad">
+          This server says its contract is {inf.contract}, but this page was built for {PINNED.contract}. The numbers below are read from the
+          pinned contract.
+        </Notice>
+      )}
       {cert ? (
         <Notice kind="ok">
           Closed and certified on {new Date(cert.closed_at * 1000).toUTCString()}
@@ -115,8 +176,8 @@ export function Certificate({ cid }: { cid: number }) {
         )}
         <dt>Contract (no admin; immutable)</dt>
         <dd className="mono">
-          <a href={`${inf.lcd}/cosmwasm/wasm/v1/contract/${inf.contract}`} target="_blank" rel="noreferrer">
-            {inf.contract}
+          <a href={`${lcd}/cosmwasm/wasm/v1/contract/${PINNED.contract}`} target="_blank" rel="noreferrer">
+            {PINNED.contract}
           </a>
         </dd>
         <dt>Requester</dt>
@@ -128,6 +189,7 @@ export function Certificate({ cid }: { cid: number }) {
       </dl>
 
       <h2>Verify the data yourself</h2>
+      {nodePicker}
       <div
         className={`card drop ${drag ? "over" : ""}`}
         onDragOver={(e) => {
@@ -143,7 +205,7 @@ export function Certificate({ cid }: { cid: number }) {
         }}
       >
         <p>
-          Checks, in your browser, that every row was signed by an enrolled ME ID's session key, that rows hash to the batch roots each worker
+          Checks, in your browser, against the chain data read above (not supplied by this server), that every row was signed by an enrolled ME ID's session key, that rows hash to the batch roots each worker
           confirmed, that those roots chain to the dataset root above, that the counts match, and that the gold set matches its commitment.
         </p>
         <div className="row gap wrap">
@@ -192,7 +254,10 @@ export function Certificate({ cid }: { cid: number }) {
         </li>
         <li>Verified humans may still use AI tools. The QA rules (hidden gold questions, a minimum time per task) are published in stats.json.</li>
         <li>Identity rental can't be fully excluded. Each row is attributable to an ME ID and wallet.</li>
-        <li>Trusted parts: the arbiter (from the contract's allowlist) and this operator-served website.</li>
+        <li>
+          Trusted parts: the arbiter (from the contract's allowlist) and the code of this page. The chain data comes from the Meta Earth node
+          shown above, which you can change; the audit bundle is checked against it, so the HumanLoop server can't fake a passing result.
+        </li>
       </ul>
     </>
   );

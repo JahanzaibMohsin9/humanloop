@@ -6,3 +6,4 @@ export * from "./sig.js";
 export * from "./rows.js";
 export * from "./verify.js";
 export * from "./tally.js";
+export * from "./chain-read.js";

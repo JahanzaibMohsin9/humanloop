@@ -114,6 +114,8 @@ export interface OnChain {
   certificate?: ChainCertificate | null;
   rounds: ChainRound[];
   enrollments: ChainEnrollment[];
+  /** Where the chain data was read (set by readOnChain). The bundle must name this contract. */
+  source?: { lcd: string; contract: string; chain_id?: string };
 }
 
 export interface Check {
@@ -147,6 +149,10 @@ export function verifyBundle(bundle: AuditBundle, chain: OnChain): VerifyReport 
   const cid = bundle.cid;
   check("bundle format", bundle.format === "humanloop/audit/v1", `got ${bundle.format}`);
   check("campaign id", chain.campaign.id === cid, `bundle ${cid}, chain ${chain.campaign.id}`);
+  if (chain.source) {
+    check("bundle names the contract that was read", bundle.contract === chain.source.contract, `bundle ${bundle.contract}, read ${chain.source.contract}`);
+    if (chain.source.chain_id) check("bundle names the chain that was read", bundle.chain_id === chain.source.chain_id, `bundle ${bundle.chain_id}`);
+  }
 
   // 1. Items.
   const items = new Map<string, unknown>();
