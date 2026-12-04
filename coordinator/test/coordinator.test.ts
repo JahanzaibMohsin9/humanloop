@@ -270,6 +270,7 @@ test("drafts are validated", async () => {
   assert.equal(await bad({ items: [{ prompt: "x", responses: [{ id: "a", text: "only one" }] }] }), "bad_item");
   assert.equal(await bad({ gold: [{ item: item(5), expected_id: "nope" }] }), "bad_spec");
   assert.equal(await bad({ reward_per_task: "-1" }), "bad_spec");
+  assert.equal(await bad({ challenge_bond_bps: 0 }), "bad_spec");
   assert.equal(await bad({ items: [item(1), item(1)] }), "bad_spec");
 });
 

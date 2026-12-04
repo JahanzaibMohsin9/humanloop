@@ -128,7 +128,8 @@ export function normalizeSpec(raw: Partial<CampaignSpec>): CampaignSpec {
     duration_seconds: int(s.duration_seconds ?? 7 * 86_400, "duration_seconds", 600, 90 * 86_400),
     settlement_window: int(s.settlement_window ?? 3_600, "settlement_window", 60, 7 * 86_400),
     resolve_timeout: int(s.resolve_timeout ?? 86_400, "resolve_timeout", 60, 30 * 86_400),
-    challenge_bond_bps: int(s.challenge_bond_bps ?? 1_000, "challenge_bond_bps", 0, 10_000),
+    // At least 5% of the challenged value: a challenge holds up a worker's pay, so it can't be free.
+    challenge_bond_bps: int(s.challenge_bond_bps ?? 1_000, "challenge_bond_bps", 500, 10_000),
     gold_every: gold.length ? int(s.gold_every ?? 10, "gold_every", 2, 100) : 0,
   };
 }
