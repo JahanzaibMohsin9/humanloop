@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Campaign, formatMec, get, info, waitForTx } from "../api";
 import { ConnectPrompt, ErrorText, Notice, useWallet } from "../App";
-import { requesterToken } from "../session";
+import { downloadJson, readBackup, requesterBackup, requesterToken, saveRequesterToken } from "../session";
 import { execute } from "../wallet";
 
 interface ReviewBatch {
@@ -20,7 +20,8 @@ const pct = (x: number | null) => (x == null ? "–" : `${Math.round(x * 100)}%`
 
 export function Manage({ cid }: { cid: number }) {
   const w = useWallet();
-  const token = requesterToken(cid);
+  const [token, setToken] = useState(() => requesterToken(cid));
+  const [contract, setContract] = useState<string | null>(null);
   const [c, setC] = useState<Campaign | null>(null);
   const [review, setReview] = useState<ReviewBatch[] | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -31,6 +32,9 @@ export function Manage({ cid }: { cid: number }) {
     setC(await get<Campaign>(`/api/campaigns/${cid}`));
     if (token) setReview(await get<ReviewBatch[]>(`/api/campaigns/${cid}/review`, { "x-hl-requester": token }));
   }, [cid, token]);
+  useEffect(() => {
+    info().then((i) => setContract(i.contract), () => undefined);
+  }, []);
   useEffect(() => {
     load().catch(setError);
     const t = setInterval(() => load().catch(() => undefined), 20_000);
@@ -60,6 +64,20 @@ export function Manage({ cid }: { cid: number }) {
     }
   };
 
+  const restore = async (file: File) => {
+    setError(null);
+    try {
+      const b = await readBackup(file, { contract: contract!, cid, format: "humanloop/requester-key/v1" });
+      // The coordinator only answers the review with the right key: use that as the check.
+      await get(`/api/campaigns/${cid}/review`, { "x-hl-requester": b.requester_token! });
+      saveRequesterToken(cid, b.requester_token!);
+      setToken(b.requester_token!);
+      setNote("Requester key restored in this browser.");
+    } catch (e) {
+      setError((e as { status?: number }).status === 403 ? new Error("The coordinator didn't accept that key for this campaign.") : e);
+    }
+  };
+
   const close = async () => {
     const msg = await get<unknown>(`/api/campaigns/${cid}/close-msg`, { "x-hl-requester": token! });
     await send("close campaign", msg);
@@ -82,7 +100,26 @@ export function Manage({ cid }: { cid: number }) {
       </p>
       <h1>{c.title}</h1>
       {!isRequester && <Notice kind="warn">This wallet is not the campaign's requester, so the contract will refuse challenges and closing.</Notice>}
-      {!token && <Notice kind="warn">This browser doesn't have the requester key for this campaign (it is saved in the browser that created it), so row-level review is hidden.</Notice>}
+      {!token && (
+        <Notice kind="warn">
+          This browser doesn't have the requester key for this campaign (it is saved in the browser that created it), so row-level review and
+          closing are hidden.{" "}
+          {contract && (
+            <label className="link">
+              Restore it from a backup file
+              <input type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && restore(e.target.files[0])} />
+            </label>
+          )}
+        </Notice>
+      )}
+      {token && contract && isRequester && (
+        <p className="muted small">
+          The requester key for this campaign is kept in this browser only. Closing with the gold reveal needs it.{" "}
+          <button className="link" onClick={() => downloadJson(`humanloop-campaign-${cid}-requester-key.json`, requesterBackup(contract, cid, token))}>
+            Download a backup
+          </button>
+        </p>
+      )}
       {note && <Notice kind="ok">{note}</Notice>}
       <ErrorText error={error} />
 

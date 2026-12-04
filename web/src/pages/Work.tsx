@@ -16,7 +16,7 @@ import {
 } from "@humanloop/proofs";
 import { Campaign, CanEnroll, Info, WorkerApi, ctxOf, formatMec, get, info, waitForTx } from "../api";
 import { ConnectPrompt, ErrorText, Notice, useWallet } from "../App";
-import { commitSession, createSession, loadAnswers, loadSession, pendingSession, saveAnswer } from "../session";
+import { commitSession, createSession, downloadJson, loadAnswers, loadSession, pendingSession, readBackup, restoreSession, saveAnswer, sessionBackup, sessionKeyMatches } from "../session";
 import { execute } from "../wallet";
 import { FAUCET } from "./Home";
 
@@ -304,10 +304,36 @@ function Enrolled({ c, inf, address, eid }: { c: Campaign; inf: Info; address: s
 
   if (!key)
     return (
-      <Notice kind="bad">
-        You are enrolled (seat #{eid}), but this browser doesn't have your campaign signing key. It is kept only in the browser you enrolled
-        from; open HumanLoop there to continue.
-      </Notice>
+      <>
+        <Notice kind="bad">
+          You are enrolled (seat #{eid}), but this browser doesn't have your campaign signing key. It is kept only in the browser you enrolled
+          from: open HumanLoop there to continue, or{" "}
+          <label className="link">
+            restore it from a backup file
+            <input
+              type="file"
+              accept="application/json,.json"
+              hidden
+              onChange={async (e) => {
+                const f = e.target.files?.[0];
+                if (!f) return;
+                setError(null);
+                try {
+                  const b = await readBackup(f, { contract: inf.contract, cid: c.cid, format: "humanloop/session-key/v1" });
+                  if (b.address !== address) throw new Error(`That backup is for ${b.address}, not the connected wallet.`);
+                  if (!(await sessionKeyMatches(inf.contract, c.cid, eid, b.session_key!))) throw new Error("That key isn't the one registered on chain for your seat.");
+                  restoreSession(b);
+                  location.reload();
+                } catch (err) {
+                  setError(err);
+                }
+              }}
+            />
+          </label>
+          .
+        </Notice>
+        <ErrorText error={error} />
+      </>
     );
 
   const earned = status ? status.batches.filter((b) => b.status === "accepted").reduce((n, b) => n + b.accepted, 0) : 0;
@@ -361,6 +387,18 @@ function Enrolled({ c, inf, address, eid }: { c: Campaign; inf: Info; address: s
                 Finish for now and confirm {status.unbatched} answer{status.unbatched === 1 ? "" : "s"}
               </button>
             )}
+            <p className="muted small">
+              Your signing key for this campaign is kept in this browser only.{" "}
+              <button
+                className="link"
+                onClick={() => {
+                  const b = sessionBackup(inf.contract, c.cid, address);
+                  if (b) downloadJson(`humanloop-campaign-${c.cid}-key.json`, b);
+                }}
+              >
+                Download a backup
+              </button>
+            </p>
             <ul className="batches">
               {status.batches.map((b) => (
                 <li key={b.batch_seq}>

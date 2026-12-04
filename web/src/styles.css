@@ -567,3 +567,15 @@ table.tally th {
   min-width: 0;
   font-size: 13px;
 }
+
+button.link,
+label.link {
+  font: inherit;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+  display: inline;
+}
