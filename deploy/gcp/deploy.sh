@@ -12,7 +12,8 @@ PROJECT=${HL_GCP_PROJECT:-humanloop-harbor-2026}
 ZONE=${HL_GCP_ZONE:-asia-southeast1-b}
 VM=${HL_GCP_VM:-humanloop}
 SITE_HOST=${HL_SITE_HOST:-35-247-188-241.sslip.io}
-G=(--project "$PROJECT" --zone "$ZONE" --quiet)
+# SSH goes through Google IAP: port 22 is closed to the internet (firewall rule allow-ssh-iap).
+G=(--project "$PROJECT" --zone "$ZONE" --tunnel-through-iap --quiet)
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
