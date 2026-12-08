@@ -11,6 +11,8 @@ HumanLoop is a marketplace for human judgment (preference pairs, evaluations and
 
 > **Status: working end to end on Meta Earth testnet.** On 2026-11-25 a verified human (testnet ME ID, KYC level 2) ran the whole flow from the web app with the Meta Earth Wallet: create and fund a campaign → enroll → signed answers (including a hidden gold item) → worker receipt → payout round proposed and finalized (paid on chain) → close and certify. The published dataset passes all 30 independent verifier checks, with the chain data read straight from a Meta Earth node rather than from our server, and a single edited answer is detected. Transactions: [`demo/run_records.json`](demo/run_records.json) · verifier output: [`docs/evidence/campaign4_verify.txt`](docs/evidence/campaign4_verify.txt). The contract is immutable (no wasm admin).
 >
+> **Live demo:** https://35-247-188-241.sslip.io (hosted on a Google Cloud VM in Singapore; see [deploy/gcp](deploy/gcp/README.md)). An open campaign for judges: [#6](https://35-247-188-241.sslip.io/#/c/6). A certified dataset to verify in the browser: [#4](https://35-247-188-241.sslip.io/#/cert/4). Five-minute guide: [docs/JUDGE_QUICKSTART.md](docs/JUDGE_QUICKSTART.md).
+>
 > **Prior work:** none. Everything in this repository was designed and built for HARBOR (first commit 2026-11-23).
 
 ## Network
@@ -166,6 +168,8 @@ cp coordinator/.env.example coordinator/.env   # set OPERATOR_MNEMONIC (testnet 
 docker build -t humanloop .
 docker run -d --name humanloop -p 8787:8787 -v humanloop-data:/data --env-file coordinator/.env humanloop
 ```
+
+The hosted demo runs this image on a Google Cloud VM behind Caddy (HTTPS); setup and the deploy script are in [deploy/gcp](deploy/gcp/README.md).
 
 Keep `/data` on a persistent volume. It holds the coordinator database, including each campaign's secret gold salt, which the requester needs to close the campaign. Set `PUBLIC_URL` before creating campaigns: it is written into each campaign's spec, terms and gold links.
 

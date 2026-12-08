@@ -317,6 +317,20 @@
         "contract": "me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx",
         "cid": 5
       }
+    },
+    {
+      "step": "pre-seeded demo campaign: create and fund (hosted coordinator)",
+      "ok": true,
+      "tx_hash": "8B84407FEEBA5EEC7825D88A70D08F0D8F14DBEE1B1D517D3D74A3EBEC05E961",
+      "height": 5738189,
+      "gas_used": "322929",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/8B84407FEEBA5EEC7825D88A70D08F0D8F14DBEE1B1D517D3D74A3EBEC05E961",
+      "time": "2026-12-08T12:48:29.923Z",
+      "details": {
+        "cid": 6,
+        "url": "https://35-247-188-241.sslip.io",
+        "tasks": 67
+      }
     }
   ]
 }

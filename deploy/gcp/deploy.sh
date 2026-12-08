@@ -16,7 +16,7 @@ G=(--project "$PROJECT" --zone "$ZONE" --quiet)
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
-remote() { gcloud compute ssh "$VM" "${G[@]}" --command "$1"; }
+remote() { gcloud compute ssh "$VM" "${G[@]}" --command "$1" </dev/null; }
 upload() {
   local src=$1
   command -v cygpath >/dev/null && src=$(cygpath -m "$src")  # Windows gcloud needs a Windows path
@@ -47,14 +47,8 @@ case "${1:-ship}" in
     [ -z "$(git status --porcelain -- . ':!fly.toml')" ] || echo "note: uncommitted changes are not shipped (HEAD only)" >&2
     git archive --format=tar.gz -o "$TMP/src.tar.gz" HEAD
     upload "$TMP/src.tar.gz" /tmp/humanloop-src.tar.gz
-    remote "set -e
-      sudo rm -rf /opt/humanloop/src.new && sudo mkdir -p /opt/humanloop/src.new
-      sudo tar -xzf /tmp/humanloop-src.tar.gz -C /opt/humanloop/src.new && rm /tmp/humanloop-src.tar.gz
-      sudo rm -rf /opt/humanloop/src && sudo mv /opt/humanloop/src.new /opt/humanloop/src
-      cd /opt/humanloop/src/deploy/gcp
-      sudo docker compose up -d --build --force-recreate
-      sudo docker image prune -f >/dev/null
-      sudo docker compose ps"
+    # One line: a multi-line --command can leave the Windows ssh client (plink) waiting after the work is done.
+    remote "sudo rm -rf /opt/humanloop/src.new && sudo mkdir -p /opt/humanloop/src.new && sudo tar -xzf /tmp/humanloop-src.tar.gz -C /opt/humanloop/src.new && rm /tmp/humanloop-src.tar.gz && sudo rm -rf /opt/humanloop/src && sudo mv /opt/humanloop/src.new /opt/humanloop/src && cd /opt/humanloop/src/deploy/gcp && sudo docker compose build --progress=quiet app && sudo docker compose up -d --force-recreate && sudo docker image prune -f >/dev/null && sudo docker compose ps --format '{{.Name}} {{.Status}}'"
     echo "deployed $(git rev-parse --short HEAD) to https://$SITE_HOST"
     ;;
   *)

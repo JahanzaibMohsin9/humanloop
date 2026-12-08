@@ -1,10 +1,8 @@
 # Try HumanLoop in 5 minutes (judge quickstart)
 
-> **DRAFT.** It becomes the README's "Experience mode" section. Fill in the `[…]` placeholders before submission.
-
 HumanLoop runs on the **Meta Earth Beta Testnet (`mechain_400-1`)**, with **your own testnet account**. Nothing here uses real money.
 
-**App:** [HOSTED URL] · **Certificate example:** [CERT URL] · **Contract:** `me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx` (v0.3, no admin)
+**App:** https://35-247-188-241.sslip.io · **Pre-seeded campaign:** [https://35-247-188-241.sslip.io/#/c/6](https://35-247-188-241.sslip.io/#/c/6) · **Certificate example:** [https://35-247-188-241.sslip.io/#/cert/4](https://35-247-188-241.sslip.io/#/cert/4) · **Contract:** `me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx` (v0.3, no admin)
 
 ## 1. Wallet (1 minute)
 
@@ -20,7 +18,7 @@ On testnet, ME IDs are simulated (the faucet does no real identity check). On ma
 
 ## 3. Work as a verified human (2 minutes)
 
-1. Open [HOSTED URL] and connect the Meta Earth Wallet. The **Try it as a judge** panel checks your setup live: wallet ✓ · connected ✓ · ME ID found ✓ · level ≥ 2 ✓.
+1. Open https://35-247-188-241.sslip.io and connect the Meta Earth Wallet. The **Try it as a judge** panel checks your setup live: wallet ✓ · connected ✓ · ME ID found ✓ · level ≥ 2 ✓.
 2. Open the pre-seeded campaign. If your wallet can't enroll, the page says why (no ME ID, level too low, …) before the wallet opens; the contract runs the same check.
 3. Read the terms; the page shows whether they match the hash stored on chain. **Enroll**: one transaction from your wallet.
 4. Answer a few tasks: pick the better reply. Each answer is signed by a key created for this campaign in your browser; there are no more wallet popups.
