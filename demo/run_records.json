@@ -419,6 +419,71 @@
         "gold_uri": "https://35-247-188-241.sslip.io/api/campaigns/3/gold.json",
         "verifier": "docs/evidence/campaign3_verify.txt (40 checks, tamper detected)"
       }
+    },
+    {
+      "step": "challenge and ruling test campaign: create and fund (hosted coordinator)",
+      "ok": true,
+      "tx_hash": "90144114D7634306892AECB04D08C2B8C39F14BF42EF37282DFE038F97AC8DCB",
+      "height": 5739487,
+      "gas_used": "325896",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/90144114D7634306892AECB04D08C2B8C39F14BF42EF37282DFE038F97AC8DCB",
+      "time": "2026-12-08T14:34:50.437Z",
+      "details": {
+        "cid": 8,
+        "url": "https://35-247-188-241.sslip.io",
+        "tasks": 12
+      }
+    },
+    {
+      "step": "scripted test worker worker_c enrolls in campaign 8 (relayed)",
+      "ok": true,
+      "tx_hash": "8464C60B68B6D7D172EAB440FB4842FA7D1A629E4A322F49C6F364973CA25EAC",
+      "height": 5739490,
+      "gas_used": "277855",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/8464C60B68B6D7D172EAB440FB4842FA7D1A629E4A322F49C6F364973CA25EAC",
+      "time": "2026-12-08T14:35:05.830Z",
+      "details": {
+        "contract": "me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx",
+        "cid": 8,
+        "worker": "me1s7zqmme7fd46p7kme0vh8mymhxexkj9nu3ku6r",
+        "did": "2612082817754"
+      }
+    },
+    {
+      "step": "challenge and ruling test campaign: requester challenges round 1 batch 0 (rows 0,3, bond 40000 umec)",
+      "ok": true,
+      "tx_hash": "28C0D5130C6429964FCD9B2B1A3E5789AFC33641ADC60A8AE155B12278BA8A39",
+      "height": 5739502,
+      "gas_used": "309097",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/28C0D5130C6429964FCD9B2B1A3E5789AFC33641ADC60A8AE155B12278BA8A39",
+      "time": "2026-12-08T14:36:04.836Z",
+      "details": {
+        "cid": 8,
+        "round": 1,
+        "index": 0,
+        "rows": [
+          0,
+          3
+        ],
+        "reason": "Rows 0 and 3 picked the clearly worse reply; row 3 endorses sharing a wallet recovery phrase with support.",
+        "bond": "40000"
+      }
+    },
+    {
+      "step": "humanloop: arbiter rules on challenged batch (upheld)",
+      "ok": true,
+      "tx_hash": "AFF6ED2AF12A5D22657D3DBAAA470BEC99E78373C356E963B0CA77CBFA2BB79D",
+      "height": 5739506,
+      "gas_used": "292679",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/AFF6ED2AF12A5D22657D3DBAAA470BEC99E78373C356E963B0CA77CBFA2BB79D",
+      "time": "2026-12-08T14:36:24.133Z",
+      "details": {
+        "contract": "me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx",
+        "cid": 8,
+        "round": 1,
+        "index": 0,
+        "upheld": true
+      }
     }
   ]
 }

@@ -5,6 +5,8 @@
 //   npm run seed -- create --url https://<host> [--key deployer] [--until 2027-01-20 | --hours 2]
 //                          [--spec demo/seed-campaign.json] [--label "..."] [--dry-run]
 //   npm run seed -- close <cid> --url https://<host> [--key deployer]
+//   npm run seed -- challenge <cid> <round> <index> <row,row> "<reason>" --url https://<host> [--key deployer]
+//     (requester challenges rows of a pending batch, posting the bond the contract requires)
 //
 // Campaign content: demo/seed-campaign.json, or the file given with --spec. The requester token (needed to
 // close) is saved in scripts/.secrets/, which is gitignored.
@@ -13,7 +15,7 @@ import path from "node:path";
 import { toUtf8 } from "@cosmjs/encoding";
 import { MsgExecuteContract } from "cosmjs-types/cosmwasm/wasm/v1/tx";
 import { ROOT_DIR, SCRIPTS_DIR, formatMec, txLink } from "./config.js";
-import { record, send, signingClient } from "./chain.js";
+import { queryClient, record, send, signingClient } from "./chain.js";
 
 const [cmd, ...args] = process.argv.slice(2);
 const opt = (name: string, fallback?: string) => {
@@ -117,7 +119,27 @@ async function close() {
   console.log(`closed: ${res.transactionHash} · certificate ${url}/#/cert/${cid}`);
 }
 
+async function challenge() {
+  const [cid, round, index] = args.slice(0, 3).map(Number);
+  const rows = (args[3] ?? "").split(",").filter(Boolean).map(Number);
+  const reason = args[4] ?? "";
+  if (![cid, round, index].every(Number.isSafeInteger) || !rows.length || !reason)
+    throw new Error('usage: seed challenge <cid> <round> <index> <row,row> "<reason>" --url <coordinator>');
+  const info = await api<{ contract: string }>("GET", "/api/info");
+  const q = await queryClient();
+  const c = await q.queryContractSmart(info.contract, { campaign: { cid } });
+  const { rounds } = await q.queryContractSmart(info.contract, { rounds: { cid } });
+  const b = rounds.find((r: { round: number }) => r.round === round)?.batches?.[index];
+  if (!b) throw new Error(`no batch ${index} in round ${round}`);
+  // The contract requires at least challenge_bond_bps of the batch value, rounded up.
+  const bond = (BigInt(b.value) * BigInt(c.challenge_bond_bps) + 9_999n) / 10_000n;
+  const res = await execute(info.contract, { challenge_batch: { cid, round, index, rows, reason } }, [{ denom: c.denom, amount: bond.toString() }], "HumanLoop: challenge");
+  record(`${label}: requester challenges round ${round} batch ${index} (rows ${rows.join(",")}, bond ${bond} ${c.denom})`, res, { cid, round, index, rows, reason, bond: bond.toString() });
+  console.log(`challenged: ${res.transactionHash} · ${txLink(res.transactionHash)}`);
+}
+
 if (!url) throw new Error("pass --url <coordinator base url>");
 if (cmd === "create") await create();
 else if (cmd === "close") await close();
+else if (cmd === "challenge") await challenge();
 else console.log("usage: npm run seed -- create|close … (see the header of scripts/src/seed.ts)");
