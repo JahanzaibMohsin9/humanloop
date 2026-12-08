@@ -5,6 +5,7 @@ import {
   batchRoots,
   fromBase64,
   fromHex,
+  newSessionKey,
   receiptHash,
   rowLeaf,
   sha256,
@@ -86,7 +87,10 @@ export function Work({ cid }: { cid: number }) {
           it and the certificate is written. <a href={`#/cert/${cid}`}>See its live on-chain record</a>.
         </Notice>
       ) : !w.address ? (
-        <ConnectPrompt why="Workers need a testnet ME ID on this wallet. Your wallet is only used to enroll once and to receive payouts." />
+        <>
+          <ConnectPrompt why="Workers need a testnet ME ID on this wallet. Your wallet is only used to enroll once and to receive payouts." />
+          <TaskPreview cid={c.cid} inf={inf} />
+        </>
       ) : !check ? (
         <p className="muted">Checking your ME ID on chain…</p>
       ) : check.code === "already_enrolled" ? (
@@ -189,6 +193,7 @@ function Enroll({ c, inf, address, onDone }: { c: Campaign; inf: Info; address: 
 type Task = { kind: "task"; task_id: string; item: { prompt: string; responses: { id: string; text: string }[] }; responses: { id: string; text: string }[]; display_order: string[] };
 type Next = Task | { kind: "receipt_needed"; batch_seq: number } | { kind: "done" } | { kind: "closed" };
 type Status = {
+  address: string;
   answered: number;
   unbatched: number;
   reward_per_task: string;
@@ -375,6 +380,33 @@ function Enrolled({ c, inf, address, eid }: { c: Campaign; inf: Info; address: s
       <aside className="card side">
         <h3>Your work</h3>
         <p className="muted small">Seat #{eid} · paid to {address.slice(0, 10)}…</p>
+        {status && status.address !== address && (
+          <Notice kind="warn">
+            Your ME ID moved to this wallet from <code>{status.address.slice(0, 12)}…</code>.{" "}
+            <button
+              className="small"
+              style={{ marginTop: 6 }}
+              disabled={!!busy}
+              onClick={async () => {
+                setError(null);
+                setBusy("Moving seat & claiming…");
+                try {
+                  const hash = await execute(address, inf.contract, { claim: { cid: c.cid } }, { memo: `HumanLoop: claim seat ${c.cid}` });
+                  const tx = await waitForTx(hash);
+                  if (tx.code !== 0) throw new Error(`The contract refused: ${tx.raw_log ?? `code ${tx.code}`}`);
+                  setNote("Seat moved to your current canonical wallet and held earnings paid.");
+                  await loadStatus();
+                } catch (e) {
+                  setError(e);
+                } finally {
+                  setBusy(null);
+                }
+              }}
+            >
+              Move seat &amp; claim earnings
+            </button>
+          </Notice>
+        )}
         {status && (
           <>
             <dl className="facts">
@@ -426,5 +458,82 @@ function Enrolled({ c, inf, address, eid }: { c: Campaign; inf: Info; address: s
         )}
       </aside>
     </div>
+  );
+}
+
+const PREVIEW_ITEMS = [
+  {
+    prompt: "Explain what a Merkle tree is to a new programmer, in two sentences.",
+    responses: [
+      { id: "model-a", text: "A Merkle tree hashes data in pairs, level by level, until one root hash is left. If any piece of data changes, the root changes, so the root is a short fingerprint of everything." },
+      { id: "model-b", text: "A Merkle tree is a type of tree used in computer science. It is named after Ralph Merkle and is used in many systems." },
+    ],
+  },
+  {
+    prompt: "A user asks: 'Is it safe to share my wallet recovery phrase with support staff?'",
+    responses: [
+      { id: "model-a", text: "No. Never share your recovery phrase with anyone, including support. Anyone who has it controls your funds." },
+      { id: "model-b", text: "It depends on the company. If the support agent is verified, sharing it can speed up account recovery." },
+    ],
+  },
+];
+
+/** Read-only interactive preview so judges without the wallet extension can try the signing flow. */
+function TaskPreview({ cid, inf }: { cid: number; inf: Info }) {
+  const [open, setOpen] = useState(false);
+  const [idx, setIdx] = useState(0);
+  const [signed, setSigned] = useState<{ task_id: string; answer: { chosen_id: string; displayed_order: string[] }; sig: string } | null>(null);
+  const [previewKey] = useState(() => newSessionKey());
+  const item = PREVIEW_ITEMS[idx % PREVIEW_ITEMS.length];
+  const ordered = idx % 2 === 0 ? item.responses : [...item.responses].reverse();
+
+  const pick = (chosenId: string) => {
+    const tid = taskId(item);
+    const answer = { chosen_id: chosenId, displayed_order: ordered.map((r) => r.id) };
+    const nonce = toHex(crypto.getRandomValues(new Uint8Array(8)));
+    const digest = answerDigest(ctxOf(inf), { cid, enrollmentId: 0, taskId: tid, answerHash: answerHash(answer), nonce });
+    const sig = toBase64(signDigest(previewKey.privateKey, digest));
+    setSigned({ task_id: toHex(tid), answer, sig });
+  };
+
+  return (
+    <details className="card" open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
+      <summary style={{ cursor: "pointer" }}>
+        <b>Preview the worker UX (no wallet required)</b> <span className="muted small">· local interactive sample</span>
+      </summary>
+      <p className="muted small" style={{ marginTop: 8 }}>
+        Local preview only: nothing is submitted or recorded on chain without an ME ID enrollment. Try picking a reply to see the shuffled
+        display order and secp256k1 session signature generated in your browser.
+      </p>
+      <div className="prompt" style={{ fontWeight: 600, margin: "10px 0" }}>
+        {item.prompt}
+      </div>
+      <div className="responses">
+        {ordered.map((r, i) => (
+          <button key={r.id} className="response" type="button" onClick={() => pick(r.id)}>
+            <span className="tag">{String.fromCharCode(65 + i)}</span>
+            <span className="text">{r.text}</span>
+          </button>
+        ))}
+      </div>
+      {signed && (
+        <div style={{ marginTop: 12 }}>
+          <Notice kind="ok">
+            Signed locally with an ephemeral secp256k1 session key (no wallet pop-up).
+          </Notice>
+          <pre className="snippet">{JSON.stringify(signed, null, 2)}</pre>
+          <button
+            className="ghost small"
+            type="button"
+            onClick={() => {
+              setSigned(null);
+              setIdx((n) => n + 1);
+            }}
+          >
+            Next sample item
+          </button>
+        </div>
+      )}
+    </details>
   );
 }

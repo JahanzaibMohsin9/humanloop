@@ -29,14 +29,17 @@ On testnet, ME IDs are simulated (the faucet does no real identity check). On ma
 
 ## 4. Verify a dataset
 
-Open a closed campaign's certificate page and press **Verify the published audit bundle**. Your browser checks every row signature, every batch root and worker receipt, the chain up to the on-chain dataset root, the contract-computed counts and the gold reveal. Download the bundle, edit one answer, drop the file back on the page and watch the check fail.
+Open a closed campaign's certificate page and press **Verify the published audit bundle**. Your browser checks every row signature, every batch root and worker receipt, the chain up to the on-chain dataset root, the contract-computed counts and the gold reveal. Press **Simulate tamper (edit 1 answer)** (or download the bundle, edit one answer, and drop the file back on the page) to watch the check detect the edit immediately.
 
 ## 5. Optional: be a requester (needs MEC)
 
-1. **New campaign**: items (a prompt and 2–4 replies), a few hidden gold questions with an objectively right answer, and the worker terms.
+1. **New campaign**: pick a preset (or paste/import items and hidden gold questions) and set the worker terms.
 2. **Fund and create**: your wallet locks the rewards in the contract's escrow.
-3. On the manage page, review batches with QA signals (gold hit rate, time per task, agreement) and challenge rows with a bond.
+3. On the manage page, review batches with QA signals (gold hit rate, time per task, agreement), challenge rows with a bond (and resolve disputes as the arbiter), or cancel while nobody has enrolled.
 4. **Close and certify**: the gold set is revealed and checked against its commitment, unused escrow is refunded, and the contract writes the certificate.
+
+## Notes
+- **No wallet installed yet?** Open an active campaign to use **Preview the worker UX (no wallet required)** and inspect the randomized response order and local secp256k1 signature output before setting up an account.
 
 ## Things to try
 

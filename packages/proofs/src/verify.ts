@@ -33,7 +33,7 @@ export interface ChainBatch {
   status: "pending" | "disputed" | "accepted" | "rejected";
   /** v0.3+: credited after its round was finalized, so it has its own dataset root. */
   late?: boolean;
-  challenge?: { rows: number[]; reason: string; outcome?: string | null } | null;
+  challenge?: { rows: number[]; reason: string; bond?: string; challenged_at?: number; outcome?: string | null; resolved_at?: number | null } | null;
 }
 
 export interface ChainRound {

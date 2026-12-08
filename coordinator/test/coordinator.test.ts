@@ -361,3 +361,33 @@ test("clients are rate limited per IP", async () => {
   assert.equal((await app.inject({ method: "POST", url: "/api/drafts", payload: spec, remoteAddress: "10.0.0.3" })).statusCode, 200);
   assert.equal((await app.inject({ method: "POST", url: "/api/drafts", payload: spec, remoteAddress: "10.0.0.3" })).statusCode, 429);
 });
+
+test("disputes endpoint returns only disputed batches and masks gold while campaign is open", async () => {
+  const { chain, svc, app } = await setup();
+  const { cid } = await createCampaign(app, chain);
+  chain.dids.set("me1w1", { did: "1", level: 2 });
+  chain.dids.set("me1w2", { did: "2", level: 2 });
+  const w1 = new WorkerClient(app, chain.ctx, cid, "me1w1");
+  w1.eid = chain.enroll(cid, "me1w1", w1.key.publicKey);
+  await w1.work((it) => it.responses[0].id);
+
+  const w2 = new WorkerClient(app, chain.ctx, cid, "me1w2");
+  w2.eid = chain.enroll(cid, "me1w2", w2.key.publicKey);
+  await w2.work((it) => it.responses[0].id);
+
+  await svc.tick();
+  chain.dispute(cid, 1, 0, [0], "suspicious copy-paste");
+
+  const camp = (await app.inject({ method: "GET", url: `/api/campaigns/${cid}` })).json();
+  assert.equal(camp.arbiter, "me1arbiter");
+  assert.ok(camp.resolve_timeout > 0);
+  assert.ok(camp.grace > 0);
+
+  const disputes = (await app.inject({ method: "GET", url: `/api/campaigns/${cid}/disputes` })).json() as any[];
+  assert.equal(disputes.length, 1);
+  assert.equal(disputes[0].status, "disputed");
+  assert.equal(disputes[0].challenge.reason, "suspicious copy-paste");
+  assert.equal(disputes[0].signals.gold_hit_rate, null);
+  assert.ok(disputes[0].rows.every((r: any) => r.gold === false));
+  assert.equal((await app.inject({ method: "GET", url: "/api/campaigns/999/disputes" })).statusCode, 404);
+});

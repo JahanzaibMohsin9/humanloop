@@ -76,6 +76,7 @@ export class FakeChain implements Chain {
       id: cid,
       requester,
       operator: this.operator,
+      arbiter: m.arbiter ?? "me1arbiter",
       title: m.title,
       item_root: m.item_root,
       terms_hash: m.terms_hash,
@@ -140,6 +141,13 @@ export class FakeChain implements Chain {
     });
     this.roundsBy.set(cid, list);
     return { round, txHash: this.hash() };
+  }
+
+  /** Requester challenge (batch becomes disputed). */
+  dispute(cid: number, round: number, index: number, rows: number[], reason: string) {
+    const b = this.roundsBy.get(cid)!.find((r) => r.round === round)!.batches[index];
+    b.status = "disputed";
+    b.challenge = { rows, reason, bond: "100", challenged_at: this.time, outcome: null, resolved_at: null };
   }
 
   /** Requester challenge + arbiter ruling, collapsed: the batch is rejected. */

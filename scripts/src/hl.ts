@@ -5,6 +5,7 @@
 //   npm run hl -- cancel <cid>                          refund (only with zero enrollments)
 //   npm run hl -- disputes <cid>                        list challenged batches
 //   npm run hl -- resolve <cid> <round> <index> upheld|dismissed [--key deployer]   arbiter ruling
+//   npm run hl -- arbiters <me1...> [<me1...>]         update allowlisted arbiters (config_owner)
 //
 // Campaign secrets (gold salt) are kept in scripts/.secrets/, which is gitignored.
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -181,6 +182,14 @@ async function resolve(cid: number, round: number, index: number, ruling: string
   console.log(`✓ ${ruling}; ${rec.link}`);
 }
 
+async function setArbiters(arbiters: string[]) {
+  if (!arbiters.length) throw new Error("usage: npm run hl -- arbiters <me1...> [<me1...>]");
+  const res = await execute("deployer", { update_config: { arbiters } });
+  if (res.code !== 0) throw new Error(res.rawLog);
+  const rec = record("humanloop: update arbiter allowlist", res, { contract, arbiters });
+  console.log(`✓ arbiters updated (${arbiters.join(", ")}); ${rec.link}`);
+}
+
 switch (cmd) {
   case "create":
     await create();
@@ -202,6 +211,9 @@ switch (cmd) {
     await resolve(Number(args[0]), Number(args[1]), Number(args[2]), args[3], k >= 0 ? args[k + 1] : "deployer");
     break;
   }
+  case "arbiters":
+    await setArbiters(args);
+    break;
   default:
-    console.log("usage: npm run hl -- create | enroll <key> <cid> [--force] | show <cid> | cancel <cid> | disputes <cid> | resolve <cid> <round> <index> upheld|dismissed");
+    console.log("usage: npm run hl -- create | enroll <key> <cid> [--force] | show <cid> | cancel <cid> | disputes <cid> | resolve <cid> <round> <index> upheld|dismissed | arbiters <me1...>");
 }

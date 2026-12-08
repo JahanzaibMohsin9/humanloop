@@ -86,6 +86,7 @@ export async function buildServer(svc: Coordinator, opts: ServerOptions = {}) {
     return svc.registerCampaign((req.params as { id: string }).id, tx_hash.toUpperCase());
   });
   app.get("/api/campaigns/:cid/review", async (req) => svc.review(requester(req)));
+  app.get("/api/campaigns/:cid/disputes", async (req) => svc.disputes(cidOf(req)));
   app.get("/api/campaigns/:cid/close-msg", async (req) => svc.closeMsg(requester(req)));
 
   // Public

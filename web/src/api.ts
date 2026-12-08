@@ -62,6 +62,7 @@ export interface Campaign {
   title: string;
   instructions: string;
   requester: string;
+  arbiter?: string | null;
   status: "open" | "closed" | "cancelled";
   reward_per_task: string;
   max_tasks: number;
@@ -70,6 +71,8 @@ export interface Campaign {
   deadline: number;
   proposal_grace: number;
   settlement_window: number;
+  resolve_timeout?: number;
+  grace?: number;
   challenge_bond_bps: number;
   terms_hash: string;
   terms_text: string;

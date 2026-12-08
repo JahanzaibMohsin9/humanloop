@@ -13,6 +13,7 @@ export interface ChainCampaign {
   id: number;
   requester: string;
   operator: string;
+  arbiter?: string;
   title: string;
   item_root: string;
   terms_hash: string;

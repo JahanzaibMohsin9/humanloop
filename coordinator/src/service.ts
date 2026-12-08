@@ -350,6 +350,7 @@ export class Coordinator {
       title: c.title,
       instructions: spec.instructions,
       requester: c.requester,
+      arbiter: c.arbiter ?? null,
       status: c.status,
       reward_per_task: c.reward_per_task,
       max_tasks: c.max_tasks,
@@ -358,6 +359,8 @@ export class Coordinator {
       deadline: c.timing.deadline,
       proposal_grace: c.timing.proposal_grace,
       settlement_window: c.timing.settlement_window,
+      resolve_timeout: c.timing.resolve_timeout,
+      grace: c.timing.grace,
       challenge_bond_bps: c.challenge_bond_bps,
       terms_hash: c.terms_hash,
       terms_text: spec.terms_text,
@@ -767,7 +770,22 @@ export class Coordinator {
 
   /** Pending and settled batches with their rows and QA signals. */
   async review(cid: number) {
+    return this.buildReview(cid, false);
+  }
+
+  /** Disputed batches only, with gold flags masked so an independent arbiter can rule without leaking gold items. */
+  async disputes(cid: number) {
+    return this.buildReview(cid, true);
+  }
+
+  private async buildReview(cid: number, disputedOnly: boolean) {
+    this.campaignRow(cid);
     await this.syncStatuses(cid);
+    const batches = (this.db.prepare("SELECT * FROM batches WHERE cid = ? AND round IS NOT NULL ORDER BY round, idx").all(cid) as BatchRowDb[]).filter(
+      (b) => !disputedOnly || b.status === "disputed",
+    );
+    if (!batches.length) return [];
+    const onchainRounds = new Map((await this.chain.rounds(cid)).map((r) => [r.round, r]));
     const items = new Map(
       (this.db.prepare("SELECT task_id, item, is_gold FROM items WHERE cid = ?").all(cid) as any[]).map((i) => [i.task_id, { item: JSON.parse(i.item) as PreferenceItem, gold: !!i.is_gold }]),
     );
@@ -787,12 +805,12 @@ export class Coordinator {
       const top = [...m.entries()].sort((a, b) => b[1] - a[1]);
       return top.length > 1 && top[0][1] === top[1][1] ? null : top[0][0];
     };
-    const batches = this.db.prepare("SELECT * FROM batches WHERE cid = ? AND round IS NOT NULL ORDER BY round, idx").all(cid) as BatchRowDb[];
     return batches.map((b) => {
       const rows = allRows.filter((r) => r.eid === b.eid && r.batch_seq === b.batch_seq).sort((x, y) => (x.task_id < y.task_id ? -1 : 1));
       const golds = rows.filter((r) => r.gold);
       const agreeable = rows.filter((r) => r.accepted && !r.gold && majority(r.task_id) != null);
       const times = rows.map((r) => r.elapsed_ms).sort((x, y) => x - y);
+      const challenge = onchainRounds.get(b.round!)?.batches[b.idx!]?.challenge ?? null;
       return {
         round: b.round,
         index: b.idx,
@@ -801,8 +819,9 @@ export class Coordinator {
         status: b.status,
         submitted: b.submitted,
         accepted: b.accepted,
+        challenge,
         signals: {
-          gold_hit_rate: golds.length ? golds.filter((r) => r.reason !== "quality_check_failed").length / golds.length : null,
+          gold_hit_rate: disputedOnly ? null : golds.length ? golds.filter((r) => r.reason !== "quality_check_failed").length / golds.length : null,
           median_ms: times.length ? times[Math.floor(times.length / 2)] : null,
           agreement: agreeable.length ? agreeable.filter((r) => (JSON.parse(r.answer) as Answer).chosen_id === majority(r.task_id)).length / agreeable.length : null,
         },
@@ -817,8 +836,8 @@ export class Coordinator {
             chosen: it.item.responses.find((x) => x.id === ans.chosen_id)?.text,
             chosen_id: ans.chosen_id,
             accepted: !!r.accepted,
-            reason: r.reason,
-            gold: it.gold,
+            reason: disputedOnly && r.reason === "quality_check_failed" ? "qa_check_failed" : r.reason,
+            gold: disputedOnly ? false : it.gold,
             elapsed_ms: r.elapsed_ms,
           };
         }),

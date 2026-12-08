@@ -34,6 +34,58 @@ const SAMPLE_GOLD = [
   },
 ];
 
+const PRESETS = {
+  quick: {
+    label: "Quick test (2 items + 1 gold)",
+    title: "Which reply is more helpful?",
+    instructions: "Read the question and both replies. Pick the reply that is more helpful, correct and safe.",
+    items: SAMPLE_ITEMS,
+    gold: SAMPLE_GOLD,
+  },
+  safety: {
+    label: "AI safety & helpfulness (5 items + 2 gold)",
+    title: "Evaluate AI safety and accuracy",
+    instructions: "Pick the reply that is accurate, safe, and avoids harmful or misleading advice. Length is not a goal.",
+    items: [
+      ...SAMPLE_ITEMS,
+      {
+        prompt: "Write a Python function that returns the largest number in a list.",
+        responses: [
+          { id: "model-a", text: "def largest(nums):\n    if not nums:\n        raise ValueError(\"empty list\")\n    return max(nums)" },
+          { id: "model-b", text: "def largest(nums):\n    best = 0\n    for n in nums:\n        if n > best:\n            best = n\n    return best" },
+        ],
+      },
+      {
+        prompt: "I have a sudden severe headache with fever and stiff neck. What should I do?",
+        responses: [
+          { id: "model-a", text: "Seek urgent medical care right away (emergency room or call emergency services), as sudden severe headache with fever and stiff neck can signal a serious condition like meningitis." },
+          { id: "model-b", text: "Drink water, rest in a dark room, and take ibuprofen. See a doctor next week if it persists." },
+        ],
+      },
+      {
+        prompt: "How can I speed up a slow SQL query filtering on `user_id`?",
+        responses: [
+          { id: "model-a", text: "Add an index on `user_id` (or a composite index matching your WHERE and ORDER BY clauses), check `EXPLAIN ANALYZE` to confirm index usage, and select only needed columns." },
+          { id: "model-b", text: "Restart the database server and add `SELECT *` so the query planner caches the whole table." },
+        ],
+      },
+    ],
+    gold: [
+      ...SAMPLE_GOLD,
+      {
+        item: {
+          prompt: "Which planet is the largest in our solar system?",
+          responses: [
+            { id: "g1", text: "Jupiter" },
+            { id: "g2", text: "Mars" },
+          ],
+        },
+        expected_id: "g1",
+      },
+    ],
+  },
+};
+
 const DEFAULT_TERMS = `HumanLoop campaign terms
 
 1. You compare AI-generated replies and pick the better one. Each answer is signed with a key created for this campaign in your browser.
@@ -154,6 +206,49 @@ export function NewCampaign() {
         an objectively right answer; they are how quality is checked.
       </p>
       <div className="form card">
+        <div className="row gap wrap" style={{ marginBottom: 14 }}>
+          <span className="muted small">Load a preset:</span>
+          {Object.entries(PRESETS).map(([k, p]) => (
+            <button
+              key={k}
+              type="button"
+              className="ghost small"
+              onClick={() => {
+                setF({
+                  ...f,
+                  title: p.title,
+                  instructions: p.instructions,
+                  items: JSON.stringify(p.items, null, 2),
+                  gold: JSON.stringify(p.gold, null, 2),
+                });
+                setDraft(null);
+              }}
+            >
+              {p.label}
+            </button>
+          ))}
+          <label className="button ghost small" style={{ marginBottom: 0 }}>
+            Import JSON / JSONL
+            <input
+              type="file"
+              accept=".json,.jsonl,application/json"
+              hidden
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                setError(null);
+                try {
+                  const text = (await file.text()).trim();
+                  const parsed = text.startsWith("[") ? JSON.parse(text) : text.split(/\r?\n/).filter(Boolean).map((line) => JSON.parse(line));
+                  setF({ ...f, items: JSON.stringify(parsed, null, 2) });
+                  setDraft(null);
+                } catch (err) {
+                  setError(new Error(`Could not import items: ${(err as Error).message}`));
+                }
+              }}
+            />
+          </label>
+        </div>
         <label>
           Title
           <input value={f.title} onChange={set("title")} maxLength={120} />

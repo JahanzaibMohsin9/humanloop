@@ -23,9 +23,11 @@ export function Certificate({ cid }: { cid: number }) {
   const [inf, setInf] = useState<Info | null>(null);
   const [report, setReport] = useState<VerifyReport | null>(null);
   const [tally, setTally] = useState<PreferenceTally | null>(null);
+  const [tamperNote, setTamperNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [drag, setDrag] = useState(false);
+  const [retrySeq, setRetrySeq] = useState(0);
   // The chain is read straight from a Meta Earth node, never through the HumanLoop server.
   const [lcd, setLcd] = useState(savedLcd);
   const [lcdDraft, setLcdDraft] = useState(lcd);
@@ -34,12 +36,13 @@ export function Certificate({ cid }: { cid: number }) {
     setChain(null);
     setReport(null);
     setTally(null);
+    setTamperNote(null);
     setError(null);
     Promise.all([readOnChain({ lcd, contract: PINNED.contract, chainId: PINNED.chainId }, cid) as Promise<OnChainView>, info()]).then(([c, i]) => {
       setChain(c);
       setInf(i);
     }, setError);
-  }, [cid, lcd]);
+  }, [cid, lcd, retrySeq]);
   const useNode = (url: string) => {
     const u = url.trim().replace(/\/$/, "") || PINNED.lcd;
     try {
@@ -50,8 +53,9 @@ export function Certificate({ cid }: { cid: number }) {
     setLcd(u);
   };
 
-  const run = (bundle: AuditBundle) => {
+  const run = (bundle: AuditBundle, note: string | null = null) => {
     if (!chain) return;
+    setTamperNote(note);
     setReport(verifyBundle(bundle, chain));
     try {
       setTally(tallyPreferences(bundle, chain));
@@ -64,6 +68,25 @@ export function Certificate({ cid }: { cid: number }) {
     setError(null);
     try {
       run(await get<AuditBundle>(`/api/campaigns/${cid}/audit.json`));
+    } catch (e) {
+      setError(e);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const simulateTamper = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const bundle = await get<AuditBundle>(`/api/campaigns/${cid}/audit.json`);
+      const forged = structuredClone(bundle);
+      const row = forged.batches.flatMap((b) => b.rows).find((r) => !r.gold) ?? forged.batches.flatMap((b) => b.rows)[0];
+      const ans = row?.answer as { chosen_id?: string; displayed_order?: string[] } | undefined;
+      const alt = ans?.displayed_order?.find((id) => id !== ans.chosen_id);
+      if (!row || !ans || !alt) throw new Error("No answer row available to tamper with.");
+      const prev = ans.chosen_id;
+      ans.chosen_id = alt;
+      run(forged, `Simulated tamper in memory: changed task ${row.task_id.slice(0, 12)}… from "${prev}" to "${alt}".`);
     } catch (e) {
       setError(e);
     } finally {
@@ -105,6 +128,9 @@ export function Certificate({ cid }: { cid: number }) {
     return (
       <>
         <ErrorText error={error} />
+        <div className="row gap wrap" style={{ marginBottom: 12 }}>
+          <button onClick={() => setRetrySeq((n) => n + 1)}>Retry chain read</button>
+        </div>
         {nodePicker}
       </>
     );
@@ -212,6 +238,9 @@ export function Certificate({ cid }: { cid: number }) {
           <button onClick={fromCoordinator} disabled={busy || !cert}>
             {busy ? "Verifying…" : "Verify the published audit bundle"}
           </button>
+          <button className="ghost" onClick={simulateTamper} disabled={busy || !cert} title="Flips 1 answer in memory to test tamper detection">
+            Simulate tamper (edit 1 answer)
+          </button>
           <label className="button ghost">
             Or choose a bundle file
             <input type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && fromFile(e.target.files[0])} />
@@ -221,6 +250,7 @@ export function Certificate({ cid }: { cid: number }) {
         <p className="muted small">You can also drop a bundle file here.</p>
       </div>
       <ErrorText error={error} />
+      {tamperNote && <Notice kind="warn">{tamperNote}</Notice>}
       {report && (
         <div className="card">
           {report.ok ? (
@@ -244,6 +274,19 @@ export function Certificate({ cid }: { cid: number }) {
       )}
 
       {report && tally && <Results tally={tally} verified={report.ok} />}
+
+      {cert && (
+        <>
+          <h2>Use in your AI pipeline</h2>
+          <div className="card">
+            <p className="muted small">
+              Load the verified DPO preference pairs directly in Python (<code>datasets</code> / <code>trl</code>), or verify independently from the
+              command line against any Meta Earth node:
+            </p>
+            <pre className="snippet">{`# Python (Hugging Face datasets / DPO)\nfrom datasets import load_dataset\nds = load_dataset("json", data_files="${location.origin}/api/campaigns/${cid}/export.jsonl", split="train")\n\n# Independent CLI verifier (reads chain directly from ${lcd})\nnpx tsx coordinator/scripts/verify-live.ts ${cid} ${location.origin} --tamper`}</pre>
+          </div>
+        </>
+      )}
 
       <h2>What this does and doesn't prove</h2>
       <ul className="caveats">

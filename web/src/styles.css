@@ -457,6 +457,9 @@ table.rows td {
 table.rows tr.rejected td {
   color: var(--muted);
 }
+table.rows tr.cited td {
+  background: var(--warn-bg);
+}
 td.clip {
   max-width: 320px;
 }
@@ -578,4 +581,50 @@ label.link {
   text-decoration: underline;
   cursor: pointer;
   display: inline;
+}
+
+.flow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  margin: 16px 0 6px;
+}
+.flow .card {
+  margin-bottom: 0;
+  padding: 12px 14px;
+}
+.flow .step-num {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.flow p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.progress {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--line);
+  overflow: hidden;
+  margin: 10px 0 4px;
+}
+.progress > div {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 99px;
+}
+
+pre.snippet {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-family: ui-monospace, "Cascadia Mono", Menlo, monospace;
+  font-size: 12.5px;
+  overflow-x: auto;
+  margin: 8px 0 0;
 }

@@ -24,6 +24,24 @@ export function Home() {
           HumanLoop collects AI feedback (preference votes) where <b>every row is signed by a verified unique human</b>. The contract checks
           each worker's ME ID itself, pays only for work the worker confirmed, and publishes a certificate anyone can re-check.
         </p>
+        <div className="flow">
+          <div className="card">
+            <div className="step-num">1. ME ID Gate</div>
+            <p className="muted small">Contract queries ME DID on chain; active KYC ≥ floor, canonical address, 1 seat per human.</p>
+          </div>
+          <div className="card">
+            <div className="step-num">2. Signed Answers</div>
+            <p className="muted small">Per-campaign session key signs every choice and shuffled reply order with zero pop-ups.</p>
+          </div>
+          <div className="card">
+            <div className="step-num">3. Receipted Pay</div>
+            <p className="muted small">Escrow pays only worker-confirmed batch receipts after QA checks and challenge window.</p>
+          </div>
+          <div className="card">
+            <div className="step-num">4. Open Verifier</div>
+            <p className="muted small">Anyone audits every row, root, and gold reveal directly against a Meta Earth node.</p>
+          </div>
+        </div>
       </section>
 
       <JudgePanel firstOpen={open[0]} />
@@ -68,7 +86,9 @@ export function Home() {
 function CampaignCard({ c }: { c: Campaign }) {
   const w = useWallet();
   const mine = w.address === c.requester;
+  const isArbiter = !!c.arbiter && w.address === c.arbiter;
   const done = c.stats.tasks_credited ?? 0;
+  const pctDone = c.max_tasks > 0 ? Math.min(100, Math.round((done / c.max_tasks) * 100)) : 0;
   const accepting = c.status === "open" && c.deadline > Date.now() / 1000;
   return (
     <div className="card campaign">
@@ -78,6 +98,9 @@ function CampaignCard({ c }: { c: Campaign }) {
       </div>
       <h3>{c.title}</h3>
       <p className="muted clamp">{c.instructions || "Compare two AI replies and pick the better one."}</p>
+      <div className="progress" title={`${done} of ${c.max_tasks} tasks paid (${pctDone}%)`}>
+        <div style={{ width: `${pctDone}%` }} />
+      </div>
       <dl className="facts">
         <div>
           <dt>Pay per task</dt>
@@ -108,9 +131,9 @@ function CampaignCard({ c }: { c: Campaign }) {
             Certificate
           </a>
         )}
-        {mine && (
-          <a className="button ghost" href={`#/c/${c.cid}/manage`} title="You created this campaign">
-            Manage
+        {(mine || isArbiter) && (
+          <a className="button ghost" href={`#/c/${c.cid}/manage`} title={mine ? "You created this campaign" : "You are the campaign arbiter"}>
+            {mine ? "Manage" : "Arbiter"}
           </a>
         )}
         <a className="button ghost" href={`#/cert/${c.cid}`}>
