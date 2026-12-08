@@ -798,6 +798,53 @@
         "cid": 11,
         "worker": "me1ldh334v0gpjf9f2av9vxy8fugtd983dald6u4u"
       }
+    },
+    {
+      "step": "test wallet (demo recording): deployer sends close_campaign",
+      "ok": true,
+      "tx_hash": "0DA71917A281887EA1AAF7B29C10F5D0F4C723CD75996936D4B44DF9A7231BA3",
+      "height": 5740999,
+      "gas_used": "307119",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/0DA71917A281887EA1AAF7B29C10F5D0F4C723CD75996936D4B44DF9A7231BA3",
+      "time": "2026-12-08T16:38:46.761Z",
+      "details": {
+        "contract": "me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx",
+        "msg": {
+          "close_campaign": {
+            "cid": 11,
+            "gold_salt": "32970741583b0c06880c642f281b8bf0",
+            "gold_file_hash": "bb1b4d22e96be7286533a5d847802c1bb591d66754c36408e86e2bf1cccf9b6d",
+            "gold_uri": "https://35-247-188-241.sslip.io/api/campaigns/11/gold.json",
+            "stats_hash": "c8f3d046e339c2b5835071269f9ff0f68bbac4a6da0e09cde6c4062bc249045f"
+          }
+        }
+      }
+    },
+    {
+      "step": "campaign 8: close and certify (gold revealed)",
+      "ok": true,
+      "tx_hash": "37864E769AF77825EAA6539FAC7E57E48D4AB3187646FEED24CB206FE639D4AC",
+      "height": 5741061,
+      "gas_used": "302160",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/37864E769AF77825EAA6539FAC7E57E48D4AB3187646FEED24CB206FE639D4AC",
+      "time": "2026-12-08T16:43:51.192Z",
+      "details": {
+        "cid": 8,
+        "url": "https://35-247-188-241.sslip.io"
+      }
+    },
+    {
+      "step": "campaign 7: close and certify (gold revealed)",
+      "ok": true,
+      "tx_hash": "30A200150B36020CEB0B6CB8C4CF8E63741C3530EC8A1EB6A32822E7AC6F2326",
+      "height": 5741243,
+      "gas_used": "302134",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/30A200150B36020CEB0B6CB8C4CF8E63741C3530EC8A1EB6A32822E7AC6F2326",
+      "time": "2026-12-08T16:58:46.098Z",
+      "details": {
+        "cid": 7,
+        "url": "https://35-247-188-241.sslip.io"
+      }
     }
   ]
 }

@@ -1,0 +1,80 @@
+chain data read from https://beta-hub-1317.explorer-testnet.me (contract me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx), not from the coordinator
+{
+  "ok": true,
+  "rows": 11,
+  "labels": 8,
+  "humans": 2,
+  "problems": []
+}
+✓ bundle format: got humanloop/audit/v1
+✓ campaign id: bundle 7, chain 7
+✓ bundle names the contract that was read: bundle me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx, read me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx
+✓ bundle names the chain that was read: bundle mechain_400-1
+✓ items hash to their task ids
+✓ items match the on-chain item_root: computed 43bc080feec4e5ed…
+✓ gold file matches the commitment made at creation
+✓ gold file matches the certificate
+✓ round 1 batch 0 exists on chain
+✓ round 1 batch 0 identity
+✓ round 1 batch 0 enrollment 1 known
+✓ round 1 batch 0 answer signatures
+✓ round 1 batch 0 rows are campaign items
+✓ round 1 batch 0 batch_root
+✓ round 1 batch 0 counts: rows give 5/5/2, chain 5/5/2
+✓ round 1 batch 0 accepted_root
+✓ round 1 batch 0 worker receipt signature
+✓ no duplicate row 1:04ac18fa44222f8500…
+✓ no duplicate row 1:be979157a769e48325…
+✓ no duplicate row 1:e78546ba2ec20c97b9…
+✓ no duplicate row 1:eb044072e335e32ede…
+✓ no duplicate row 1:f1963b34c1d94dab95…
+✓ round 1 batch 1 exists on chain
+✓ round 1 batch 1 identity
+✓ round 1 batch 1 enrollment 1 known
+✓ round 1 batch 1 answer signatures
+✓ round 1 batch 1 rows are campaign items
+✓ round 1 batch 1 batch_root
+✓ round 1 batch 1 counts: rows give 1/1/0, chain 1/1/0
+✓ round 1 batch 1 accepted_root
+✓ round 1 batch 1 worker receipt signature
+✓ no duplicate row 1:69d51b8bdfa303832e…
+✓ round 1 batch 2 exists on chain
+✓ round 1 batch 2 identity
+✓ round 1 batch 2 enrollment 2 known
+✓ round 1 batch 2 answer signatures
+✓ round 1 batch 2 rows are campaign items
+✓ round 1 batch 2 batch_root
+✓ round 1 batch 2 counts: rows give 5/5/1, chain 5/5/1
+✓ round 1 batch 2 accepted_root
+✓ round 1 batch 2 worker receipt signature
+✓ no duplicate row 2:04ac18fa44222f8500…
+✓ no duplicate row 2:69d51b8bdfa303832e…
+✓ no duplicate row 2:be979157a769e48325…
+✓ no duplicate row 2:e78546ba2ec20c97b9…
+✓ no duplicate row 2:eb044072e335e32ede…
+✓ round 1 batch 3 exists on chain
+✓ round 1 batch 3 identity
+✓ round 1 batch 3 enrollment 2 known
+✓ round 1 batch 3 answer signatures
+✓ round 1 batch 3 rows are campaign items
+✓ round 1 batch 3 batch_root
+✓ round 1 batch 3 counts: rows give 1/0/0, chain 1/0/0
+✓ round 1 batch 3 accepted_root
+✓ round 1 batch 3 worker receipt signature
+✓ bundle covers every accepted batch: missing 
+✓ round 1 root
+✓ every dataset root comes from a round or a late batch
+✓ dataset_root
+✓ n_labels matches the rows: rows 8, certificate 8
+✓ gold_credited matches the rows: rows 3, certificate 3
+✓ rows_settled matches: rows 12, certificate 12
+✓ rows_rejected matches: rows 1, certificate 1
+✓ max_labels_per_human matches: rows 4, certificate 4
+✓ n_unique_humans matches: rows 2, certificate 2
+
+tamper test (one answer changed): detected
+  ✗ round 1 batch 0: bad answer signature on task 04ac18fa4422…
+  ✗ round 1 batch 0 answer signatures
+  ✗ round 1 batch 0 batch_root
+  ✗ round 1 batch 0 accepted_root
+  ✗ round 1 batch 0 worker receipt signature

@@ -1,0 +1,52 @@
+chain data read from https://beta-hub-1317.explorer-testnet.me (contract me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx), not from the coordinator
+{
+  "ok": true,
+  "rows": 1,
+  "labels": 1,
+  "humans": 1,
+  "problems": []
+}
+✓ bundle format: got humanloop/audit/v1
+✓ campaign id: bundle 8, chain 8
+✓ bundle names the contract that was read: bundle me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx, read me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx
+✓ bundle names the chain that was read: bundle mechain_400-1
+✓ items hash to their task ids
+✓ items match the on-chain item_root: computed 43bc080feec4e5ed…
+✓ gold file matches the commitment made at creation
+✓ gold file matches the certificate
+✓ round 1 batch 0 exists on chain
+✓ round 1 batch 0 identity
+✓ round 1 batch 0 enrollment 1 known
+✓ round 1 batch 0 answer signatures
+✓ round 1 batch 0 rows are campaign items
+✓ round 1 batch 0 batch_root
+✓ round 1 batch 0 counts: rows give 5/4/1, chain 5/4/1
+✓ round 1 batch 0 accepted_root
+✓ round 1 batch 0 worker receipt signature
+✓ round 1 batch 1 exists on chain
+✓ round 1 batch 1 identity
+✓ round 1 batch 1 enrollment 1 known
+✓ round 1 batch 1 answer signatures
+✓ round 1 batch 1 rows are campaign items
+✓ round 1 batch 1 batch_root
+✓ round 1 batch 1 counts: rows give 1/1/0, chain 1/1/0
+✓ round 1 batch 1 accepted_root
+✓ round 1 batch 1 worker receipt signature
+✓ no duplicate row 1:04ac18fa44222f8500…
+✓ bundle covers every accepted batch: missing 
+✓ round 1 root
+✓ every dataset root comes from a round or a late batch
+✓ dataset_root
+✓ n_labels matches the rows: rows 1, certificate 1
+✓ gold_credited matches the rows: rows 0, certificate 0
+✓ rows_settled matches: rows 6, certificate 6
+✓ rows_rejected matches: rows 5, certificate 5
+✓ max_labels_per_human matches: rows 1, certificate 1
+✓ n_unique_humans matches: rows 1, certificate 1
+
+tamper test (one answer changed): detected
+  ✗ round 1 batch 0: bad answer signature on task 69d51b8bdfa3…
+  ✗ round 1 batch 0 answer signatures
+  ✗ round 1 batch 0 batch_root
+  ✗ round 1 batch 0 accepted_root
+  ✗ round 1 batch 0 worker receipt signature
