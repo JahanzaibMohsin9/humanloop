@@ -17,7 +17,11 @@ TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
 remote() { gcloud compute ssh "$VM" "${G[@]}" --command "$1"; }
-upload() { gcloud compute scp "${G[@]}" "$1" "$VM:$2"; }
+upload() {
+  local src=$1
+  command -v cygpath >/dev/null && src=$(cygpath -m "$src")  # Windows gcloud needs a Windows path
+  gcloud compute scp "${G[@]}" "$src" "$VM:$2"
+}
 
 case "${1:-ship}" in
   env)
