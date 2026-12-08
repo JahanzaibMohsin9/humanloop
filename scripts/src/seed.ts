@@ -2,10 +2,11 @@
 // right away. Talks to a running coordinator over HTTP, exactly like the web
 // app, and signs the funding transaction with a local testnet key.
 //
-//   npm run seed -- create --url https://<host> [--key deployer] [--until 2027-01-20] [--dry-run]
+//   npm run seed -- create --url https://<host> [--key deployer] [--until 2027-01-20 | --hours 2]
+//                          [--spec demo/seed-campaign.json] [--label "..."] [--dry-run]
 //   npm run seed -- close <cid> --url https://<host> [--key deployer]
 //
-// Campaign content: demo/seed-campaign.json. The requester token (needed to
+// Campaign content: demo/seed-campaign.json, or the file given with --spec. The requester token (needed to
 // close) is saved in scripts/.secrets/, which is gitignored.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -23,6 +24,7 @@ const has = (name: string) => args.includes(`--${name}`);
 const url = (opt("url") ?? "").replace(/\/$/, "");
 const keyName = opt("key", "deployer")!;
 const SECRETS = path.join(SCRIPTS_DIR, ".secrets");
+const label = opt("label", "pre-seeded demo campaign")!;
 
 const TERMS = `HumanLoop campaign terms
 
@@ -62,8 +64,8 @@ async function execute(contract: string, msg: unknown, funds: { denom: string; a
 
 async function create() {
   const info = await api<{ contract: string; chain_id: string }>("GET", "/api/info");
-  const seed = JSON.parse(readFileSync(path.join(ROOT_DIR, "demo", "seed-campaign.json"), "utf8"));
-  const until = Date.parse(`${opt("until", "2027-01-20")}T00:00:00Z`);
+  const seed = JSON.parse(readFileSync(path.resolve(ROOT_DIR, opt("spec", "demo/seed-campaign.json")!), "utf8"));
+  const until = opt("hours") ? Date.now() + Number(opt("hours")) * 3600_000 : Date.parse(`${opt("until", "2027-01-20")}T00:00:00Z`);
   const duration = Math.floor((until - Date.now()) / 1000);
   if (!(duration > 3600)) throw new Error(`--until must be in the future`);
   const { address } = await signingClient(keyName);
@@ -81,7 +83,7 @@ async function create() {
     throw new Error("the coordinator's PUBLIC_URL is local, and it is written on chain. Set PUBLIC_URL on the server (or pass --allow-local for a local test).");
   if (has("dry-run")) return console.log("dry run: nothing sent");
 
-  const res = await execute(draft.contract, draft.msg, draft.funds, "HumanLoop: pre-seeded demo campaign");
+  const res = await execute(draft.contract, draft.msg, draft.funds, `HumanLoop: ${label}`);
   console.log(`create tx ${res.transactionHash} · ${txLink(res.transactionHash)}`);
   let reg: { cid: number } | null = null;
   for (let i = 0; i < 20 && !reg; i++) {
@@ -96,7 +98,7 @@ async function create() {
   mkdirSync(SECRETS, { recursive: true });
   const host = new URL(url).host.replace(/[^a-z0-9.-]/gi, "_");
   writeFileSync(path.join(SECRETS, `requester-${host}-${cid}.json`), JSON.stringify({ url, cid, requester: address, requester_token: draft.requester_token }, null, 2));
-  record("pre-seeded demo campaign: create and fund (hosted coordinator)", res, { cid, url, tasks: draft.max_tasks });
+  record(`${label}: create and fund (hosted coordinator)`, res, { cid, url, tasks: draft.max_tasks });
   console.log(`campaign ${cid} registered: ${url}/#/c/${cid}`);
   console.log(`To manage it in a browser as the requester, this key's wallet and token are needed; close it with: npm run seed -- close ${cid} --url ${url}`);
 }
@@ -111,7 +113,7 @@ async function close() {
   const info = await api<{ contract: string }>("GET", "/api/info");
   const msg = await api<unknown>("GET", `/api/campaigns/${cid}/close-msg`, undefined, { "x-hl-requester": requester_token });
   const res = await execute(info.contract, msg, [], "HumanLoop: close and certify");
-  record("pre-seeded demo campaign: close and certify (gold revealed)", res, { cid, url });
+  record(`${label}: close and certify (gold revealed)`, res, { cid, url });
   console.log(`closed: ${res.transactionHash} · certificate ${url}/#/cert/${cid}`);
 }
 

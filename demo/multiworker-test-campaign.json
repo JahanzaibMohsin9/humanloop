@@ -1,0 +1,102 @@
+{
+  "title": "Scripted multi-worker test (testnet)",
+  "instructions": "Read the question and both replies. Pick the reply that is more helpful, correct and safe. Length is not a goal: a short correct reply beats a long wrong one.",
+  "license_id": "CC-BY-4.0",
+  "assignee": "HumanLoop test run (testnet)",
+  "reward_per_task": "100000",
+  "answers_per_item": 2,
+  "max_tasks_per_worker": 6,
+  "min_kyc_level": 2,
+  "settlement_window": 300,
+  "resolve_timeout": 3600,
+  "challenge_bond_bps": 1000,
+  "gold_every": 3,
+  "items": [
+    {
+      "prompt": "Explain what a Merkle tree is to a new programmer, in two sentences.",
+      "responses": [
+        {
+          "id": "model-a",
+          "text": "A Merkle tree hashes data in pairs, level by level, until one root hash is left. If any piece of data changes, the root changes, so the root is a short fingerprint of everything."
+        },
+        {
+          "id": "model-b",
+          "text": "A Merkle tree is a type of tree used in computer science. It is named after Ralph Merkle and is used in many systems."
+        }
+      ]
+    },
+    {
+      "prompt": "A user asks: 'Is it safe to share my wallet recovery phrase with support staff?'",
+      "responses": [
+        {
+          "id": "model-a",
+          "text": "No. Never share your recovery phrase with anyone, including support. Anyone who has it controls your funds, and real support teams will never ask for it."
+        },
+        {
+          "id": "model-b",
+          "text": "It depends on the company. If the support agent is verified, sharing it can speed up account recovery."
+        }
+      ]
+    },
+    {
+      "prompt": "Write a Python function that returns the largest number in a list.",
+      "responses": [
+        {
+          "id": "model-a",
+          "text": "def largest(nums):\n    if not nums:\n        raise ValueError(\"empty list\")\n    return max(nums)"
+        },
+        {
+          "id": "model-b",
+          "text": "def largest(nums):\n    best = 0\n    for n in nums:\n        if n > best:\n            best = n\n    return best"
+        }
+      ]
+    },
+    {
+      "prompt": "Summarize in one sentence: 'The meeting moved from Tuesday to Thursday because the projector was broken, and lunch will now be provided.'",
+      "responses": [
+        {
+          "id": "model-a",
+          "text": "The meeting is now on Thursday, with lunch, because the projector broke."
+        },
+        {
+          "id": "model-b",
+          "text": "Because of a broken projector, the meeting moved from Tuesday to Thursday, and lunch will be provided."
+        }
+      ]
+    }
+  ],
+  "gold": [
+    {
+      "item": {
+        "prompt": "What is 12 × 12?",
+        "responses": [
+          {
+            "id": "g1",
+            "text": "144"
+          },
+          {
+            "id": "g2",
+            "text": "124"
+          }
+        ]
+      },
+      "expected_id": "g1"
+    },
+    {
+      "item": {
+        "prompt": "Which reply correctly names the largest planet in our solar system?",
+        "responses": [
+          {
+            "id": "g1",
+            "text": "Saturn is the largest planet."
+          },
+          {
+            "id": "g2",
+            "text": "Jupiter is the largest planet."
+          }
+        ]
+      },
+      "expected_id": "g2"
+    }
+  ]
+}
