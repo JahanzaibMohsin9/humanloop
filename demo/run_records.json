@@ -403,6 +403,22 @@
         "cid": 7,
         "worker": "me1ldh334v0gpjf9f2av9vxy8fugtd983dald6u4u"
       }
+    },
+    {
+      "step": "campaign 3: requester closes and certifies from the web app with the Meta Earth Wallet (gold revealed)",
+      "ok": true,
+      "tx_hash": "5CF647395E54A59D6F79D29797DEC4FC5AC681AF9112344F5E1AB6D7603961FC",
+      "height": 5738957,
+      "gas_used": "329300",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/5CF647395E54A59D6F79D29797DEC4FC5AC681AF9112344F5E1AB6D7603961FC",
+      "time": "2026-12-08T13:51:21Z",
+      "details": {
+        "cid": 3,
+        "requester": "me145dl2sphkucy2tq8zmd98eas0u9gzpnpscmpee",
+        "refund_umec": "525000",
+        "gold_uri": "https://35-247-188-241.sslip.io/api/campaigns/3/gold.json",
+        "verifier": "docs/evidence/campaign3_verify.txt (40 checks, tamper detected)"
+      }
     }
   ]
 }
