@@ -161,11 +161,15 @@ export function Certificate({ cid }: { cid: number }) {
       <h2>Computed by the contract</h2>
       <div className="grid stats">
         <Stat label="Labels" value={cert ? cert.n_labels : (c.stats.tasks_credited ?? 0) - (c.stats.gold_credited ?? 0)} />
-        <Stat label="Unique humans (ME IDs)" value={cert ? cert.n_unique_humans : c.stats.n_unique_humans ?? 0} />
-        <Stat label="Max labels per human" value={cert ? cert.max_labels_per_human : c.stats.max_labels_per_human ?? 0} />
+        <Stat label="Unique humans" value={cert ? cert.n_unique_humans : c.stats.n_unique_humans ?? 0} sub="distinct ME IDs" />
+        <Stat label="Max per human" value={cert ? cert.max_labels_per_human : c.stats.max_labels_per_human ?? 0} />
         <Stat label="Rejection rate" value={cert ? `${(cert.rejection_rate_bps / 100).toFixed(1)}%` : "–"} />
         <Stat label="ME ID level required" value={`≥ ${cert?.min_kyc_level ?? c.min_kyc_level}`} />
-        <Stat label="Gold set revealed" value={cert ? (cert.gold_revealed ? "yes, matches commitment" : "no") : "at close"} />
+        <Stat
+          label="Gold set revealed"
+          value={cert ? (cert.gold_revealed ? "Yes" : "No") : "At close"}
+          sub={cert ? (cert.gold_revealed ? "matches the commitment" : "force-closed") : "committed at creation"}
+        />
       </div>
       <dl className="kv card">
         <dt>Dataset root</dt>
@@ -306,11 +310,12 @@ export function Certificate({ cid }: { cid: number }) {
   );
 }
 
-function Stat({ label, value }: { label: string; value: string | number }) {
+function Stat({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
   return (
     <div className="card stat">
       <div className="muted small">{label}</div>
       <div className="big">{value}</div>
+      {sub && <div className="muted small">{sub}</div>}
     </div>
   );
 }

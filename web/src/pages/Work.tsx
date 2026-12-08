@@ -77,6 +77,7 @@ export function Work({ cid }: { cid: number }) {
         </div>
       </div>
       {c.instructions && <p className="lead">{c.instructions}</p>}
+      <Glance c={c} />
       {c.status !== "open" ? (
         <Notice>
           This campaign is {c.status}. <a href={`#/cert/${cid}`}>See its certificate</a>.
@@ -89,6 +90,7 @@ export function Work({ cid }: { cid: number }) {
       ) : !w.address ? (
         <>
           <ConnectPrompt why="Workers need a testnet ME ID on this wallet. Your wallet is only used to enroll once and to receive payouts." />
+          <HowItWorks />
           <TaskPreview cid={c.cid} inf={inf} />
         </>
       ) : !check ? (
@@ -101,6 +103,77 @@ export function Work({ cid }: { cid: number }) {
         <CannotEnroll check={check} address={w.address} />
       )}
     </>
+  );
+}
+
+/** Where the campaign stands, from the contract's counters. */
+function Glance({ c }: { c: Campaign }) {
+  const now = Date.now() / 1000;
+  const done = c.stats.tasks_credited ?? 0;
+  const pct = c.max_tasks > 0 ? Math.min(100, Math.round((done / c.max_tasks) * 100)) : 0;
+  const left = c.deadline - now;
+  const when =
+    c.status !== "open"
+      ? c.status === "closed"
+        ? "Closed and certified"
+        : "Cancelled and refunded"
+      : left > 0
+        ? `Takes answers for ${left > 86400 * 2 ? `${Math.floor(left / 86400)} more days` : left > 7200 ? `${Math.floor(left / 3600)} more hours` : `${Math.max(1, Math.floor(left / 60))} more minutes`}`
+        : "Stopped taking answers; settling payouts";
+  return (
+    <div className="card glance">
+      <div className="glance-top">
+        <span>
+          <b>{done}</b> of {c.max_tasks} tasks paid
+        </span>
+        <span className="muted small" title={new Date(c.deadline * 1000).toUTCString()}>
+          {when}
+        </span>
+      </div>
+      <div className="progress" title={`${pct}%`}>
+        <div style={{ width: `${pct}%` }} />
+      </div>
+      <dl className="facts">
+        <div>
+          <dt>Verified workers</dt>
+          <dd>{c.stats.n_unique_humans ?? 0}</dd>
+        </div>
+        <div>
+          <dt>Deadline</dt>
+          <dd>{new Date(c.deadline * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</dd>
+        </div>
+        <div>
+          <dt>Review window</dt>
+          <dd>{Math.round(c.settlement_window / 60)} min</dd>
+        </div>
+        <div>
+          <dt>Record</dt>
+          <dd>
+            <a href={`#/cert/${c.cid}`}>{c.status === "closed" ? "Certificate" : "On-chain record"}</a>
+          </dd>
+        </div>
+      </dl>
+    </div>
+  );
+}
+
+function HowItWorks() {
+  const steps: Array<[string, string]> = [
+    ["Enroll once", "The contract reads your ME ID and gives you one seat. One wallet transaction (about 0.0001 MEC)."],
+    ["Answer without pop-ups", "A key made in this browser for this campaign signs each choice, including the order the replies were shown in."],
+    ["Confirm and get paid", "Your browser re-checks each batch and signs a receipt. After the review window the contract pays your wallet."],
+  ];
+  return (
+    <div className="steps3">
+      {steps.map(([t, d], i) => (
+        <div key={t} className="card">
+          <div className="step-num">
+            {i + 1}. {t}
+          </div>
+          <p className="muted small">{d}</p>
+        </div>
+      ))}
+    </div>
   );
 }
 

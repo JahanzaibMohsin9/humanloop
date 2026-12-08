@@ -49,7 +49,7 @@ case "${1:-ship}" in
     git archive --format=tar.gz -o "$TMP/src.tar.gz" HEAD
     upload "$TMP/src.tar.gz" /tmp/humanloop-src.tar.gz
     # One line: a multi-line --command can leave the Windows ssh client (plink) waiting after the work is done.
-    remote "sudo rm -rf /opt/humanloop/src.new && sudo mkdir -p /opt/humanloop/src.new && sudo tar -xzf /tmp/humanloop-src.tar.gz -C /opt/humanloop/src.new && rm /tmp/humanloop-src.tar.gz && sudo rm -rf /opt/humanloop/src && sudo mv /opt/humanloop/src.new /opt/humanloop/src && cd /opt/humanloop/src/deploy/gcp && sudo docker compose build --progress=quiet app && sudo docker compose up -d --force-recreate && sudo docker image prune -f >/dev/null && sudo docker compose ps --format '{{.Name}} {{.Status}}'"
+    remote "sudo rm -rf /opt/humanloop/src.new && sudo mkdir -p /opt/humanloop/src.new && sudo tar -xzf /tmp/humanloop-src.tar.gz -C /opt/humanloop/src.new && rm /tmp/humanloop-src.tar.gz && sudo rm -rf /opt/humanloop/src && sudo mv /opt/humanloop/src.new /opt/humanloop/src && cd /opt/humanloop/src/deploy/gcp && sudo env GIT_COMMIT=$(git rev-parse --short HEAD) docker compose build --progress=quiet app && sudo docker compose up -d --force-recreate && sudo docker image prune -f >/dev/null && sudo docker compose ps --format '{{.Name}} {{.Status}}'"
     echo "deployed $(git rev-parse --short HEAD) to https://$SITE_HOST"
     ;;
   *)

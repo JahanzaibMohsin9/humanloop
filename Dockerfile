@@ -18,7 +18,9 @@ COPY packages/proofs packages/proofs
 COPY coordinator coordinator
 COPY web web
 COPY deployments deployments
-RUN npm run build -w @humanloop/web
+# Shown in the page footer; deploy/gcp/deploy.sh passes the shipped commit.
+ARG GIT_COMMIT=dev
+RUN GIT_COMMIT=$GIT_COMMIT npm run build -w @humanloop/web
 
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \

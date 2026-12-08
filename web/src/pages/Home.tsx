@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Campaign, CanEnroll, formatMec, get } from "../api";
-import { ErrorText, useWallet } from "../App";
+import { ErrorText, FAUCET, WALLET_INSTALL, useWallet } from "../App";
 
-export const FAUCET = "https://www.mec.me/en-US/faucet";
+export { FAUCET };
 
 export function Home() {
   const [campaigns, setCampaigns] = useState<Campaign[] | null>(null);
@@ -44,6 +44,8 @@ export function Home() {
         </div>
       </section>
 
+      {campaigns && campaigns.length > 0 && <NetworkStats campaigns={campaigns} />}
+
       <JudgePanel firstOpen={open[0]} />
 
       <h2>Open campaigns</h2>
@@ -80,6 +82,32 @@ export function Home() {
         </>
       )}
     </>
+  );
+}
+
+/** Totals read from the contract's own per-campaign counters (via the coordinator's campaign list). */
+function NetworkStats({ campaigns }: { campaigns: Campaign[] }) {
+  const sum = (f: (c: Campaign) => number) => campaigns.reduce((n, c) => n + f(c), 0);
+  const paid = sum((c) => (c.stats.tasks_credited ?? 0) - (c.stats.gold_credited ?? 0));
+  const seats = sum((c) => c.stats.n_unique_humans ?? 0);
+  const certified = campaigns.filter((c) => c.status === "closed").length;
+  const mec = sum((c) => Number(c.reward_per_task) * (c.stats.tasks_credited ?? 0));
+  const items: Array<[string | number, string, string]> = [
+    [campaigns.length, "campaigns on chain", "Funded through the HumanLoop contract on Meta Earth testnet"],
+    [seats, "verified-human seats", "One seat per ME ID per campaign, checked by the contract"],
+    [paid, "paid labels", "Accepted answers paid from escrow (hidden quality checks not counted)"],
+    [formatMec(mec), "paid to workers", "Rewards released by finalized payout rounds"],
+    [certified, "certified datasets", "Closed campaigns with an on-chain certificate anyone can re-check"],
+  ];
+  return (
+    <div className="netstats" aria-label="Live totals from the contract">
+      {items.map(([v, label, title]) => (
+        <div key={label} title={title}>
+          <b>{v}</b>
+          <span>{label}</span>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -156,7 +184,18 @@ function JudgePanel({ firstOpen }: { firstOpen?: Campaign }) {
   const hasId = check ? check.code !== "no_me_id" && check.code !== "query_failed" : null;
   const levelOk = check?.kyc_level != null && check.min_kyc_level != null ? check.kyc_level >= check.min_kyc_level : null;
   const steps: Array<[string, boolean | null, React.ReactNode]> = [
-    ["Meta Earth Wallet installed", w.installed, w.installed === false && "Install the extension, then switch it to testnet."],
+    [
+      "Meta Earth Wallet installed",
+      w.installed,
+      w.installed === false && (
+        <span>
+          <a href={WALLET_INSTALL} target="_blank" rel="noreferrer">
+            Install the extension
+          </a>
+          , create a wallet and switch it to testnet, then reload this page.
+        </span>
+      ),
+    ],
     ["Wallet connected", !!w.address, !w.address && w.installed && <button className="small" onClick={w.connect}>Connect</button>],
     [
       "ME ID found for this wallet",

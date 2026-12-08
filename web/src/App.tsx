@@ -7,6 +7,12 @@ import { Work } from "./pages/Work";
 import { NewCampaign } from "./pages/NewCampaign";
 import { Manage } from "./pages/Manage";
 import { Certificate } from "./pages/Certificate";
+import { PINNED } from "./network";
+
+/** ME's official pointer to the Meta Earth Wallet extension. */
+export const WALLET_INSTALL = "https://chromewebstore.google.com/search/Meta%20Earth%20Wallet";
+export const FAUCET = "https://www.mec.me/en-US/faucet";
+declare const __COMMIT__: string;
 
 // ── Hash router ────────────────────────────────────────────────────────────
 
@@ -116,10 +122,25 @@ export function App() {
       </header>
       <main>{page}</main>
       <footer className="foot">
-        Every row is signed by a verified unique human (ME ID) and paid by an on-chain contract on Meta Earth.{" "}
-        <a href="https://github.com/JahanzaibMohsin9/humanloop" target="_blank" rel="noreferrer">
-          Source
-        </a>
+        <div>Every row is signed by a verified unique human (ME ID) and paid by an on-chain contract on Meta Earth.</div>
+        <div className="foot-meta">
+          <span>
+            Network <code>{PINNED.chainId}</code>
+          </span>
+          <span>
+            Contract{" "}
+            <a href={`${PINNED.lcd}/cosmwasm/wasm/v1/contract/${PINNED.contract}`} target="_blank" rel="noreferrer" title={PINNED.contract}>
+              <code>{short(PINNED.contract, 8)}</code>
+            </a>{" "}
+            (no admin)
+          </span>
+          <span title="The commit this page was built from">
+            Build <code>{__COMMIT__}</code>
+          </span>
+          <a href="https://github.com/JahanzaibMohsin9/humanloop" target="_blank" rel="noreferrer">
+            Source
+          </a>
+        </div>
       </footer>
     </WalletCtx.Provider>
   );
@@ -158,10 +179,20 @@ export function ConnectPrompt({ why }: { why: string }) {
       <h3>Connect your Meta Earth Wallet</h3>
       <p className="muted">{why}</p>
       {w.installed === false ? (
-        <Notice kind="warn">
-          The Meta Earth Wallet extension isn't in this browser. Install it, create or import a wallet, switch it to <b>testnet</b>, then
-          reload this page.
-        </Notice>
+        <>
+          <Notice kind="warn">
+            The Meta Earth Wallet extension isn't in this browser. Install it, create or import a wallet, switch it to <b>testnet</b>, then
+            reload this page.
+          </Notice>
+          <div className="row gap wrap">
+            <a className="button" href={WALLET_INSTALL} target="_blank" rel="noreferrer">
+              Install Meta Earth Wallet
+            </a>
+            <a className="button ghost" href={FAUCET} target="_blank" rel="noreferrer">
+              Get a testnet ME ID and MEC
+            </a>
+          </div>
+        </>
       ) : (
         <button onClick={w.connect} disabled={w.connecting}>
           {w.connecting ? "Check the wallet for a popup…" : "Connect Meta Earth Wallet"}

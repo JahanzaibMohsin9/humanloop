@@ -3,7 +3,10 @@
 # Settings and the operator key come from /opt/humanloop/humanloop.env (see README.md here).
 services:
   app:
-    build: ../..
+    build:
+      context: ../..
+      args:
+        GIT_COMMIT: ${GIT_COMMIT:-dev}
     image: humanloop:latest
     env_file: /opt/humanloop/humanloop.env
     environment:
