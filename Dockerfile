@@ -24,10 +24,12 @@ ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=8787 \
     HL_DB=/data/coordinator.db
-RUN mkdir -p /data && chown node:node /data
+RUN mkdir -p /data && chown node:node /data && sed -i 's/\r$//' /app/coordinator/docker-entry.sh && chmod +x /app/coordinator/docker-entry.sh
 VOLUME /data
 EXPOSE 8787
 
+# The entry script fixes the volume's ownership, imports /data/incoming.db if present,
+# then runs the app as the unprivileged "node" user.
 WORKDIR /app/coordinator
-USER node
+ENTRYPOINT ["/app/coordinator/docker-entry.sh"]
 CMD ["node", "--import", "tsx", "src/main.ts"]

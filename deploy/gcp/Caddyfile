@@ -1,0 +1,6 @@
+# SITE_HOST comes from humanloop.env, e.g. 35-247-188-241.sslip.io or your own domain.
+# Caddy gets and renews the TLS certificate itself.
+{$SITE_HOST} {
+	encode zstd gzip
+	reverse_proxy app:8787
+}

@@ -1,0 +1,32 @@
+# HumanLoop on one VM: the app container (web + coordinator) behind Caddy, which serves HTTPS.
+# Used by deploy/gcp/deploy.sh; on the VM it runs from /opt/humanloop/src/deploy/gcp.
+# Settings and the operator key come from /opt/humanloop/humanloop.env (see README.md here).
+services:
+  app:
+    build: ../..
+    image: humanloop:latest
+    env_file: /opt/humanloop/humanloop.env
+    environment:
+      HL_TRUST_PROXY: "1"
+    volumes:
+      # Coordinator database, including each campaign's secret gold salt. Keep it.
+      - /opt/humanloop/data:/data
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    depends_on: [app]
+    env_file: /opt/humanloop/humanloop.env
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:

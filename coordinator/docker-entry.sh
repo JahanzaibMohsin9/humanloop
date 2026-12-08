@@ -1,9 +1,9 @@
 #!/bin/sh
 # Container entry: prepares the data volume, then runs the app as the unprivileged "node" user.
-# Hosted volumes (Fly.io, Railway) are often mounted root-owned, so ownership is fixed here.
+# Hosted volumes and bind mounts are often root-owned, so ownership is fixed here.
 #
 # Moving an existing database to this server: upload it as <data dir>/incoming.db
-# (for example with `fly ssh sftp shell`, then `put coordinator.db /data/incoming.db`) and
+# (for example with deploy/gcp/deploy.sh import-db) and
 # restart. The current database is kept as a timestamped backup next to it.
 set -e
 DATA_DIR=$(dirname "$HL_DB")
