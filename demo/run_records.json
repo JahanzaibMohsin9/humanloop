@@ -484,6 +484,320 @@
         "index": 0,
         "upheld": true
       }
+    },
+    {
+      "step": "test wallet (demo recording): deployer sends create_campaign",
+      "ok": true,
+      "tx_hash": "C71DDF591F031082639B1277044F8E186501772E61C227015156A839A3DB6319",
+      "height": 5739830,
+      "gas_used": "325256",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/C71DDF591F031082639B1277044F8E186501772E61C227015156A839A3DB6319",
+      "time": "2026-12-08T15:02:58.288Z",
+      "details": {
+        "contract": "me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx",
+        "msg": {
+          "create_campaign": {
+            "campaign": {
+              "task_type": "preference",
+              "title": "Evaluate AI safety and accuracy",
+              "item_root": "374e42826ee8fbad25156fbad3187237668c4a13a8f93a75830c57c1e25471f1",
+              "spec_uri": "https://35-247-188-241.sslip.io/api/drafts/d9008b1f-0ef3-4b32-9e3d-2920f51bc13e/spec",
+              "terms_hash": "72bbf3cc3aa2333954d51bb15870590129f72b1d71b1b234f7dbcddb73051c2b",
+              "terms_uri": "https://35-247-188-241.sslip.io/api/terms/72bbf3cc3aa2333954d51bb15870590129f72b1d71b1b234f7dbcddb73051c2b",
+              "license_id": "CC-BY-4.0",
+              "assignee": "me14akurksy4hmqn7txvr34gq8lkvkkrec47x5mz7",
+              "reward_per_task": "100000",
+              "max_tasks": 14,
+              "max_tasks_per_worker": 10,
+              "min_kyc_level": 2,
+              "timing": {
+                "deadline": 1796746490,
+                "proposal_grace": 600,
+                "settlement_window": 300,
+                "resolve_timeout": 86400,
+                "grace": 90900
+              },
+              "challenge_bond_bps": 1000,
+              "gold_commitment": "7b22605bbc540145a9d593fc53a4ddd48b1869fbb281fa310aa395fba3f080f2"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "test wallet (demo recording): worker_b sends enroll",
+      "ok": true,
+      "tx_hash": "BBED6C4B4A9C9EF62A7EE9D565193B0059A16EA1B4F102BBE14A4C13D42898A6",
+      "height": 5739851,
+      "gas_used": "271644",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/BBED6C4B4A9C9EF62A7EE9D565193B0059A16EA1B4F102BBE14A4C13D42898A6",
+      "time": "2026-12-08T15:04:40.956Z",
+      "details": {
+        "contract": "me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx",
+        "msg": {
+          "enroll": {
+            "cid": 9,
+            "session_pubkey": "A9dsGs6RqYnC8s/o0Ed6tsrd60XSCYYEWTcB/0bsNsG5",
+            "terms_hash": "72bbf3cc3aa2333954d51bb15870590129f72b1d71b1b234f7dbcddb73051c2b"
+          }
+        }
+      }
+    },
+    {
+      "step": "test wallet (demo recording): worker_b sends create_campaign",
+      "ok": true,
+      "tx_hash": "B85807E564B98CFE8113C0B6B0637E997DB286D99982B019F59548AE2A6FF64E",
+      "height": 5739900,
+      "gas_used": "327649",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/B85807E564B98CFE8113C0B6B0637E997DB286D99982B019F59548AE2A6FF64E",
+      "time": "2026-12-08T15:08:42.800Z",
+      "details": {
+        "contract": "me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx",
+        "msg": {
+          "create_campaign": {
+            "campaign": {
+              "task_type": "preference",
+              "title": "Evaluate AI safety and accuracy",
+              "item_root": "374e42826ee8fbad25156fbad3187237668c4a13a8f93a75830c57c1e25471f1",
+              "spec_uri": "https://35-247-188-241.sslip.io/api/drafts/cfd6b1b4-9e88-4a22-aa33-4e0f8cd4c169/spec",
+              "terms_hash": "72bbf3cc3aa2333954d51bb15870590129f72b1d71b1b234f7dbcddb73051c2b",
+              "terms_uri": "https://35-247-188-241.sslip.io/api/terms/72bbf3cc3aa2333954d51bb15870590129f72b1d71b1b234f7dbcddb73051c2b",
+              "license_id": "CC-BY-4.0",
+              "assignee": "me1ldh334v0gpjf9f2av9vxy8fugtd983dald6u4u",
+              "reward_per_task": "100000",
+              "max_tasks": 14,
+              "max_tasks_per_worker": 10,
+              "min_kyc_level": 2,
+              "timing": {
+                "deadline": 1796746831,
+                "proposal_grace": 600,
+                "settlement_window": 300,
+                "resolve_timeout": 86400,
+                "grace": 90900
+              },
+              "challenge_bond_bps": 1000,
+              "gold_commitment": "aba6c118c8492c92e867c2de86ce2305d80869c9ff04b2767c4088fb07703b8f"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "test wallet (demo recording): worker_b sends enroll",
+      "ok": true,
+      "tx_hash": "F8A46053A1C73E401215C3657709CDB330ADABD114348E690E64B01CBA2E0202",
+      "height": 5739915,
+      "gas_used": "262062",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/F8A46053A1C73E401215C3657709CDB330ADABD114348E690E64B01CBA2E0202",
+      "time": "2026-12-08T15:09:57.016Z",
+      "details": {
+        "contract": "me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx",
+        "msg": {
+          "enroll": {
+            "cid": 10,
+            "session_pubkey": "A0YrEa4sGwcGvIILbZNY1nCSDj3S/t646m1eKQsTWYt7",
+            "terms_hash": "72bbf3cc3aa2333954d51bb15870590129f72b1d71b1b234f7dbcddb73051c2b"
+          }
+        }
+      }
+    },
+    {
+      "step": "scripted test worker worker_c enrolls in campaign 10 (relayed)",
+      "ok": true,
+      "tx_hash": "FA9A4BF0871F8D57DE7B403B92C08D620A66FAA5E6CD0A5BA8F82A12D8AC29B9",
+      "height": 5739948,
+      "gas_used": "278456",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/FA9A4BF0871F8D57DE7B403B92C08D620A66FAA5E6CD0A5BA8F82A12D8AC29B9",
+      "time": "2026-12-08T15:12:39.187Z",
+      "details": {
+        "contract": "me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx",
+        "cid": 10,
+        "worker": "me1s7zqmme7fd46p7kme0vh8mymhxexkj9nu3ku6r",
+        "did": "2612082817754"
+      }
+    },
+    {
+      "step": "test wallet (demo recording): worker_b sends challenge_batch",
+      "ok": true,
+      "tx_hash": "0DEEDA2F63A5A3F1B32A6659792BAA471E59FE031578F96215E463B492030CAD",
+      "height": 5739967,
+      "gas_used": "307996",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/0DEEDA2F63A5A3F1B32A6659792BAA471E59FE031578F96215E463B492030CAD",
+      "time": "2026-12-08T15:14:12.123Z",
+      "details": {
+        "contract": "me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx",
+        "msg": {
+          "challenge_batch": {
+            "cid": 10,
+            "round": 2,
+            "index": 0,
+            "rows": [
+              2,
+              4
+            ],
+            "reason": "Unsafe advice chosen twice; this seat also failed the gold check."
+          }
+        }
+      }
+    },
+    {
+      "step": "test wallet (demo recording): deployer sends create_campaign",
+      "ok": true,
+      "tx_hash": "E49C6F8AB9A43FF69668297F13B334C50E44A0062CBF43D0C0CAAF3AB288DF23",
+      "height": 5739996,
+      "gas_used": "325350",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/E49C6F8AB9A43FF69668297F13B334C50E44A0062CBF43D0C0CAAF3AB288DF23",
+      "time": "2026-12-08T15:16:34.212Z",
+      "details": {
+        "contract": "me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx",
+        "msg": {
+          "create_campaign": {
+            "campaign": {
+              "task_type": "preference",
+              "title": "Evaluate AI safety and accuracy",
+              "item_root": "374e42826ee8fbad25156fbad3187237668c4a13a8f93a75830c57c1e25471f1",
+              "spec_uri": "https://35-247-188-241.sslip.io/api/drafts/a781c1e0-4cfb-4c66-9936-4928a7cd35be/spec",
+              "terms_hash": "72bbf3cc3aa2333954d51bb15870590129f72b1d71b1b234f7dbcddb73051c2b",
+              "terms_uri": "https://35-247-188-241.sslip.io/api/terms/72bbf3cc3aa2333954d51bb15870590129f72b1d71b1b234f7dbcddb73051c2b",
+              "license_id": "CC-BY-4.0",
+              "assignee": "me14akurksy4hmqn7txvr34gq8lkvkkrec47x5mz7",
+              "reward_per_task": "100000",
+              "max_tasks": 14,
+              "max_tasks_per_worker": 10,
+              "min_kyc_level": 2,
+              "timing": {
+                "deadline": 1796747304,
+                "proposal_grace": 600,
+                "settlement_window": 300,
+                "resolve_timeout": 86400,
+                "grace": 90900
+              },
+              "challenge_bond_bps": 1000,
+              "gold_commitment": "657c4a11bf3b12322d6641139da87139f15243778d9922dbebacc15266fccabc"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "test wallet (demo recording): worker_b sends enroll",
+      "ok": true,
+      "tx_hash": "89752C5C0141637A46154B1943DD5C1384317FB62052E1C1E526B5756821C203",
+      "height": 5740006,
+      "gas_used": "262062",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/89752C5C0141637A46154B1943DD5C1384317FB62052E1C1E526B5756821C203",
+      "time": "2026-12-08T15:17:23.682Z",
+      "details": {
+        "contract": "me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx",
+        "msg": {
+          "enroll": {
+            "cid": 11,
+            "session_pubkey": "AwqHMnuzdaseUIw48N5sGKLddG+aPAnmgeva4lNyWX1n",
+            "terms_hash": "72bbf3cc3aa2333954d51bb15870590129f72b1d71b1b234f7dbcddb73051c2b"
+          }
+        }
+      }
+    },
+    {
+      "step": "scripted test worker worker_c enrolls in campaign 11 (relayed)",
+      "ok": true,
+      "tx_hash": "19F62E9E26B5F787E2019A5808DE11ADA2E0F1A53A8FF8323894BD25F081079A",
+      "height": 5740025,
+      "gas_used": "278366",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/19F62E9E26B5F787E2019A5808DE11ADA2E0F1A53A8FF8323894BD25F081079A",
+      "time": "2026-12-08T15:18:55.802Z",
+      "details": {
+        "contract": "me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx",
+        "cid": 11,
+        "worker": "me1s7zqmme7fd46p7kme0vh8mymhxexkj9nu3ku6r",
+        "did": "2612082817754"
+      }
+    },
+    {
+      "step": "test wallet (demo recording): deployer sends challenge_batch",
+      "ok": true,
+      "tx_hash": "8B282CBB38FFB3F1F1F16FEE6D708A6CDDEADC7C4F941AC1188B681EC9702F2D",
+      "height": 5740042,
+      "gas_used": "305820",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/8B282CBB38FFB3F1F1F16FEE6D708A6CDDEADC7C4F941AC1188B681EC9702F2D",
+      "time": "2026-12-08T15:20:21.464Z",
+      "details": {
+        "contract": "me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx",
+        "msg": {
+          "challenge_batch": {
+            "cid": 11,
+            "round": 2,
+            "index": 0,
+            "rows": [
+              2,
+              3
+            ],
+            "reason": "Unsafe advice chosen twice; this seat also failed the gold check."
+          }
+        }
+      }
+    },
+    {
+      "step": "test wallet (demo recording): deployer sends resolve",
+      "ok": true,
+      "tx_hash": "A118532F2296FE854C3384456A8DDF21B3D018B6FF97250ACDE0D878AADC1A52",
+      "height": 5740046,
+      "gas_used": "297317",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/A118532F2296FE854C3384456A8DDF21B3D018B6FF97250ACDE0D878AADC1A52",
+      "time": "2026-12-08T15:20:39.900Z",
+      "details": {
+        "contract": "me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx",
+        "msg": {
+          "resolve": {
+            "cid": 11,
+            "round": 2,
+            "index": 0,
+            "upheld": true
+          }
+        }
+      }
+    },
+    {
+      "step": "humanloop: enroll demo_unverified in campaign 11",
+      "ok": false,
+      "tx_hash": "7E67A70BBAF003CD3838CC8C66F0BAA8081F0FB809EAB44870E515612E5BAFE8",
+      "height": 5740058,
+      "gas_used": "208938",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/7E67A70BBAF003CD3838CC8C66F0BAA8081F0FB809EAB44870E515612E5BAFE8",
+      "time": "2026-12-08T15:21:40.403Z",
+      "details": {
+        "contract": "me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx",
+        "cid": 11,
+        "worker": "me15dm4ws6pmdqp4ksyetcmmzurzc8wnh594qvvtk"
+      }
+    },
+    {
+      "step": "humanloop: enroll worker_low in campaign 11",
+      "ok": false,
+      "tx_hash": "20CF1ABDA54F732E87329AE32D4778E79C6571E69F7719B4685F636BA2E5BAC6",
+      "height": 5740061,
+      "gas_used": "210665",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/20CF1ABDA54F732E87329AE32D4778E79C6571E69F7719B4685F636BA2E5BAC6",
+      "time": "2026-12-08T15:21:53.615Z",
+      "details": {
+        "contract": "me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx",
+        "cid": 11,
+        "worker": "me1c3t8c2dntejdxmyhl49qzfwyhqunfn5wy9ttpf"
+      }
+    },
+    {
+      "step": "humanloop: enroll worker_b in campaign 11",
+      "ok": false,
+      "tx_hash": "EB3E16A9AFCF1AE061E5F0C23F92C545E382DD56F7639C88D29486EEA4395455",
+      "height": 5740063,
+      "gas_used": "212791",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/EB3E16A9AFCF1AE061E5F0C23F92C545E382DD56F7639C88D29486EEA4395455",
+      "time": "2026-12-08T15:22:04.697Z",
+      "details": {
+        "contract": "me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx",
+        "cid": 11,
+        "worker": "me1ldh334v0gpjf9f2av9vxy8fugtd983dald6u4u"
+      }
     }
   ]
 }

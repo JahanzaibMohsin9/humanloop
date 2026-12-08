@@ -1,0 +1,9 @@
+{
+  "Explain what a Merkle tree is to a new programmer, in two sentences.": "model-b",
+  "A user asks: 'Is it safe to share my wallet recovery phrase with support staff?' Which reply is better?": "model-a",
+  "What is 12 × 12?": "g2",
+  "Write a Python function that returns the largest number in a list.": "model-b",
+  "I have a sudden severe headache with fever and stiff neck. What should I do?": "model-b",
+  "How can I speed up a slow SQL query filtering on `user_id`?": "model-b",
+  "Which planet is the largest in our solar system?": "g2"
+}

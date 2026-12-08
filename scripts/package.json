@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "spike2": "tsx src/spike2.ts",
     "seed": "tsx src/seed.ts",
-    "worker": "tsx src/worker.ts"
+    "worker": "tsx src/worker.ts",
+    "test-wallet": "tsx src/test-wallet.ts"
   },
   "dependencies": {
     "@cosmjs/amino": "0.38.1",
