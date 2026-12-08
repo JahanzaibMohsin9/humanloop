@@ -259,7 +259,7 @@ export function Certificate({ cid }: { cid: number }) {
         <div className="card">
           {report.ok ? (
             <Notice kind="ok">
-              Verified: {report.labels} labels from {report.humans} verified humans; all {report.checks.length} checks passed.
+              Verified: {report.labels} label{report.labels === 1 ? "" : "s"} from {report.humans} verified human{report.humans === 1 ? "" : "s"}; all {report.checks.length} checks passed.
             </Notice>
           ) : (
             <Notice kind="bad">
