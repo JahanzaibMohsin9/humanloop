@@ -391,3 +391,19 @@ test("disputes endpoint returns only disputed batches and masks gold while campa
   assert.ok(disputes[0].rows.every((r: any) => r.gold === false));
   assert.equal((await app.inject({ method: "GET", url: "/api/campaigns/999/disputes" })).statusCode, 404);
 });
+
+test("hidden campaigns are unlisted from /api/campaigns but still reachable by id", async () => {
+  const { chain, svc, app } = await setup();
+  const c1 = await createCampaign(app, chain);
+  const c2 = await createCampaign(app, chain);
+  assert.deepEqual(
+    (await app.inject({ method: "GET", url: "/api/campaigns" })).json().map((c: any) => c.cid),
+    [c2.cid, c1.cid],
+  );
+  svc.db.prepare("UPDATE campaigns SET hidden = 1 WHERE cid = ?").run(c1.cid);
+  assert.deepEqual(
+    (await app.inject({ method: "GET", url: "/api/campaigns" })).json().map((c: any) => c.cid),
+    [c2.cid],
+  );
+  assert.equal((await app.inject({ method: "GET", url: `/api/campaigns/${c1.cid}` })).statusCode, 200);
+});

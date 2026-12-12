@@ -438,6 +438,12 @@ function Enrolled({ c, inf, address, eid }: { c: Campaign; inf: Info; address: s
               ))}
             </div>
             {busy && <p className="muted small">{busy}</p>}
+            {status && status.unbatched > 0 && (
+              <p className="muted small" style={{ marginTop: 12, marginBottom: 0 }}>
+                Stopping early? Click <b>Finish for now</b> in the sidebar to confirm your {status.unbatched} pending answer
+                {status.unbatched === 1 ? "" : "s"} for payout.
+              </p>
+            )}
           </div>
         ) : next?.kind === "done" ? (
           <Notice kind="ok">

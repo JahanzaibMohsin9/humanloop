@@ -21,9 +21,20 @@ const base = args[1] ?? "http://127.0.0.1:8787";
 if (!Number.isSafeInteger(cid) || cid < 1) throw new Error("usage: verify-live.ts <cid> [coordinator url] [--tamper]");
 
 const get = async (p: string) => {
-  const r = await fetch(`${base}${p}`);
-  if (!r.ok) throw new Error(`${p}: ${r.status} ${await r.text()}`);
-  return r.json();
+  let lastErr: unknown;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const r = await fetch(`${base}${p}`);
+      if (r.ok) return r.json();
+      const body = await r.text();
+      lastErr = new Error(`${p}: ${r.status} ${body}`);
+      if (r.status < 500) break;
+    } catch (e) {
+      lastErr = e;
+    }
+    await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
+  }
+  throw lastErr;
 };
 const [bundle, chain] = await Promise.all([get(`/api/campaigns/${cid}/audit.json`), readOnChain({ lcd, contract, chainId: TESTNET.chainId }, cid)]);
 console.log(`chain data read from ${lcd} (contract ${contract}), not from the coordinator`);

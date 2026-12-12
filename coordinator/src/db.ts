@@ -23,7 +23,8 @@ CREATE TABLE IF NOT EXISTS campaigns (
   requester TEXT NOT NULL,
   answers_per_item INTEGER NOT NULL,
   gold_every INTEGER NOT NULL,
-  registered_at INTEGER NOT NULL
+  registered_at INTEGER NOT NULL,
+  hidden INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS terms (
   hash TEXT PRIMARY KEY,
@@ -101,6 +102,10 @@ export function openDb(file: string): Db {
   const db = new DatabaseSync(file);
   db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
   db.exec(SCHEMA);
+  const cols = db.prepare("PRAGMA table_info(campaigns)").all() as { name: string }[];
+  if (!cols.some((c) => c.name === "hidden")) {
+    db.exec("ALTER TABLE campaigns ADD COLUMN hidden INTEGER NOT NULL DEFAULT 0");
+  }
   return db;
 }
 

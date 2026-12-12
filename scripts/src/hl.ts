@@ -3,6 +3,7 @@
 //   npm run hl -- enroll <worker-key> <cid> [--force]   worker signs (ADR-36), operator relays
 //   npm run hl -- show <cid>                            campaign summary
 //   npm run hl -- cancel <cid>                          refund (only with zero enrollments)
+//   npm run hl -- force-close <cid> [--key deployer]    close after deadline + grace (anyone)
 //   npm run hl -- disputes <cid>                        list challenged batches
 //   npm run hl -- resolve <cid> <round> <index> upheld|dismissed [--key deployer]   arbiter ruling
 //   npm run hl -- arbiters <me1...> [<me1...>]         update allowlisted arbiters (config_owner)
@@ -161,6 +162,14 @@ async function cancel(cid: number) {
   console.log(`✓ cancelled; ${record(`humanloop: cancel campaign ${cid}`, res, { contract, cid }).link}`);
 }
 
+async function forceClose(cid: number, key: string) {
+  if (!Number.isSafeInteger(cid) || cid < 1) throw new Error("usage: npm run hl -- force-close <cid> [--key deployer]");
+  const res = await execute(key, { force_close: { cid } });
+  if (res.code !== 0) throw new Error(res.rawLog);
+  const rec = record(`humanloop: force-close campaign ${cid}`, res, { contract, cid });
+  console.log(`✓ force-closed; ${rec.link}`);
+}
+
 async function disputes(cid: number) {
   const q = await queryClient();
   const { rounds } = (await q.queryContractSmart(contract, { rounds: { cid, limit: 100 } })) as { rounds: any[] };
@@ -203,6 +212,11 @@ switch (cmd) {
   case "cancel":
     await cancel(Number(args[0]));
     break;
+  case "force-close": {
+    const k = args.indexOf("--key");
+    await forceClose(Number(args[0]), k >= 0 ? args[k + 1] : "deployer");
+    break;
+  }
   case "disputes":
     await disputes(Number(args[0]));
     break;
@@ -215,5 +229,5 @@ switch (cmd) {
     await setArbiters(args);
     break;
   default:
-    console.log("usage: npm run hl -- create | enroll <key> <cid> [--force] | show <cid> | cancel <cid> | disputes <cid> | resolve <cid> <round> <index> upheld|dismissed | arbiters <me1...>");
+    console.log("usage: npm run hl -- create | enroll <key> <cid> [--force] | show <cid> | cancel <cid> | force-close <cid> | disputes <cid> | resolve <cid> <round> <index> upheld|dismissed | arbiters <me1...>");
 }

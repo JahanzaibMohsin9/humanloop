@@ -845,6 +845,48 @@
         "cid": 7,
         "url": "https://35-247-188-241.sslip.io"
       }
+    },
+    {
+      "step": "humanloop: arbiter rules on challenged batch (upheld)",
+      "ok": true,
+      "tx_hash": "E1DD1718909B70086D1A7C862F00303849EDCDBEF2CD691D1AC421D00BB8C7E1",
+      "height": 5814495,
+      "gas_used": "298236",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/E1DD1718909B70086D1A7C862F00303849EDCDBEF2CD691D1AC421D00BB8C7E1",
+      "time": "2026-12-12T21:04:29.197Z",
+      "details": {
+        "contract": "me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx",
+        "cid": 10,
+        "round": 2,
+        "index": 0,
+        "upheld": true
+      }
+    },
+    {
+      "step": "humanloop: force-close campaign 9",
+      "ok": true,
+      "tx_hash": "8B2E18449B08F8D6721CFE24E78ECE565C1D2B3C71C0CB6CC04253C438B9AA37",
+      "height": 5814496,
+      "gas_used": "268983",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/8B2E18449B08F8D6721CFE24E78ECE565C1D2B3C71C0CB6CC04253C438B9AA37",
+      "time": "2026-12-12T21:04:34.879Z",
+      "details": {
+        "contract": "me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx",
+        "cid": 9
+      }
+    },
+    {
+      "step": "humanloop: force-close campaign 10",
+      "ok": true,
+      "tx_hash": "1FE23E5C6C1499D913F3F81C25AED20A5FE1E5D6A5826B5FE0B1E1DABB06996E",
+      "height": 5814498,
+      "gas_used": "269207",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/1FE23E5C6C1499D913F3F81C25AED20A5FE1E5D6A5826B5FE0B1E1DABB06996E",
+      "time": "2026-12-12T21:04:44.189Z",
+      "details": {
+        "contract": "me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx",
+        "cid": 10
+      }
     }
   ]
 }

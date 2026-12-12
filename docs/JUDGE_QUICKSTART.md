@@ -22,7 +22,7 @@ On testnet, ME IDs are simulated (the faucet does no real identity check). On ma
 2. Open the pre-seeded campaign. If your wallet can't enroll, the page says why (no ME ID, level too low, …) before the wallet opens; the contract runs the same check.
 3. Read the terms; the page shows whether they match the hash stored on chain. **Enroll**: one transaction from your wallet.
 4. Answer a few tasks: pick the better reply. Each answer is signed by a key created for this campaign in your browser; there are no more wallet popups.
-5. Every few answers (or **Finish for now**), your browser re-checks the batch against what you signed and signs a receipt. The contract only pays batches with a valid receipt.
+5. Answer 5 tasks — or answer a few and press **Finish for now** in the sidebar — so your browser re-checks the batch against what you signed and signs a receipt. The contract only pays batches with a valid receipt.
 6. After the review window, the round is finalized and your payout arrives in your wallet.
 
 ## 4. Verify a dataset
@@ -36,9 +36,6 @@ Open a closed campaign's certificate page and press **Verify the published audit
 3. On the manage page, review batches with QA signals (gold hit rate, time per task, agreement), challenge rows with a bond (and resolve disputes as the arbiter), or cancel while nobody has enrolled.
 4. **Close and certify**: the gold set is revealed and checked against its commitment, unused escrow is refunded, and the contract writes the certificate.
 
-## Notes
-- **No wallet installed yet?** Open an active campaign to use **Preview the worker UX (no wallet required)** and inspect the randomized response order and local secp256k1 signature output before setting up an account.
-
 ## Things to try
 
 - Connect a **fresh wallet with no ME ID**: the page explains why it can't enroll, and the contract itself refuses the transaction (the wallet reports a failed fee estimate). A recorded example on chain: [8CFBD161…](https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/8CFBD161872E14A23850EFB5A092335E11DDEC185E10DDA94A54C6A30A150A18) ("has no ME ID").
@@ -47,5 +44,6 @@ Open a closed campaign's certificate page and press **Verify the published audit
 
 ## Notes
 
+- **No wallet installed yet?** Open an active campaign to use **Preview the worker UX (no wallet required)** and inspect the randomized response order and local secp256k1 signature output before setting up an account.
 - **Rows are public:** each row is attributable on-chain to an ME ID and wallet. This is stated in the terms you accept.
-- **Problems?** [CONTACT: team Telegram handle or GitHub issues link]
+- **Problems?** Telegram `@Jbaloch` or open an issue at https://github.com/JahanzaibMohsin9/humanloop/issues.

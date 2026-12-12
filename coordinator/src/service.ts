@@ -326,7 +326,7 @@ export class Coordinator {
   }
 
   async listCampaigns() {
-    const rows = this.db.prepare("SELECT cid FROM campaigns ORDER BY cid DESC").all() as { cid: number }[];
+    const rows = this.db.prepare("SELECT cid FROM campaigns WHERE hidden = 0 ORDER BY cid DESC").all() as { cid: number }[];
     // Read in parallel, a few at a time, so the home page stays quick as campaigns accumulate.
     const found: (ChainCampaign | null)[] = new Array(rows.length).fill(null);
     for (let i = 0; i < rows.length; i += 8)
