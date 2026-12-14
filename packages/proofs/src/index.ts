@@ -9,3 +9,4 @@ export * from "./tally.js";
 export * from "./chain-read.js";
 export * from "./export.js";
 export * from "./replay.js";
+export * from "./provenance.js";

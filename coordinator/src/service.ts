@@ -5,6 +5,8 @@
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import {
   AuditBundle,
+  Declaration,
+  verifyAttribution,
   BundleBatch,
   Ctx,
   GoldFile,
@@ -902,6 +904,38 @@ export class Coordinator {
     await this.requireClosed(cid);
     const c = this.campaignRow(cid);
     return JSON.parse((this.db.prepare("SELECT gold_file FROM drafts WHERE id = ?").get(c.draft_id) as { gold_file: string }).gold_file) as GoldFile;
+  }
+
+  evaluation(cid: number) {
+    const row = this.db.prepare("SELECT publication FROM evaluations WHERE cid=?").get(cid) as
+      | { publication: string }
+      | undefined;
+    return { publication: row ? JSON.parse(row.publication) : null };
+  }
+
+  async publishEvaluation(cid: number, body: unknown) {
+    const c = await this.requireClosed(cid);
+    const certificate = await this.chain.certificate(cid);
+    const { declaration, decision } = (body ?? {}) as { declaration?: Declaration; decision?: string };
+    if (!declaration || typeof decision !== "string" || decision.length > 1200)
+      throw bad("bad_evaluation", "Provide a declaration and a decision of up to 1,200 characters.");
+    const bundle = await this.auditBundle(cid);
+    try {
+      verifyAttribution(
+        { campaign: c, certificate, rounds: [], enrollments: [] },
+        bundle,
+        this.terms(c.terms_hash),
+        declaration,
+      );
+    } catch {
+      throw bad("bad_evaluation", "Declaration does not match the committed terms and items.");
+    }
+    const publication = { declaration, decision: decision.trim() };
+    const inserted = this.db
+      .prepare("INSERT OR IGNORE INTO evaluations(cid,publication) VALUES(?,?)")
+      .run(cid, JSON.stringify(publication));
+    if (!inserted.changes) throw bad("already_published", "This campaign already has a public declaration.");
+    return { publication };
   }
 
   async auditBundle(cid: number): Promise<AuditBundle> {

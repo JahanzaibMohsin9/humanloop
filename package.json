@@ -9,7 +9,8 @@
     "scripts"
   ],
   "scripts": {
-    "pilot": "node demo/pilot/prepare.mjs",
+    "pilot": "node --import tsx demo/pilot/prepare.mjs",
+    "verify": "node --import tsx coordinator/scripts/verify-pack.ts",
     "judge": "node --import tsx coordinator/scripts/judge.ts",
     "judge:offline": "node --import tsx coordinator/scripts/judge.ts --offline",
     "test": "npm test --workspaces --if-present",

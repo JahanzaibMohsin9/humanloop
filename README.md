@@ -2,7 +2,7 @@
 
 **AI feedback you can verify on Meta Earth** · HARBOR 2026 · AI and Trust Infrastructure
 
-[Replay a vote change](https://35-247-188-241.sslip.io/) · [Check a live certificate](https://35-247-188-241.sslip.io/#/cert/7) · [Try labeling](https://35-247-188-241.sslip.io/#/preview) · [Judge guide](docs/JUDGE_QUICKSTART.md) · [Pilot kit](demo/pilot/README.md)
+[Benchmark and proof packs](https://35-247-188-241.sslip.io/#/benchmark/7) · [Replay a vote change](https://35-247-188-241.sslip.io/) · [Check a live certificate](https://35-247-188-241.sslip.io/#/cert/7) · [Try labeling](https://35-247-188-241.sslip.io/#/preview) · [Judge guide](docs/JUDGE_QUICKSTART.md) · [Pilot kit](demo/pilot/README.md)
 
 An AI team is comparing two assistants. Five votes favor A, three favor B. Change one vote and the result becomes a tie. HumanLoop lets the buyer detect that edit before using the data.
 
@@ -22,6 +22,33 @@ npm run judge:offline   # saved data only, no network calls
 The CLI reconstructs the training data and checks for missing, duplicated or changed rows in the hosted file. It also proves that an edited vote and an omitted quality key fail verification. The offline replay checks the saved inputs for internal consistency. Only a live read confirms what the node currently reports.
 
 **Download verified JSONL** builds the file from the checked rows in your browser. Paid preferences only, excluding quality questions and rejected batches. The verified file omits the coordinator's private-key-derived annotator alias. **Evaluation report** includes vote counts, agreement, item bootstrap intervals when applicable, position bias diagnostics and the training file digest.
+
+## Inspect a benchmark
+
+Open [campaign 7](https://35-247-188-241.sslip.io/#/benchmark/7), choose **Split votes**, and expand a prompt to compare both replies and the signed choices. The 5–3 tally comes from a scripted test. Three of four prompts split evenly. The data cannot support a model release decision. [Campaign 8](https://35-247-188-241.sslip.io/#/benchmark/8) shows how a successful dispute changes the payout and export.
+
+Download the proof pack and training JSONL from the benchmark. From this checkout with Node 24 and `npm ci`, run these commands with the paths to the downloads.
+
+```bash
+npm run verify -- --file humanloop-campaign-7.zip
+npm run verify -- --file humanloop-campaign-7.zip --training humanloop-campaign-7.jsonl --live
+```
+
+The first command works offline for the five example certificates. The second also checks your exact JSONL bytes, the live contract state and block roots. The [verification guide](docs/evidence/proof-packs.md) describes the checkpoint trust model and the 18 selected transactions. Future campaigns require `--live` until independently reviewed checkpoints are added.
+
+```mermaid
+flowchart LR
+  A[Requester commits inputs and terms] --> B[ME ID enrollment]
+  B --> C[Signed choices and receipts]
+  C --> D[Review and disputes]
+  D --> E[MEC settlement and certificate]
+  A --> F[Reveal model mapping after closure]
+  E --> G[Independent browser verification]
+  F --> G
+  G --> H[Benchmark, JSONL and proof pack]
+```
+
+The [pilot kit](demo/pilot/README.md) binds the A/B mapping, configurations, prompts by hash, criteria and decision rule before voting. A matching declaration establishes prior attribution by the requester. Provider generation and reviewer independence remain unverified.
 
 ## Why Meta Earth
 

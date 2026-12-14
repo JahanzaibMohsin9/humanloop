@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { Campaign, formatMec, get, info, waitForTx } from "../api";
+import { Campaign, formatMec, get, post, info, waitForTx } from "../api";
 import { ConnectPrompt, ErrorText, Notice, useWallet } from "../App";
 import { downloadJson, readBackup, requesterBackup, requesterToken, saveRequesterToken } from "../session";
+import { validateDeclaration,commitment,marker } from "@humanloop/proofs";
 import { execute } from "../wallet";
 
 interface ChallengeInfo {
@@ -34,6 +35,8 @@ export function Manage({ cid }: { cid: number }) {
   const [c, setC] = useState<Campaign | null>(null);
   const [review, setReview] = useState<ReviewBatch[] | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [reveal, setReveal] = useState<File | null>(null);
+  const [decision, setDecision] = useState("");
   const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
 
@@ -120,6 +123,45 @@ export function Manage({ cid }: { cid: number }) {
         )}
       </p>
       <h1>{c.title}</h1>
+      {isRequester && token && c.status === "closed" && c.terms_text?.includes(marker) && (
+        <details className="card">
+          <summary>Publish a committed model comparison</summary>
+          <p>
+            For pilot campaigns only. Choose reveal.json after closure. This permanently publishes both configurations,
+            prompt hashes, criteria and your optional decision. Leave out private details.
+          </p>
+          <input type="file" accept=".json" onChange={(e) => setReveal(e.target.files?.[0] ?? null)} />
+          <label>
+            Release decision (optional)
+            <textarea maxLength={1200} value={decision} onChange={(e) => setDecision(e.target.value)} />
+          </label>
+          <button
+            disabled={!reveal || !!busy}
+            onClick={async () => {
+              setBusy("Checking commitment…");
+              setError(null);
+              try {
+                const declaration = JSON.parse(await reveal!.text());
+                if (declaration?.format !== "humanloop/evaluation/v1") throw Error("Choose reveal.json.");
+                if (validateDeclaration(declaration) !== commitment(c.terms_text))
+                  throw Error("This reveal does not match the campaign commitment.");
+                await post(
+                  "/api/campaigns/" + cid + "/evaluation",
+                  { declaration, decision },
+                  { "x-hl-requester": token },
+                );
+                location.hash = "/benchmark/" + cid;
+              } catch (err) {
+                setError(err);
+              } finally {
+                setBusy(null);
+              }
+            }}
+          >
+            Publish declaration and decision
+          </button>
+        </details>
+      )}
       {!isRequester && !isArbiter && (
         <Notice kind="warn">This wallet is neither the campaign's requester nor its arbiter, so the contract will refuse challenges, rulings and closing.</Notice>
       )}

@@ -7,6 +7,12 @@
 3. Open the [certificate](https://35-247-188-241.sslip.io/#/cert/7). The browser reads the contract and automatically verifies the published bundle. Try **Download verified JSONL** and **Evaluation report**. Changing a vote blocks the training download. The raw audit file and alternate node selector are in the expandable sections.
 4. Check the [upheld challenge](https://35-247-188-241.sslip.io/#/cert/8) or [sign a preview vote](https://35-247-188-241.sslip.io/#/preview) locally.
 
+### Inspect the disputed data
+
+Open the [benchmark](https://35-247-188-241.sslip.io/#/benchmark/7). Choose **Split votes**, expand one prompt and compare the two answers. Try **Delete a row** and **Hide the quality key**. These are local edits. Follow **Replay a dispute** to campaign 8 and choose **Reveal ruling**. The refused second seat, accepted enrollments and challenged batch are also linked from their respective benchmark pages.
+
+Download the ZIP and training JSONL from campaign 7. Use **Check a proof pack** and **Check your JSONL**, or run the independent [offline verifier](evidence/proof-packs.md). The five published examples predate registered model attribution. The [pilot](../demo/pilot/README.md) is prepared for a future external evaluation.
+
 ### Reproduce the evidence
 
 In a clean checkout with Node 24, run `npm ci` then `npm run judge`. Use `npm run judge -- --all` for all five example certificates or `npm run judge:offline` for the saved replay. The offline fixture records the block observed during capture. It does not independently authenticate the current chain.

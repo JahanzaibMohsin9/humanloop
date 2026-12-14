@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { get, formatMec, info, post, waitForTx } from "../api";
 import { ConnectPrompt, ErrorText, Notice, go, useWallet } from "../App";
 import { saveRequesterToken } from "../session";
+import { marker, inputDigest, sha256, toHex, itemRoot, taskId } from "@humanloop/proofs";
 import { execute } from "../wallet";
 
 const SAMPLE_ITEMS = [
@@ -126,6 +127,7 @@ export function NewCampaign() {
     settlement_window: "600",
     gold_every: "5",
   });
+  const [pilot, setPilot] = useState<{ commitment: string; inputs: string; criteria: string } | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -134,7 +136,8 @@ export function NewCampaign() {
     setDraft(null);
   };
 
-  if (!w.address) return <ConnectPrompt why="Requesters fund campaigns from their Meta Earth Wallet (testnet MEC from the faucet)." />;
+  if (!w.address)
+    return <ConnectPrompt why="Requesters fund campaigns from their Meta Earth Wallet (testnet MEC from the faucet)." />;
 
   const prepare = async () => {
     setError(null);
@@ -147,14 +150,23 @@ export function NewCampaign() {
         }
       };
       setBusy("Preparing…");
+      const items = parse(f.items, "Items"),
+        gold = f.gold.trim() ? parse(f.gold, "Gold items") : [];
+      if (f.terms_text.includes(marker)) throw Error("Use a pilot kit to attach a commitment.");
+      if (
+        pilot &&
+        (inputDigest(items) !== pilot.inputs || f.instructions !== pilot.criteria || Number(f.answers_per_item) !== 3)
+      )
+        throw Error("These settings differ from the pilot. Regenerate the kit or remove the commitment.");
+      const terms = f.terms_text + (pilot ? "\n\n" + marker + pilot.commitment : "");
       const d = await post<Draft>("/api/drafts", {
         requester: w.address,
         arbiter: f.arbiter || undefined,
         title: f.title,
         instructions: f.instructions,
-        items: parse(f.items, "Items"),
-        gold: f.gold.trim() ? parse(f.gold, "Gold items") : [],
-        terms_text: f.terms_text,
+        items,
+        gold,
+        terms_text: terms,
         license_id: f.license_id,
         assignee: f.assignee || w.address,
         reward_per_task: f.reward_per_task,
@@ -167,6 +179,13 @@ export function NewCampaign() {
         challenge_bond_bps: 1_000,
         gold_every: Number(f.gold_every),
       });
+      const proposed = (d.msg as { create_campaign: { campaign: { terms_hash: string; item_root: string } } }).create_campaign
+        .campaign;
+      if (
+        proposed.terms_hash !== toHex(sha256(terms)) ||
+        proposed.item_root !== toHex(itemRoot([...items, ...gold.map((g: { item: unknown }) => g.item)].map(taskId)))
+      )
+        throw Error("Draft does not match your local terms or inputs.");
       setDraft(d);
     } catch (e) {
       setError(e);
@@ -220,6 +239,7 @@ export function NewCampaign() {
               type="button"
               className="ghost small"
               onClick={() => {
+                setPilot(null);
                 setF({
                   ...f,
                   title: p.title,
@@ -242,18 +262,46 @@ export function NewCampaign() {
               onChange={async (e) => {
                 const file = e.target.files?.[0];
                 if (!file) return;
+                e.target.value = "";
+                setDraft(null);
                 setError(null);
                 try {
                   const text = (await file.text()).trim();
                   let parsed;
-                  try { parsed = JSON.parse(text); }
-                  catch { parsed = text.split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line)); }
-                  if (parsed?.format === "humanloop/pilot/v1") {
-                    if (!Array.isArray(parsed.items) || !Array.isArray(parsed.gold)) throw new Error("Incomplete pilot");
-                    setF({...f, title: "ME support assistant · Blind comparison", instructions: "Choose the more accurate and actionable reply for a new Meta Earth user. Judge clarity and accuracy, not length.",
-                      duration_days: "1", answers_per_item: "3", max_tasks_per_worker: "15", gold_every: "5",
-                      items: JSON.stringify(parsed.items,null,2), gold: JSON.stringify(parsed.gold,null,2)});
+                  try {
+                    parsed = JSON.parse(text);
+                  } catch {
+                    parsed = text
+                      .split(/\r?\n/)
+                      .filter(Boolean)
+                      .map((line) => JSON.parse(line));
+                  }
+                  if (parsed?.format === "humanloop/pilot/v2") {
+                    if (
+                      !/^[0-9a-f]{64}$/.test(parsed.commitment) ||
+                      !Array.isArray(parsed.items) ||
+                      !Array.isArray(parsed.gold) ||
+                      inputDigest(parsed.items) !== parsed.inputs ||
+                      !parsed.criteria
+                    )
+                      throw Error("Invalid pilot kit");
+                    setPilot({ commitment: parsed.commitment, inputs: parsed.inputs, criteria: parsed.criteria });
+
+                    setF({
+                      ...f,
+                      title: "ME support assistant · Blind comparison",
+                      instructions: parsed.criteria,
+                      duration_days: "1",
+                      answers_per_item: "3",
+                      max_tasks_per_worker: "15",
+                      gold_every: "5",
+                      items: JSON.stringify(parsed.items, null, 2),
+                      gold: JSON.stringify(parsed.gold, null, 2),
+                    });
                   } else {
+                    if (parsed?.format || parsed?.systems || parsed?.pairs)
+                      throw Error("Import campaign.json from the current pilot kit. Keep the reveal private.");
+                    setPilot(null);
                     setF({ ...f, items: JSON.stringify(Array.isArray(parsed) ? parsed : [parsed], null, 2) });
                   }
                   setDraft(null);
@@ -264,6 +312,24 @@ export function NewCampaign() {
             />
           </label>
         </div>
+        {pilot && (
+          <Notice kind="info">
+            The following commitment will be appended to your terms before funding. Check it against the pilot command
+            output and keep reveal.json until closure.
+            <p className="mono" style={{ overflowWrap: "anywhere" }}>
+              {pilot.commitment}
+            </p>
+            <button
+              className="ghost"
+              onClick={() => {
+                setPilot(null);
+                setDraft(null);
+              }}
+            >
+              Remove commitment
+            </button>
+          </Notice>
+        )}
         <label>Dispute arbiter
           <select value={f.arbiter} onChange={set("arbiter")}>
             <option value="">Contract default</option>
@@ -336,7 +402,7 @@ export function NewCampaign() {
           <input value={f.assignee} onChange={set("assignee")} placeholder={w.address} />
         </label>
         <label>
-          Worker terms (their hash is stored on chain; workers see this exact text)
+          Worker terms {pilot?"(the commitment above is appended automatically)":"(stored by hash on chain)"}
           <textarea rows={8} value={f.terms_text} onChange={set("terms_text")} />
         </label>
         {!draft ? (

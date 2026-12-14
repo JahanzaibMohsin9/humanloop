@@ -26,6 +26,10 @@ CREATE TABLE IF NOT EXISTS campaigns (
   registered_at INTEGER NOT NULL,
   hidden INTEGER NOT NULL DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS evaluations (
+  cid INTEGER PRIMARY KEY REFERENCES campaigns(cid),
+  publication TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS terms (
   hash TEXT PRIMARY KEY,
   text TEXT NOT NULL

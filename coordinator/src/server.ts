@@ -91,6 +91,9 @@ export async function buildServer(svc: Coordinator, opts: ServerOptions = {}) {
   app.get("/api/campaigns/:cid/disputes", async (req) => svc.disputes(cidOf(req)));
   app.get("/api/campaigns/:cid/close-msg", async (req) => svc.closeMsg(requester(req)));
 
+  app.post("/api/campaigns/:cid/evaluation", async (req) => svc.publishEvaluation(requester(req), req.body));
+  app.get("/api/campaigns/:cid/evaluation", async (req) => svc.evaluation(cidOf(req)));
+
   // Public
   app.get("/api/terms/:hash", async (req, reply) => reply.type("text/plain; charset=utf-8").send(svc.terms((req.params as { hash: string }).hash)));
   app.get("/api/tx/:hash", async (req) => {

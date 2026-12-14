@@ -44,6 +44,7 @@ export interface ChainRound {
 }
 
 export interface ChainCampaign {
+  terms_hash?: string;
   id: number;
   item_root: string;
   gold_commitment: string;
@@ -52,6 +53,7 @@ export interface ChainCampaign {
 }
 
 export interface ChainCertificate {
+  terms_hash?: string;
   cid: number;
   dataset_root?: string | null;
   dataset_roots: string[];

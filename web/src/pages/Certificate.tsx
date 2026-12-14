@@ -227,6 +227,7 @@ export function Certificate({ cid }: { cid: number }) {
             <button disabled={busy || !!edit || !report?.ok || !file?.count} onClick={download}>
               <Download /> Download verified JSONL
             </button>
+            {report?.ok && !input && <a className="button ghost" href={"#/benchmark/"+cid}>Benchmark &amp; proof pack ↗</a>}
             {edit ? (
               <button className="ghost" onClick={() => setEdit(null)}>
                 Restore original

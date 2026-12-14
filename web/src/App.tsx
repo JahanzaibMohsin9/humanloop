@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { lazy, Suspense, createContext, useCallback, useContext, useEffect, useState } from "react";
 import { short } from "./api";
 import { lastAddress, rememberAddress } from "./session";
 import { WalletError, connect, onAccountsChanged, waitForWallet } from "./wallet";
@@ -9,6 +9,7 @@ import { Manage } from "./pages/Manage";
 import { Certificate } from "./pages/Certificate";
 import { ArrowUpRight, Wallet, Plus, Layers3, Menu, X } from "lucide-react";
 import { PINNED } from "./network";
+const Benchmark=lazy(()=>import("./pages/Benchmark").then(m=>({default:m.Benchmark})));
 
 /** ME's official pointer to the Meta Earth Wallet extension. */
 export const WALLET_INSTALL = "https://chromewebstore.google.com/search/Meta%20Earth%20Wallet";
@@ -106,6 +107,7 @@ export function App() {
   if (route[0] === "c" && route[1] && route[2] === "manage") page = <Manage cid={Number(route[1])} />;
   else if (route[0] === "c" && route[1]) page = <Work cid={Number(route[1])} />;
   else if (route[0] === "preview") page = <><a href="#/">← Overview</a><h1>Try labeling</h1><TaskPreview cid={7} inf={{chain_id: PINNED.chainId, contract: PINNED.contract, operator: "", denom: "umec", lcd: PINNED.lcd}} expanded/><a className="button" href="#/campaigns">Browse campaigns <ArrowUpRight/></a></>;
+  else if (route[0] === "benchmark") page=<Suspense fallback={<p role="status">Loading benchmark…</p>}><Benchmark key={route[1]||7} cid={Number(route[1]||7)}/></Suspense>;
   else if (route[0] === "new") page = <NewCampaign />;
   else if (route[0] === "cert" && route[1]) page = <Certificate key={route[1]} cid={Number(route[1])} />;
   else page = <Home browse={route[0] === "campaigns"} />;
@@ -119,6 +121,7 @@ export function App() {
         <button className="mobile-nav" aria-expanded={menu} aria-label="Navigation" onClick={() => setMenu(!menu)}>{menu ? <X/> : <Menu/>}</button>
         <nav className={menu ? "expanded" : ""} aria-label="Main" onClick={() => setMenu(false)}>
           <a href="#/" aria-current={!route[0] ? "page" : undefined}>Overview</a>
+          <a href="#/benchmark" aria-current={route[0] === "benchmark" ? "page" : undefined}>Benchmark</a>
           <a href="#/campaigns" aria-current={route[0] === "campaigns" ? "page" : undefined}><Layers3/> Campaigns</a>
           <a href="#/new" aria-current={route[0] === "new" ? "page" : undefined}><Plus/> New campaign</a>
         </nav>

@@ -198,6 +198,7 @@ export class FakeChain implements Chain {
     const dr = datasetRoot(c.dataset_roots.map(fromHex));
     this.certs.set(cid, {
       cid,
+      terms_hash:c.terms_hash,
       dataset_root: dr ? toHex(dr) : null,
       dataset_roots: c.dataset_roots.slice(),
       item_root: c.item_root,

@@ -1,5 +1,11 @@
 [
   {
+    "cid": 4,
+    "title": "Certificate issued",
+    "hash": "D19B2FA4F6E3CC34CE8E97A0D1A96E4B76C9A03CE1FCA0DAEBEDB684D790272F",
+    "height": 5512707
+  },
+  {
     "cid": 7,
     "title": "Campaign funded",
     "hash": "BE5145D4D7439860C6A589A8245F84CE35E4C4C241B4AAEB46D09ED993F05568",
@@ -28,6 +34,12 @@
     "title": "Duplicate seat refused",
     "hash": "A4D8892105C5EAAC4058AE6BBD9FA98796F1FFC954C48DB4CEEC61D1F6F6F4EC",
     "height": 5738916
+  },
+  {
+    "cid": 3,
+    "title": "Certificate issued",
+    "hash": "5CF647395E54A59D6F79D29797DEC4FC5AC681AF9112344F5E1AB6D7603961FC",
+    "height": 5738957
   },
   {
     "cid": 8,
@@ -76,6 +88,12 @@
     "title": "Duplicate seat refused",
     "hash": "EB3E16A9AFCF1AE061E5F0C23F92C545E382DD56F7639C88D29486EEA4395455",
     "height": 5740063
+  },
+  {
+    "cid": 11,
+    "title": "Certificate issued",
+    "hash": "0DA71917A281887EA1AAF7B29C10F5D0F4C723CD75996936D4B44DF9A7231BA3",
+    "height": 5740999
   },
   {
     "cid": 8,

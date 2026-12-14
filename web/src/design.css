@@ -933,3 +933,15 @@ details.card > summary {
     padding-inline: 7px;
   }
 }
+@media (max-width: 1030px) {
+  .top .net {display:none}
+  .top nav svg {display:none}
+}
+@media (max-width: 830px) {
+  .top nav {gap:12px}
+  .top nav a {font-size:13px}
+  .top .shell {gap:12px}
+}
+@media (max-width: 480px) {
+  .top nav.expanded {display:grid;grid-template-columns:1fr 1fr;gap:16px}
+}

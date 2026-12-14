@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  AuditBundle,
+  AuditBundle, Declaration, inputDigest, marker, validateDeclaration,
   Ctx,
   SessionKey,
   answerDigest,
@@ -152,6 +152,53 @@ async function createCampaign(app: App, chain: FakeChain) {
   assert.equal(reg.statusCode, 200, reg.body);
   return { cid: reg.json().cid as number, token: d.requester_token as string };
 }
+
+test("only the requester can reveal a matching declaration once, after closure", async () => {
+  const { chain, app } = await setup();
+  const items = spec.items.map((x) => ({
+    ...x,
+    responses: x.responses.map((r, i) => ({ ...r, id: i ? "model-b" : "model-a" })),
+  }));
+  const declaration: Declaration = {
+    format: "humanloop/evaluation/v1",
+    inputs: inputDigest(items),
+    salt: "f".repeat(64),
+    date: "2026-12-12",
+    criteria: "Accuracy",
+    rule: { min_win_percent: 55, votes_per_item: 3 },
+    systems: ["model-a", "model-b"].map((id, i) => ({
+      id,
+      name: "Assistant " + i,
+      version: "1",
+      settings: "temperature 0",
+      prompt_sha256: "3".repeat(64),
+    })),
+  };
+  const payload = {
+    ...spec,
+    items,
+    answers_per_item: 3,
+    terms_text: spec.terms_text + "\n" + marker + validateDeclaration(declaration),
+  };
+  const d = (await app.inject({ method: "POST", url: "/api/drafts", payload })).json();
+  const hash = chain.createCampaign(REQUESTER, d.msg);
+  const reg = await app.inject({ method: "POST", url: "/api/drafts/" + d.draft_id + "/register", payload: { tx_hash: hash } });
+  const cid = reg.json().cid;
+  const url = "/api/campaigns/" + cid + "/evaluation";
+  const headers = { "x-hl-requester": d.requester_token };
+  const publish = async (data: Declaration, auth: boolean = true) =>
+    (await app.inject({ method: "POST", url, headers: auth ? headers : {}, payload: { declaration: data, decision: "Wait" } }))
+      .statusCode;
+  assert.equal(await publish(declaration, false), 403);
+  assert.equal(await publish(declaration), 409);
+  assert.equal((await app.inject({ method: "GET", url })).json().publication, null);
+  chain.close(cid, (await app.inject({ method: "GET", url: "/api/campaigns/" + cid + "/close-msg", headers })).json());
+  assert.equal(await publish({ ...declaration, criteria: "Style" }), 400);
+  assert.equal(await publish(declaration), 200);
+  assert.equal(await publish(declaration), 400);
+  assert.deepEqual((await app.inject({ method: "GET", url })).json().publication, { declaration, decision: "Wait" });
+  await app.close();
+});
 
 test("end to end: draft → enroll → answers → receipts → rounds → close → verified bundle", async () => {
   const { chain, svc, app } = await setup();

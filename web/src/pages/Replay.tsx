@@ -183,8 +183,8 @@ export function Replay() {
                     timeZone: "UTC",
                   })}
         </span>
-        <a href="#/cert/7">
-          View certificate <ArrowUpRight size={13} />
+        <a href="#/benchmark/7">
+          Explore votes <ArrowUpRight size={13} />
         </a>
       </div>
     </section>
