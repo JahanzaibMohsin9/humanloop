@@ -6,7 +6,7 @@
   "description": "HumanLoop web app: worker, requester and certificate pages. Talks to the Meta Earth Wallet (window.meWallet) and the coordinator.",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node offline.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit"
   },

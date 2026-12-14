@@ -128,6 +128,7 @@ export function NewCampaign() {
     gold_every: "5",
   });
   const [pilot, setPilot] = useState<{ commitment: string; inputs: string; criteria: string } | null>(null);
+  const [separate,setSeparate]=useState(false);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -139,6 +140,9 @@ export function NewCampaign() {
   if (!w.address)
     return <ConnectPrompt why="Requesters fund campaigns from their Meta Earth Wallet (testnet MEC from the faucet)." />;
 
+  const separated=!!roles && !!f.arbiter && roles.arbiters.includes(f.arbiter) &&
+    new Set([w.address,roles.operator,f.arbiter]).size===3;
+
   const prepare = async () => {
     setError(null);
     try {
@@ -149,6 +153,7 @@ export function NewCampaign() {
           throw new Error(`${what} is not valid JSON`);
         }
       };
+      if(separate && !separated)throw Error("Select a distinct approved arbiter and use a requester wallet different from the operator.");
       setBusy("Preparing…");
       const items = parse(f.items, "Items"),
         gold = f.gold.trim() ? parse(f.gold, "Gold items") : [];
@@ -179,9 +184,10 @@ export function NewCampaign() {
         challenge_bond_bps: 1_000,
         gold_every: Number(f.gold_every),
       });
-      const proposed = (d.msg as { create_campaign: { campaign: { terms_hash: string; item_root: string } } }).create_campaign
+      const proposed = (d.msg as { create_campaign: { campaign: { terms_hash: string; item_root: string; arbiter?:string } } }).create_campaign
         .campaign;
       if (
+        (f.arbiter && proposed.arbiter!==f.arbiter) ||
         proposed.terms_hash !== toHex(sha256(terms)) ||
         proposed.item_root !== toHex(itemRoot([...items, ...gold.map((g: { item: unknown }) => g.item)].map(taskId)))
       )
@@ -198,6 +204,12 @@ export function NewCampaign() {
     if (!draft) return;
     setError(null);
     try {
+      if(separate){
+        const current=await get<{operator:string;arbiters:string[]}>("/api/arbiters");
+        if(!separated || current.operator!==roles?.operator || !current.arbiters.includes(f.arbiter)){
+          setRoles(current);setDraft(null);throw Error("Roles changed. Review the addresses before preparing a new draft.");
+        }
+      }
       const i = await info();
       setBusy("Approve the transaction in your wallet…");
       const hash = await execute(w.address!, i.contract, draft.msg, { funds: draft.funds, memo: "HumanLoop: create campaign" });
@@ -339,6 +351,15 @@ export function NewCampaign() {
             "This arbiter also serves as operator or requester. Use a separate approved address for an independent pilot." :
             "The selected arbiter can rule on challenges." : "Only the contract default is available until the allowlist loads."}</span>
         </label>
+        <details className="review-detail">
+          <summary>Role separation · {separated?"Three distinct addresses":"Check assigned roles"}</summary>
+          <p className="mono">Requester · {w.address}<br/>Operator · {roles?.operator||"Loading"}<br/>Arbiter · {f.arbiter||"Default"}</p>
+          <label style={{display:"flex",gap:10,alignItems:"center"}}>
+            <input type="checkbox" style={{width:"auto"}} checked={separate} onChange={event=>{setSeparate(event.target.checked);setDraft(null)}}/>
+            Require three distinct addresses before funding
+          </label>
+          <p className="muted small">Select an approved arbiter explicitly to use this check. Different addresses alone cannot prove independent ownership.</p>
+        </details>
         <label>
           Title
           <input value={f.title} onChange={set("title")} maxLength={120} />

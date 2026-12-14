@@ -108,12 +108,15 @@ function archive(e: Evidence, proofs: ReturnType<typeof recordsFor>) {
     }),
   );
   // Stored, fixed timestamp. Only the canonical byte sequence is accepted.
-  return zipSync(entries, { level: 0, mtime: new Date(2020, 0, 1) });
+  return { file, report, records, pack: zipSync(entries, { level: 0, mtime: new Date(2020, 0, 1) }) };
 }
-export function makePack(e: Evidence) {
+export function preparePack(e: Evidence) {
   const pin = checkpoint(e.bundle.cid);
   if (pin && fingerprint(e.chain) !== pin.state) throw Error("Campaign state differs from checkpoint.");
   return archive(e, recordsFor(e.bundle.cid));
+}
+export function makePack(e: Evidence) {
+  return preparePack(e).pack;
 }
 export async function checkPack(
   bytes: Uint8Array,
@@ -151,7 +154,7 @@ export async function checkPack(
     declaration: entries["declaration.json"] ? parse("declaration") : null,
   };
   const rebuilt = archive(e, parse("block-proofs"));
-  if (!equalBytes(rebuilt, bytes)) throw Error("Proof pack differs from the reconstructed files.");
+  if (!equalBytes(rebuilt.pack, bytes)) throw Error("Proof pack differs from the reconstructed files.");
   if (training && !equalBytes(entries["training.jsonl"], training))
     throw Error("Supplied training file differs from the verified JSONL.");
   return {

@@ -23,9 +23,8 @@ import {
   AuditBundle,
   OnChain,
 } from "@humanloop/proofs";
-import { checkPack, recordsFor, verifyBlocks, makePack, evaluate, Evidence } from "@humanloop/proofs/pack";
-import sample from "../../../packages/proofs/test-vectors/campaign7.json";
-import savedTerms from "../../../packages/proofs/test-vectors/terms7.json";
+import { checkPack, preparePack, Evidence } from "@humanloop/proofs/pack";
+import { examples, recorded, guidance } from "@humanloop/proofs/study";
 import { PINNED } from "../network";
 import { Campaign, get, formatMec, short } from "../api";
 import { ErrorText, go } from "../App";
@@ -41,16 +40,38 @@ const save = (name: string, data: string | Uint8Array, type: string) => {
   setTimeout(() => URL.revokeObjectURL(a.href), 20000);
 };
 type Publication = { declaration: Declaration; decision: string };
-function analyze(e: Evidence, decision = "", offline = false) {
-  const { cid } = e.bundle;
+async function analyze(e: Evidence, decision = "", offline = false, signal?: AbortSignal) {
   if (e.chain.source?.contract !== PINNED.contract || e.chain.source.chain_id !== PINNED.chainId)
     throw Error("Wrong deployment");
-  const records = verifyBlocks(cid, recordsFor(cid));
-  const pack = makePack(e);
-  return { ...evaluate(e), e, records, pack, decision, offline };
+  if (signal?.aborted) throw signal.reason;
+  // Signature checks on large campaigns should not block navigation.
+  const prepared = await new Promise<ReturnType<typeof preparePack>>((resolve, reject) => {
+    const worker = new Worker(new URL("./pack.worker.ts", import.meta.url), { type: "module" });
+    const abort = () => {
+      worker.terminate();
+      reject(signal?.reason);
+    };
+    const stop = () => {
+      worker.terminate();
+      signal?.removeEventListener("abort", abort);
+    };
+    signal?.addEventListener("abort", abort, { once: true });
+    worker.onmessage = ({ data }) => {
+      stop();
+      if (data.error) reject(Error(data.error));
+      else resolve(data.result);
+    };
+    worker.onerror = () => {
+      stop();
+      reject(Error("Verification worker could not start. Try the offline tour."));
+    };
+    worker.postMessage(e);
+  });
+  return { ...prepared, e, decision, offline };
 }
-type Result = ReturnType<typeof analyze>;
-async function live(cid: number, signal: AbortSignal) {
+type Result = Awaited<ReturnType<typeof analyze>>;
+async function live(cid: number, cancel: AbortSignal) {
+  const signal = AbortSignal.any([cancel, AbortSignal.timeout(22000)]);
   const chain = await readOnChain(PINNED, cid, (url) => fetch(url, { signal }));
   if (chain.campaign.id !== cid || !chain.certificate)
     throw Error("A closed campaign with a published certificate is required.");
@@ -60,7 +81,7 @@ async function live(cid: number, signal: AbortSignal) {
     get<string>("/api/terms/" + chain.campaign.terms_hash),
   ]);
   const pub = commitment(terms) ? (await get<{ publication: Publication | null }>(path + "/evaluation")).publication : null;
-  return analyze({ chain, bundle, terms, declaration: pub?.declaration }, pub?.decision);
+  return analyze({ chain, bundle, terms, declaration: pub?.declaration }, pub?.decision, false, cancel);
 }
 
 export function Benchmark({ cid }: { cid: number }) {
@@ -82,9 +103,9 @@ export function Benchmark({ cid }: { cid: number }) {
     (async () => {
       if (!Number.isSafeInteger(cid) || cid < 1) throw Error("Unknown campaign");
       const data =
-        saved && cid === 7
-          ? analyze({ chain: sample.chain as OnChain, bundle: sample.bundle as AuditBundle, terms: savedTerms }, "", true)
-          : await live(cid, AbortSignal.any([controller.signal, AbortSignal.timeout(22000)]));
+        saved && examples.includes(cid)
+          ? await analyze(recorded(cid).evidence, "", true, controller.signal)
+          : await live(cid, controller.signal);
       if (!controller.signal.aborted) setResult(data);
     })().catch((e) => {
       if (!controller.signal.aborted) setError(e);
@@ -130,7 +151,7 @@ export function Benchmark({ cid }: { cid: number }) {
         <div className="card">
           <ErrorText error={error} />
           <p>Results are hidden until verification passes. Try refreshing the live data.</p>
-          {cid === 7 && !saved && <button onClick={() => setSaved(true)}>Check saved #7 instead</button>}
+          {examples.includes(cid) && !saved && <button onClick={() => setSaved(true)}>Check saved #{cid} instead</button>}
         </div>
       ) : !result ? (
         <div className="bench-loading" role="status">
@@ -158,14 +179,25 @@ function Report({ data }: { data: Result }) {
     return s ? s.name + " · " + s.version : label(id);
   };
   const duration = r.duration_seconds;
-  const c = e.chain.campaign as OnChain["campaign"] & { requester: string; operator: string; arbiter: string; title: string };
+  const c = e.chain.campaign as OnChain["campaign"] & {
+    requester: string;
+    operator: string;
+    arbiter: string;
+    title: string;
+  };
   const dispute = e.chain.rounds
     .flatMap((x) => x.batches)
     .find((b) => b.challenge?.outcome === "upheld" && b.status === "rejected");
+  const recommendation = guidance(r);
   const key = r.quality;
   const meta = [
     [Users, r.preference_dids, "Voting ME IDs", "Simulated testnet identities"],
-    [ListChecks, key.attempted ? key.correct + " / " + key.attempted : "—", "Quality checks correct", "All published attempts"],
+    [
+      ListChecks,
+      key.attempted ? key.correct + " / " + key.attempted : "—",
+      "Quality checks correct",
+      "All published attempts",
+    ],
     [
       Coins,
       r.cost_per_label_umec ? formatMec(r.cost_per_label_umec) : "—",
@@ -234,7 +266,9 @@ function Report({ data }: { data: Result }) {
                   : "Individual responses"}
           </h2>
           {t.systems.length === 0 && (
-            <p>Each response ID needs votes on at least two prompts for an aggregate rate. Inspect individual choices below.</p>
+            <p>
+              Each response ID needs votes on at least two prompts for an aggregate rate. Inspect individual choices below.
+            </p>
           )}
           {t.systems.map((s, i) => (
             <div className={"score hue" + i} key={s.id}>
@@ -282,6 +316,37 @@ function Report({ data }: { data: Result }) {
             Inspect certificate <ArrowUpRight size={16} />
           </a>
         </aside>
+      </section>
+      <section className="bench-panel decision-panel">
+        <div className="eyebrow">{d ? "Registered decision rule" : "Retrospective review · No pre-vote rule"}</div>
+        <h2>{d ? r.rule_result.replace(/^model-[ab]/, (id) => label(id)) : "More evidence needed"}</h2>
+        <p>
+          {recommendation.lacking > 0
+            ? "At least " +
+              recommendation.shortfall +
+              " additional paid votes across " +
+              recommendation.lacking +
+              " prompts would be needed to reach three per prompt in a follow-up evaluation. "
+            : "Every prompt has at least three paid votes. "}
+          {recommendation.uncertain
+            ? t.systems.length
+              ? "The lower end of the leading interval is at or below 50%. A majority is uncertain."
+              : "There is no repeated response ID to estimate an overall preference."
+            : "The leading response exceeds 50% across the estimated interval."}
+          {!d && " This closed example cannot authorize a model release."}
+        </p>
+        {recommendation.split.length > 0 && (
+          <button
+            className="ghost"
+            onClick={() => {
+              setSplit(true);
+              setChosen(recommendation.split[0].task_id);
+              requestAnimationFrame(() => document.querySelector(".prompts")?.scrollIntoView({ block: "center" }));
+            }}
+          >
+            Review {recommendation.split.length} split {recommendation.split.length===1?"prompt":"prompts"} <ArrowRight />
+          </button>
+        )}
       </section>
       <section className="bench-metrics">
         {meta.map(([Icon, value, title, hint]) => (
@@ -451,8 +516,8 @@ function Report({ data }: { data: Result }) {
           <div className="dispute">
             <h3>Recorded dispute · Seat {dispute.enrollment_id}</h3>
             <p>
-              {dispute.challenge?.rows.length} challenged rows in a batch of {dispute.submitted_count}. The proposed payment was{" "}
-              {formatMec(dispute.value)}.
+              {dispute.challenge?.rows.length} challenged rows in a batch of {dispute.submitted_count}. The proposed payment
+              was {formatMec(dispute.value)}.
             </p>
             <button className="ghost" onClick={() => setReveal(!reveal)}>
               {reveal ? "Replay dispute" : "Reveal ruling"}
@@ -506,7 +571,9 @@ function Report({ data }: { data: Result }) {
       </section>
       <section className="bench-panel lab">
         <h2>Verify the files yourself</h2>
-        <p>Run this from a trusted HumanLoop checkout after npm ci. The ZIP contains instructions and all supporting files.</p>
+        <p>
+          Run this from a trusted HumanLoop checkout after npm ci. The ZIP contains instructions and all supporting files.
+        </p>
         <pre>
           npm run verify -- --file {name}.zip{records.length ? "" : " --live"}
         </pre>
@@ -514,7 +581,10 @@ function Report({ data }: { data: Result }) {
           <button className="ghost" onClick={() => save(name + ".jsonl", file.jsonl, "application/x-ndjson")}>
             Training JSONL
           </button>
-          <button className="ghost" onClick={() => save(name + "-report.json", JSON.stringify(r, null, 2), "application/json")}>
+          <button
+            className="ghost"
+            onClick={() => save(name + "-report.json", JSON.stringify(r, null, 2), "application/json")}
+          >
             Evaluation report
           </button>
           <label className="button ghost">

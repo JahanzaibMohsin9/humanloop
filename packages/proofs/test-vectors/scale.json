@@ -1,0 +1,57 @@
+{
+  "source": "synthetic-local",
+  "runtime": "v24.14.0",
+  "platform": "win32",
+  "arch": "x64",
+  "cpu": "Intel(R) Core(TM) Ultra 5 125U",
+  "results": [
+    {
+      "labels": 100,
+      "rounds": 1,
+      "batches": 5,
+      "verify_ms": 291.95,
+      "signature_ms": 263.61,
+      "signatures_per_second": 379,
+      "roots_ms": 1.63,
+      "export_ms": 282.4,
+      "pack_ms": 299.96,
+      "pack_bytes": 94363,
+      "peak_rss_mib": 88,
+      "tamper_ms": 3.11,
+      "missing_row_detected": true,
+      "training_sha256": "b5965244401caf0db317828a6db619975019f40d6b9ec82aeac1c518a43a06cc"
+    },
+    {
+      "labels": 1000,
+      "rounds": 1,
+      "batches": 50,
+      "verify_ms": 1599.91,
+      "signature_ms": 1613.03,
+      "signatures_per_second": 620,
+      "roots_ms": 7.71,
+      "export_ms": 1606.61,
+      "pack_ms": 1577.43,
+      "pack_bytes": 573217,
+      "peak_rss_mib": 101,
+      "tamper_ms": 14.2,
+      "missing_row_detected": true,
+      "training_sha256": "2779c46c37fecc7a7bae505ba5d51ab5a7ba0bf70c07e1de4ad2acef9413342d"
+    },
+    {
+      "labels": 10000,
+      "rounds": 10,
+      "batches": 500,
+      "verify_ms": 28804.69,
+      "signature_ms": 23365.3,
+      "signatures_per_second": 428,
+      "roots_ms": 36.69,
+      "export_ms": 29233.75,
+      "pack_ms": 29086.06,
+      "pack_bytes": 5374094,
+      "peak_rss_mib": 277,
+      "tamper_ms": 269.42,
+      "missing_row_detected": true,
+      "training_sha256": "6c284a461cde4123b133745207dc6d766603e881b64c6f5fd32e2a66a4d21e51"
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 // Read only. The offline path deliberately makes no HTTP requests.
 import { readFileSync } from "node:fs";
+import { recorded } from "@humanloop/proofs/study";
 import {
   changeVote,
   matchesExport,
@@ -18,8 +19,22 @@ const snapshot = read("packages/proofs/test-vectors/campaign7.json");
 const base = process.env.HL_API || "https://35-247-188-241.sslip.io";
 const offline = process.argv.includes("--offline");
 const ids = process.argv.includes("--all") ? [7, 3, 4, 8, 11] : [7];
+// Retry a slow public endpoint once. A live check never substitutes saved data.
+async function liveRead(url: RequestInfo | URL) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+      const bytes = await response.arrayBuffer();
+      return new Response(bytes, { status: response.status, headers: response.headers });
+    } catch (error) {
+      const host = new URL(typeof url === "string" || url instanceof URL ? url : url.url).host;
+      if (attempt === 2) throw new Error(host + " read failed: " + (error instanceof Error ? error.message : error));
+      console.warn("Retrying read from " + host);
+    }
+  }
+}
 async function get(path: string) {
-  const r = await fetch(base + path, { signal: AbortSignal.timeout(20000) });
+  const r = await liveRead(base + path);
   if (!r.ok) throw new Error(path + " returned " + r.status);
   return r.text();
 }
@@ -69,14 +84,17 @@ function check(cid: number, chain: OnChain, bundle: AuditBundle, legacy?: string
 try {
   console.log("HumanLoop · " + TESTNET.chainId + " · " + contract);
   if (offline) {
-    console.log("OFFLINE · recorded data only · observed block " + snapshot.height + " · " + snapshot.blockTime);
-    check(7, snapshot.chain, snapshot.bundle);
+    console.log("OFFLINE · recorded data only · campaign 7 observed block " + snapshot.height + " · " + snapshot.blockTime);
+    for (const cid of ids) {
+      const { chain, bundle } = recorded(cid).evidence;
+      check(cid, chain, bundle);
+    }
   } else {
     console.log("LIVE · " + TESTNET.lcd);
     for (const cid of ids) {
       const path = "/api/campaigns/" + cid;
       const [chain, json, legacy] = await Promise.all([
-        readOnChain({ ...TESTNET, contract }, cid, (url) => fetch(url, { signal: AbortSignal.timeout(15000) })),
+        readOnChain({ ...TESTNET, contract }, cid, liveRead),
         get(path + "/audit.json"),
         get(path + "/export.jsonl"),
       ]);

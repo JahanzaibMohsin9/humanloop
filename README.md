@@ -1,12 +1,25 @@
+[![HumanLoop. Verify signed feedback before training.](docs/evidence/humanloop.svg)](https://35-247-188-241.sslip.io/#/submission)
+
 # HumanLoop
 
-**AI feedback you can verify on Meta Earth** · HARBOR 2026 · AI and Trust Infrastructure
+**[Start Judge Mode](https://35-247-188-241.sslip.io/#/judge)** · [Offline HTML](https://35-247-188-241.sslip.io/judge-offline.html) · [Training Lab](https://35-247-188-241.sslip.io/#/lab) · [Evidence library](https://35-247-188-241.sslip.io/#/evidence) · [Submission](https://35-247-188-241.sslip.io/#/submission)
 
 [Benchmark and proof packs](https://35-247-188-241.sslip.io/#/benchmark/7) · [Replay a vote change](https://35-247-188-241.sslip.io/) · [Check a live certificate](https://35-247-188-241.sslip.io/#/cert/7) · [Try labeling](https://35-247-188-241.sslip.io/#/preview) · [Judge guide](docs/JUDGE_QUICKSTART.md) · [Pilot kit](demo/pilot/README.md)
 
 An AI team is comparing two assistants. Five votes favor A, three favor B. Change one vote and the result becomes a tie. HumanLoop lets the buyer detect that edit before using the data.
 
 Try **Change one vote** on the homepage. This scripted example replays eight signed votes from two simulated testnet ME IDs. **Verify live** independently reads the deployed contract. Neither action requires a wallet. [Campaign 8](https://35-247-188-241.sslip.io/#/cert/8) shows what happens when a challenge succeeds. [Campaign 11](https://35-247-188-241.sslip.io/#/cert/11) shows the recorded evaluation.
+
+## Two minutes, no wallet
+
+[![Judge Mode, with the five to three tally and seven guided steps](docs/evidence/judge.png)](https://35-247-188-241.sslip.io/#/judge)
+
+Use **Judge Mode** to change an answer, inspect a refused enrollment, follow a disputed batch, verify the training file, train a small reranker and take a ZIP away. The tour checks saved records against pinned state and block roots. Download the [standalone HTML](https://35-247-188-241.sslip.io/judge-offline.html) while online or run `npm run build -w @humanloop/web` after installing dependencies and open `web/dist/judge-offline.html` locally.
+
+| Recorded ME testnet evidence | Local experiments |
+|---|---|
+| Five certificates, 18 paid preferences from three distinct simulated IDs, 234 dataset checks and 18 selected transaction proofs. | A word-based preference model and a synthetic verifier workload at 100, 1,000 and 10,000 labels. |
+| [Read the live benchmark](https://35-247-188-241.sslip.io/#/benchmark/7) | [Methods and results](docs/evidence/experiments.md) |
 
 ## Verify in a clean checkout
 
@@ -17,6 +30,7 @@ npm ci
 npm run judge           # live ME node + coordinator, campaign 7
 npm run judge -- --all  # campaigns 7, 3, 4, 8 and 11
 npm run judge:offline   # saved data only, no network calls
+npm run scale           # synthetic local measurements, no network or wallet
 ```
 
 The CLI reconstructs the training data and checks for missing, duplicated or changed rows in the hosted file. It also proves that an edited vote and an omitted quality key fail verification. The offline replay checks the saved inputs for internal consistency. Only a live read confirms what the node currently reports.

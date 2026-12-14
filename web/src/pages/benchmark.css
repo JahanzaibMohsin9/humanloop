@@ -463,3 +463,13 @@
     flex-wrap: wrap;
   }
 }
+.decision-panel {margin-top:20px;background:var(--card)}
+.decision-panel p {font-size:14px;color:var(--muted)}
+@media(prefers-color-scheme:dark){
+.bench-panel,.bench-metrics,.bench-head select {background:var(--card)}
+.bench-status span{background:#174439;color:#86ebc9}
+.score{--hue:#aa9aff}.score.hue1{--hue:#5adac4}
+.meter{background:#343e59}
+.answers article,.pathway li,.lab-result,.dispute,.dispute .lab-result{background:var(--info-bg)}
+.answers article:nth-child(2){background:#143938}
+}

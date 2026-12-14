@@ -7,8 +7,9 @@ import { Work, TaskPreview } from "./pages/Work";
 import { NewCampaign } from "./pages/NewCampaign";
 import { Manage } from "./pages/Manage";
 import { Certificate } from "./pages/Certificate";
-import { ArrowUpRight, Wallet, Plus, Layers3, Menu, X } from "lucide-react";
+import { ArrowUpRight, Wallet, Layers3, Menu, X } from "lucide-react";
 import { PINNED } from "./network";
+const Review=lazy(()=>import("./pages/Review"));
 const Benchmark=lazy(()=>import("./pages/Benchmark").then(m=>({default:m.Benchmark})));
 
 /** ME's official pointer to the Meta Earth Wallet extension. */
@@ -107,6 +108,7 @@ export function App() {
   if (route[0] === "c" && route[1] && route[2] === "manage") page = <Manage cid={Number(route[1])} />;
   else if (route[0] === "c" && route[1]) page = <Work cid={Number(route[1])} />;
   else if (route[0] === "preview") page = <><a href="#/">← Overview</a><h1>Try labeling</h1><TaskPreview cid={7} inf={{chain_id: PINNED.chainId, contract: PINNED.contract, operator: "", denom: "umec", lcd: PINNED.lcd}} expanded/><a className="button" href="#/campaigns">Browse campaigns <ArrowUpRight/></a></>;
+  else if (["judge","lab","evidence","submission"].includes(route[0])) page=<Suspense fallback={<p role="status">Loading evidence…</p>}><Review key={route[0]} page={route[0]}/></Suspense>;
   else if (route[0] === "benchmark") page=<Suspense fallback={<p role="status">Loading benchmark…</p>}><Benchmark key={route[1]||7} cid={Number(route[1]||7)}/></Suspense>;
   else if (route[0] === "new") page = <NewCampaign />;
   else if (route[0] === "cert" && route[1]) page = <Certificate key={route[1]} cid={Number(route[1])} />;
@@ -121,9 +123,11 @@ export function App() {
         <button className="mobile-nav" aria-expanded={menu} aria-label="Navigation" onClick={() => setMenu(!menu)}>{menu ? <X/> : <Menu/>}</button>
         <nav className={menu ? "expanded" : ""} aria-label="Main" onClick={() => setMenu(false)}>
           <a href="#/" aria-current={!route[0] ? "page" : undefined}>Overview</a>
+          <a href="#/judge" aria-current={route[0] === "judge" ? "page" : undefined}>Judge Mode</a>
+          <a href="#/lab" aria-current={route[0] === "lab" ? "page" : undefined}>Training Lab</a>
           <a href="#/benchmark" aria-current={route[0] === "benchmark" ? "page" : undefined}>Benchmark</a>
           <a href="#/campaigns" aria-current={route[0] === "campaigns" ? "page" : undefined}><Layers3/> Campaigns</a>
-          <a href="#/new" aria-current={route[0] === "new" ? "page" : undefined}><Plus/> New campaign</a>
+          <a href="#/evidence" aria-current={route[0] === "evidence" ? "page" : undefined}>Evidence</a>
         </nav>
         <span className="net">ME Testnet</span>
         <WalletButton />
@@ -145,6 +149,8 @@ export function App() {
             </a>{" "}
             (no admin)
           </span>
+          <a href="#/submission">HARBOR submission</a>
+          <a href="#/new">New campaign</a>
           <span title="The commit this page was built from">
             Build <code>{__COMMIT__}</code>
           </span>

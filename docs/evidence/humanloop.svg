@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="330" viewBox="0 0 1200 330" role="img" aria-label="HumanLoop. Verify signed feedback before training.">
+<defs><linearGradient id="night" x2="1" y2="0.25"><stop stop-color="#0d1229"/><stop offset="1" stop-color="#202056"/></linearGradient>
+<linearGradient id="a" x2="1" y2="0"><stop stop-color="#9382ff"/><stop offset="1" stop-color="#56ead9"/></linearGradient></defs>
+<rect width="1200" height="330" rx="22" fill="url(#night)"/>
+<g fill="none" stroke="url(#a)" stroke-width="1.4">
+<path opacity="0.25" d="M560 244 C770 218 751 45 846 45 S990 340 1200 168"/>
+<path opacity="0.26666666666666666" d="M560 246 C770 222 751 54 846 53 S990 330 1200 172"/>
+<path opacity="0.2833333333333333" d="M560 248 C770 226 751 63 846 61 S990 320 1200 176"/>
+<path opacity="0.3" d="M560 250 C770 230 751 72 846 69 S990 310 1200 180"/>
+<path opacity="0.31666666666666665" d="M560 252 C770 234 751 81 846 77 S990 300 1200 184"/>
+<path opacity="0.3333333333333333" d="M560 254 C770 238 751 90 846 85 S990 290 1200 188"/>
+<path opacity="0.35" d="M560 256 C770 242 751 99 846 93 S990 280 1200 192"/>
+<path opacity="0.3666666666666667" d="M560 258 C770 246 751 108 846 101 S990 270 1200 196"/>
+<path opacity="0.3833333333333333" d="M560 260 C770 250 751 117 846 109 S990 260 1200 200"/>
+<path opacity="0.4" d="M560 262 C770 254 751 126 846 117 S990 250 1200 204"/>
+<path opacity="0.41666666666666663" d="M560 264 C770 258 751 135 846 125 S990 240 1200 208"/>
+<path opacity="0.43333333333333335" d="M560 266 C770 262 751 144 846 133 S990 230 1200 212"/>
+<path opacity="0.45" d="M560 268 C770 266 751 153 846 141 S990 220 1200 216"/>
+<path opacity="0.4666666666666667" d="M560 270 C770 270 751 162 846 149 S990 210 1200 220"/>
+<path opacity="0.48333333333333334" d="M560 272 C770 274 751 171 846 157 S990 200 1200 224"/>
+<path opacity="0.5" d="M560 274 C770 278 751 180 846 165 S990 190 1200 228"/>
+<path opacity="0.5166666666666666" d="M560 276 C770 282 751 189 846 173 S990 180 1200 232"/>
+<path opacity="0.5333333333333333" d="M560 278 C770 286 751 198 846 181 S990 170 1200 236"/>
+<path opacity="0.55" d="M560 280 C770 290 751 207 846 189 S990 160 1200 240"/>
+<path opacity="0.5666666666666667" d="M560 282 C770 294 751 216 846 197 S990 150 1200 244"/>
+<path opacity="0.5833333333333333" d="M560 284 C770 298 751 225 846 205 S990 140 1200 248"/>
+<path opacity="0.6" d="M560 286 C770 302 751 234 846 213 S990 130 1200 252"/>
+<path opacity="0.6166666666666667" d="M560 288 C770 306 751 243 846 221 S990 120 1200 256"/>
+<path opacity="0.6333333333333333" d="M560 290 C770 310 751 252 846 229 S990 110 1200 260"/>
+<path opacity="0.65" d="M560 292 C770 314 751 261 846 237 S990 100 1200 264"/>
+</g>
+<g font-family="Segoe UI,Arial,sans-serif" font-weight="700" fill="white">
+<text x="64" y="72" font-size="17" letter-spacing="3" fill="#65e5da">META EARTH   /   HARBOR 2026</text>
+<text x="59" y="176" font-size="88" letter-spacing="-4">HumanLoop</text>
+<text x="64" y="239" font-size="29" fill="#cdcef6" font-weight="400">Verify signed feedback before training.</text>
+</g></svg>

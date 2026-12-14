@@ -40,15 +40,15 @@ export function Home({ browse = false }: { browse?: boolean }) {
               </h1>
               <p>Collect signed votes from ME ID holders, pay reviewers in MEC, and check every answer against the blockchain.</p>
               <div className="hero-actions">
-                <a href="#/cert/7" className="button">
+                <a href="#/judge" className="button">
                   <ScanLine />
-                  Verify a dataset
+                  Judge Mode
                 </a>
                 <a href="#/preview" className="button ghost">
                   Try labeling <ArrowRight />
                 </a>
               </div>
-              <small>No wallet needed for either demo.</small>
+              <small>Wallet-free · 2 min tour &nbsp; <a className="submission-link" href="#/submission">Submission guide ↗</a></small>
             </div>
             <Replay />
           </div>

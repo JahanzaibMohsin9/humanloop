@@ -11,7 +11,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { type AuditBundle, type OnChain, changeVote, readOnChain, tallyPreferences, verifyBundle } from "@humanloop/proofs";
-import snapshot from "../../../packages/proofs/test-vectors/campaign7.json";
+import snapshot from "../../../packages/proofs/test-vectors/campaign7.json" with {type:"json"};
 import { PINNED } from "../network";
 
 function evaluate(bundle: AuditBundle, chain: OnChain) {
