@@ -558,13 +558,14 @@ const PREVIEW_ITEMS = [
 ];
 
 /** Read-only interactive preview so judges without the wallet extension can try the signing flow. */
-function TaskPreview({ cid, inf }: { cid: number; inf: Info }) {
-  const [open, setOpen] = useState(false);
+export function TaskPreview({ cid, inf, expanded = false }: { cid: number; inf: Info; expanded?: boolean }) {
+  const [open, setOpen] = useState(expanded);
   const [idx, setIdx] = useState(0);
   const [signed, setSigned] = useState<{ task_id: string; answer: { chosen_id: string; displayed_order: string[] }; sig: string } | null>(null);
   const [previewKey] = useState(() => newSessionKey());
   const item = PREVIEW_ITEMS[idx % PREVIEW_ITEMS.length];
-  const ordered = idx % 2 === 0 ? item.responses : [...item.responses].reverse();
+  const [flip] = useState(() => crypto.getRandomValues(new Uint8Array(1))[0] % 2);
+  const ordered = (idx + flip) % 2 === 0 ? item.responses : [...item.responses].reverse();
 
   const pick = (chosenId: string) => {
     const tid = taskId(item);
@@ -578,7 +579,7 @@ function TaskPreview({ cid, inf }: { cid: number; inf: Info }) {
   return (
     <details className="card" open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
       <summary style={{ cursor: "pointer" }}>
-        <b>Preview the worker UX (no wallet required)</b> <span className="muted small">· local interactive sample</span>
+        <b>Choose the better reply</b> <span className="muted small">· no wallet required</span>
       </summary>
       <p className="muted small" style={{ marginTop: 8 }}>
         Local preview only: nothing is submitted or recorded on chain without an ME ID enrollment. Try picking a reply to see the shuffled

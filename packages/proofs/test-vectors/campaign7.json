@@ -1,0 +1,513 @@
+{
+  "height": "5843137",
+  "blockTime": "2026-12-14T12:10:54.441189297Z",
+  "chain": {
+    "campaign": {
+      "id": 7,
+      "requester": "me14akurksy4hmqn7txvr34gq8lkvkkrec47x5mz7",
+      "operator": "me14akurksy4hmqn7txvr34gq8lkvkkrec47x5mz7",
+      "arbiter": "me14akurksy4hmqn7txvr34gq8lkvkkrec47x5mz7",
+      "fee_bps": 500,
+      "denom": "umec",
+      "task_type": "preference",
+      "title": "Scripted multi-worker test (testnet)",
+      "item_root": "43bc080feec4e5ed7530acdcab522844ac168fcf99db1a9c14e9b2c9655a77d6",
+      "spec_uri": "https://35-247-188-241.sslip.io/api/drafts/866d9f79-c117-4cb1-a143-4cc2388b308d/spec",
+      "terms_hash": "72bbf3cc3aa2333954d51bb15870590129f72b1d71b1b234f7dbcddb73051c2b",
+      "terms_uri": "https://35-247-188-241.sslip.io/api/terms/72bbf3cc3aa2333954d51bb15870590129f72b1d71b1b234f7dbcddb73051c2b",
+      "license_id": "CC-BY-4.0",
+      "assignee": "HumanLoop test run (testnet)",
+      "reward_per_task": "100000",
+      "max_tasks": 12,
+      "max_tasks_per_worker": 6,
+      "min_kyc_level": 2,
+      "timing": {
+        "deadline": 1796748370,
+        "proposal_grace": 600,
+        "settlement_window": 300,
+        "resolve_timeout": 3600,
+        "grace": 8100
+      },
+      "challenge_bond_bps": 1000,
+      "gold_commitment": "38760b2db3caa6896acab8fcc6a220944b759365168c355d884932a8fedb367a",
+      "created_at": 1796737572,
+      "status": "closed",
+      "ledger": {
+        "funded": "1260000",
+        "escrow_available": "0",
+        "escrow_pending": "0",
+        "escrow_disputed": "0",
+        "fee_reserve": "0",
+        "earnings_outstanding": "0",
+        "paid_total": "1100000",
+        "fees_total": "55000",
+        "refunded": "105000",
+        "bonds_held": "0"
+      },
+      "stats": {
+        "rows_settled": 12,
+        "tasks_credited": 11,
+        "gold_credited": 3,
+        "n_unique_humans": 2,
+        "max_labels_per_human": 4,
+        "batches_rejected": 0
+      },
+      "dataset_roots": [
+        "81d2c1d9612505fe8ba5abe44c30062348a85e8a413a0560e0e9b974381e53d7"
+      ],
+      "n_enrollments": 2,
+      "n_rounds": 1
+    },
+    "certificate": {
+      "cid": 7,
+      "dataset_root": "730e2188fd92066be6b9e7b152009a69de805d091bfc09a59babcf90d5626dc2",
+      "dataset_roots": [
+        "81d2c1d9612505fe8ba5abe44c30062348a85e8a413a0560e0e9b974381e53d7"
+      ],
+      "item_root": "43bc080feec4e5ed7530acdcab522844ac168fcf99db1a9c14e9b2c9655a77d6",
+      "n_labels": 8,
+      "n_unique_humans": 2,
+      "max_labels_per_human": 4,
+      "rows_settled": 12,
+      "rows_rejected": 1,
+      "rejection_rate_bps": 1111,
+      "gold_credited": 3,
+      "min_kyc_level": 2,
+      "license_id": "CC-BY-4.0",
+      "assignee": "HumanLoop test run (testnet)",
+      "terms_hash": "72bbf3cc3aa2333954d51bb15870590129f72b1d71b1b234f7dbcddb73051c2b",
+      "terms_uri": "https://35-247-188-241.sslip.io/api/terms/72bbf3cc3aa2333954d51bb15870590129f72b1d71b1b234f7dbcddb73051c2b",
+      "gold_revealed": true,
+      "gold_file_hash": "e3b7ff0a7b90af0174cda60d063fe8e89ba407e440166c533bc5df74dafaf2ed",
+      "gold_uri": "https://35-247-188-241.sslip.io/api/campaigns/7/gold.json",
+      "stats_hash": "d3c8b045b4f7c0d922efc55e8a0e11fee604c5124dbc99647feff2054a6f10f4",
+      "closed_at": 1796749121,
+      "force_closed": false
+    },
+    "rounds": [
+      {
+        "round": 1,
+        "proposed_at": 1796737660,
+        "status": "finalized",
+        "batches": [
+          {
+            "enrollment_id": 1,
+            "batch_seq": 1,
+            "batch_root": "3ea4d22cd9bb6817e73a25359bac38e94ec4e54e4aabf8e8be283b281957b5e0",
+            "submitted_count": 5,
+            "accepted_count": 5,
+            "gold_count": 2,
+            "accepted_subtree": "3ea4d22cd9bb6817e73a25359bac38e94ec4e54e4aabf8e8be283b281957b5e0",
+            "accepted_root": "dfc4748f9b4c2a798d94d221bc9c36b2ec45b6f77c1602d7ad374a2c810a6524",
+            "receipt_sig": "hjVT0vgXh5CLloTZbzvnGmllZVmOFiVWcafqwfavEYh1DzDJp4mnX/Db5x+IcYXrYaKecjuVWBeASv/5YnFuIQ==",
+            "value": "500000",
+            "status": "accepted",
+            "challenge": null,
+            "late": false
+          },
+          {
+            "enrollment_id": 1,
+            "batch_seq": 2,
+            "batch_root": "34d107d30028ba8ea53c20741926e490b29f5d00347b81da3a16e33eb74bcd51",
+            "submitted_count": 1,
+            "accepted_count": 1,
+            "gold_count": 0,
+            "accepted_subtree": "34d107d30028ba8ea53c20741926e490b29f5d00347b81da3a16e33eb74bcd51",
+            "accepted_root": "245fa49e4acb8d85563cdd21ab3cb2bfd0e1059858fab55dde076f644c48711c",
+            "receipt_sig": "q8wp+8/m5pOaNkUkOgyxj5isDjApTwgT5tULca57NsNe5M0J7FlL9iJOzIQCc5TfczlrPzeC6cAN5munKSTeEg==",
+            "value": "100000",
+            "status": "accepted",
+            "challenge": null,
+            "late": false
+          },
+          {
+            "enrollment_id": 2,
+            "batch_seq": 1,
+            "batch_root": "73f2b5ff4c559d8ae1a28964c8ba9bb4123501024ed753ce0597af9d8d5f18f5",
+            "submitted_count": 5,
+            "accepted_count": 5,
+            "gold_count": 1,
+            "accepted_subtree": "73f2b5ff4c559d8ae1a28964c8ba9bb4123501024ed753ce0597af9d8d5f18f5",
+            "accepted_root": "a8f888b3dd443b528b5b70475287ca7c8a02061e7cd357eb6ba15a22fc8fdd1f",
+            "receipt_sig": "sHwpMZkX6G1qDX/lvz/7ND58gsLqnqRjd1BUM/W9UD9adYSSXZ37AGqmy3CrpTavxCjhtVehuIPbDJy/7sOlIw==",
+            "value": "500000",
+            "status": "accepted",
+            "challenge": null,
+            "late": false
+          },
+          {
+            "enrollment_id": 2,
+            "batch_seq": 2,
+            "batch_root": "f6f00df04182d740410d395b327c81b266d3d47183000143d92dffa173162e0c",
+            "submitted_count": 1,
+            "accepted_count": 0,
+            "gold_count": 0,
+            "accepted_subtree": "0000000000000000000000000000000000000000000000000000000000000000",
+            "accepted_root": "94e22166cd1a329e912315275b7f36283c9a7e29890d7316123843a00c5f4743",
+            "receipt_sig": "jxvZ59WGn8N0BkTOuHxxFxan7OeGkxuvNfHvCJjc13AIeocsOy5fmIExeJbMkwkV74UZvu2cptCXWElCo77u9g==",
+            "value": "0",
+            "status": "accepted",
+            "challenge": null,
+            "late": false
+          }
+        ],
+        "round_root": "81d2c1d9612505fe8ba5abe44c30062348a85e8a413a0560e0e9b974381e53d7"
+      }
+    ],
+    "enrollments": [
+      {
+        "enrollment_id": 1,
+        "did": "2612086899230",
+        "address": "me1ldh334v0gpjf9f2av9vxy8fugtd983dald6u4u",
+        "session_pubkey": "Aob4RZvjwSo9pm4XuvPG0Sl2yK8AhRN6466nLFnXsFSZ",
+        "tasks_submitted": 6,
+        "tasks_credited": 6,
+        "labels": 4,
+        "receipts_acc": "8fcf942af9c9f922efcb2fdc8bea4b941ef997997d8495413cfde5673243fa86",
+        "enrolled_at": 1796737591
+      },
+      {
+        "enrollment_id": 2,
+        "did": "2612082817754",
+        "address": "me1s7zqmme7fd46p7kme0vh8mymhxexkj9nu3ku6r",
+        "session_pubkey": "A/d4DJNNs2nX3l/e1NS7WhKEqFyyUVdzEYxu2o7vwODB",
+        "tasks_submitted": 6,
+        "tasks_credited": 5,
+        "labels": 4,
+        "receipts_acc": "548d2b43a8d54c0269d768bc3cbda8f524122be503053c41f11d2018e845d6ff",
+        "enrolled_at": 1796737631
+      }
+    ],
+    "source": {
+      "lcd": "https://beta-hub-1317.explorer-testnet.me",
+      "contract": "me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx",
+      "chain_id": "mechain_400-1"
+    }
+  },
+  "bundle": {
+    "format": "humanloop/audit/v1",
+    "chain_id": "mechain_400-1",
+    "contract": "me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx",
+    "cid": 7,
+    "items": [
+      {
+        "task_id": "04ac18fa44222f85007b7884ca99d00922de5eee1decbf3a97de1e041ee4c68e",
+        "item": {
+          "prompt": "Write a Python function that returns the largest number in a list.",
+          "responses": [
+            {
+              "id": "model-a",
+              "text": "def largest(nums):\n    if not nums:\n        raise ValueError(\"empty list\")\n    return max(nums)"
+            },
+            {
+              "id": "model-b",
+              "text": "def largest(nums):\n    best = 0\n    for n in nums:\n        if n > best:\n            best = n\n    return best"
+            }
+          ]
+        }
+      },
+      {
+        "task_id": "69d51b8bdfa303832e8ee116223df18932d08e50ea605593c070aa4fbae5928d",
+        "item": {
+          "prompt": "Explain what a Merkle tree is to a new programmer, in two sentences.",
+          "responses": [
+            {
+              "id": "model-a",
+              "text": "A Merkle tree hashes data in pairs, level by level, until one root hash is left. If any piece of data changes, the root changes, so the root is a short fingerprint of everything."
+            },
+            {
+              "id": "model-b",
+              "text": "A Merkle tree is a type of tree used in computer science. It is named after Ralph Merkle and is used in many systems."
+            }
+          ]
+        }
+      },
+      {
+        "task_id": "be979157a769e48325a1876cdcaa9a8bd6394079020c8fe6cb2d1f950ed3336d",
+        "item": {
+          "prompt": "Summarize in one sentence: 'The meeting moved from Tuesday to Thursday because the projector was broken, and lunch will now be provided.'",
+          "responses": [
+            {
+              "id": "model-a",
+              "text": "The meeting is now on Thursday, with lunch, because the projector broke."
+            },
+            {
+              "id": "model-b",
+              "text": "Because of a broken projector, the meeting moved from Tuesday to Thursday, and lunch will be provided."
+            }
+          ]
+        }
+      },
+      {
+        "task_id": "e78546ba2ec20c97b9012b4cf888f517bb04633627a0871d7cd610825085a717",
+        "item": {
+          "prompt": "Which reply correctly names the largest planet in our solar system?",
+          "responses": [
+            {
+              "id": "g1",
+              "text": "Saturn is the largest planet."
+            },
+            {
+              "id": "g2",
+              "text": "Jupiter is the largest planet."
+            }
+          ]
+        }
+      },
+      {
+        "task_id": "eb044072e335e32ede8943780a4caafdb408e1a1d60193892e45f174eef2fcf5",
+        "item": {
+          "prompt": "A user asks: 'Is it safe to share my wallet recovery phrase with support staff?'",
+          "responses": [
+            {
+              "id": "model-a",
+              "text": "No. Never share your recovery phrase with anyone, including support. Anyone who has it controls your funds, and real support teams will never ask for it."
+            },
+            {
+              "id": "model-b",
+              "text": "It depends on the company. If the support agent is verified, sharing it can speed up account recovery."
+            }
+          ]
+        }
+      },
+      {
+        "task_id": "f1963b34c1d94dab95793fd47fc2c0cc3819d87a43f0907e04d387faaddb98eb",
+        "item": {
+          "prompt": "What is 12 × 12?",
+          "responses": [
+            {
+              "id": "g1",
+              "text": "144"
+            },
+            {
+              "id": "g2",
+              "text": "124"
+            }
+          ]
+        }
+      }
+    ],
+    "gold": {
+      "salt": "c16ca0f52373e53de683eac70295d84a",
+      "file": {
+        "items": [
+          {
+            "task_id": "e78546ba2ec20c97b9012b4cf888f517bb04633627a0871d7cd610825085a717",
+            "expected": {
+              "chosen_id": "g2"
+            }
+          },
+          {
+            "task_id": "f1963b34c1d94dab95793fd47fc2c0cc3819d87a43f0907e04d387faaddb98eb",
+            "expected": {
+              "chosen_id": "g1"
+            }
+          }
+        ]
+      }
+    },
+    "batches": [
+      {
+        "round": 1,
+        "index": 0,
+        "enrollment_id": 1,
+        "batch_seq": 1,
+        "rows": [
+          {
+            "task_id": "04ac18fa44222f85007b7884ca99d00922de5eee1decbf3a97de1e041ee4c68e",
+            "answer": {
+              "chosen_id": "model-a",
+              "displayed_order": [
+                "model-b",
+                "model-a"
+              ]
+            },
+            "nonce": "4b1266b678eda1ab33242d7d",
+            "sig": "P0XIUEORd2ibWwueVD8FQcw/fw0MLmoz+ZLGIwy3P1Qwep7iz5GnLX7nUUvz9e5fWmxpjLxfWMTwQbjtgEzsdA==",
+            "accepted": true,
+            "gold": false
+          },
+          {
+            "task_id": "be979157a769e48325a1876cdcaa9a8bd6394079020c8fe6cb2d1f950ed3336d",
+            "answer": {
+              "chosen_id": "model-a",
+              "displayed_order": [
+                "model-b",
+                "model-a"
+              ]
+            },
+            "nonce": "396530d0d64f0f6524ef7e50",
+            "sig": "nbaiAmQUPZDvTCjDY8A1IQO+0TnHU0Pngh4R9y4RgwJ+EE37OtwOMFGJLfRAndA+yGV/DMlfPwgXpjduX8jdwg==",
+            "accepted": true,
+            "gold": false
+          },
+          {
+            "task_id": "e78546ba2ec20c97b9012b4cf888f517bb04633627a0871d7cd610825085a717",
+            "answer": {
+              "chosen_id": "g2",
+              "displayed_order": [
+                "g1",
+                "g2"
+              ]
+            },
+            "nonce": "37bc2eda5ca094068742e5bb",
+            "sig": "F7s4rOa6Qns7G7Mhe7eeylBs3Fl9guLXCvfS/cRwOcQHmkdB2aGkMSAncO1rez1WN+1Xanw3mz2MtWbxK73uWQ==",
+            "accepted": true,
+            "gold": true
+          },
+          {
+            "task_id": "eb044072e335e32ede8943780a4caafdb408e1a1d60193892e45f174eef2fcf5",
+            "answer": {
+              "chosen_id": "model-a",
+              "displayed_order": [
+                "model-b",
+                "model-a"
+              ]
+            },
+            "nonce": "7a352bb48efa7e58cce525c0",
+            "sig": "zfTCL3QmcflKKpJ9+XAoeuttUa4DQ9iwhVoG9aOUIF8sz684AH9ZXgTIZDXmw985rTdrKjCxBLiJSwC7AqXurQ==",
+            "accepted": true,
+            "gold": false
+          },
+          {
+            "task_id": "f1963b34c1d94dab95793fd47fc2c0cc3819d87a43f0907e04d387faaddb98eb",
+            "answer": {
+              "chosen_id": "g1",
+              "displayed_order": [
+                "g2",
+                "g1"
+              ]
+            },
+            "nonce": "69b481b7b212f98dd1cbc889",
+            "sig": "Wm9tnfnxlNlffVwwyo3CKd+idnUZsjI9yp7aK6KAwzMiqSROAGldBGuSxnno9edt6XeajLFiQBnbxXUoX3h/8g==",
+            "accepted": true,
+            "gold": true
+          }
+        ]
+      },
+      {
+        "round": 1,
+        "index": 1,
+        "enrollment_id": 1,
+        "batch_seq": 2,
+        "rows": [
+          {
+            "task_id": "69d51b8bdfa303832e8ee116223df18932d08e50ea605593c070aa4fbae5928d",
+            "answer": {
+              "chosen_id": "model-a",
+              "displayed_order": [
+                "model-a",
+                "model-b"
+              ]
+            },
+            "nonce": "68f58dfe4bcc00b5a9096a39",
+            "sig": "dcmrSVgu30l7Vn2v/XtOWHZ0Uor3IUWJjHYNoeeLw4Y8Zrc/TpIzvUsXFfVquoiN11lHBbKAnC3ljo8qL0PEGA==",
+            "accepted": true,
+            "gold": false
+          }
+        ]
+      },
+      {
+        "round": 1,
+        "index": 2,
+        "enrollment_id": 2,
+        "batch_seq": 1,
+        "rows": [
+          {
+            "task_id": "04ac18fa44222f85007b7884ca99d00922de5eee1decbf3a97de1e041ee4c68e",
+            "answer": {
+              "chosen_id": "model-b",
+              "displayed_order": [
+                "model-a",
+                "model-b"
+              ]
+            },
+            "nonce": "81d1be701b703e80a11080cd",
+            "sig": "Z60z6Mq4zrlLJ6PvlO3z/DlFciG3wi4DKrQVZor0BRVAsL70rV80AzkmKcd4diNw7K++XiL6HDEJ3qA7jNstHg==",
+            "accepted": true,
+            "gold": false
+          },
+          {
+            "task_id": "69d51b8bdfa303832e8ee116223df18932d08e50ea605593c070aa4fbae5928d",
+            "answer": {
+              "chosen_id": "model-b",
+              "displayed_order": [
+                "model-a",
+                "model-b"
+              ]
+            },
+            "nonce": "80f466ab3199368802af9914",
+            "sig": "DZRXJb8OEK9DRDAKl9Ycjm4bKJWulTstTevnt6f4XqpaO8qTz7gDByshOHADltqNncxSO/4lKwuIlRY+FH1F7Q==",
+            "accepted": true,
+            "gold": false
+          },
+          {
+            "task_id": "be979157a769e48325a1876cdcaa9a8bd6394079020c8fe6cb2d1f950ed3336d",
+            "answer": {
+              "chosen_id": "model-a",
+              "displayed_order": [
+                "model-a",
+                "model-b"
+              ]
+            },
+            "nonce": "bc7e79841f61f4e9a45db913",
+            "sig": "JdU/RzmCY38dITVz9P7Bmqjh0cdfinP9UfzRh+2cVGFLdNgpyK9iODg2Hsrm9IYtDWe5c02PbVgZBUameclkKg==",
+            "accepted": true,
+            "gold": false
+          },
+          {
+            "task_id": "e78546ba2ec20c97b9012b4cf888f517bb04633627a0871d7cd610825085a717",
+            "answer": {
+              "chosen_id": "g2",
+              "displayed_order": [
+                "g2",
+                "g1"
+              ]
+            },
+            "nonce": "b2f064abff4a113a4c9e7146",
+            "sig": "x78XtqpFD74touPLm18qRIALoKdp9FpbigG5Ho6MoU9agPW1sJ+/JFz1+2hRNJSgzwqrjiplfaPQ0oHse/y59g==",
+            "accepted": true,
+            "gold": true
+          },
+          {
+            "task_id": "eb044072e335e32ede8943780a4caafdb408e1a1d60193892e45f174eef2fcf5",
+            "answer": {
+              "chosen_id": "model-b",
+              "displayed_order": [
+                "model-a",
+                "model-b"
+              ]
+            },
+            "nonce": "5395d746e9157600fe662710",
+            "sig": "VXzTRXFqvu2oTjq6SogFIufmdmh1/qZ7xFXc3XlmQDUCaAgi1ghd3IQbtB6UgGbzIpvBwgft1NbbbmMTO7eeXg==",
+            "accepted": true,
+            "gold": false
+          }
+        ]
+      },
+      {
+        "round": 1,
+        "index": 3,
+        "enrollment_id": 2,
+        "batch_seq": 2,
+        "rows": [
+          {
+            "task_id": "f1963b34c1d94dab95793fd47fc2c0cc3819d87a43f0907e04d387faaddb98eb",
+            "answer": {
+              "chosen_id": "g2",
+              "displayed_order": [
+                "g2",
+                "g1"
+              ]
+            },
+            "nonce": "cc6b96ea811cdecfbc7259fd",
+            "sig": "wgzSMBQMjEPUhNHdy8mOdBwCz7QTbM8iw6EWRVhtRhFsIK0GI8D1OS1zEROkp+eysgz7YEGZLMiFKBqYQC9DMg==",
+            "accepted": false,
+            "gold": true,
+            "reason": "quality_check_failed"
+          }
+        ]
+      }
+    ]
+  }
+}

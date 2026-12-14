@@ -87,13 +87,6 @@ code,
   color: var(--fg);
   text-decoration: none;
 }
-.logo {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--accent);
-  display: inline-block;
-}
 .net {
   font-size: 11px;
   font-weight: 600;
@@ -204,18 +197,6 @@ button.danger {
   font-size: 22px;
   font-weight: 700;
   margin-top: 2px;
-}
-
-.hero {
-  padding: 18px 0 8px;
-}
-.hero h1 {
-  font-size: 34px;
-}
-.hero p {
-  font-size: 17px;
-  color: var(--muted);
-  max-width: 68ch;
 }
 
 .notice {
@@ -581,28 +562,6 @@ label.link {
   text-decoration: underline;
   cursor: pointer;
   display: inline;
-}
-
-.flow {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 12px;
-  margin: 16px 0 6px;
-}
-.flow .card {
-  margin-bottom: 0;
-  padding: 12px 14px;
-}
-.flow .step-num {
-  font-weight: 700;
-  font-size: 14px;
-  color: var(--accent);
-  margin-bottom: 4px;
-}
-.flow p {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.45;
 }
 
 .progress {

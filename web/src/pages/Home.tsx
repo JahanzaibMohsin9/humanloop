@@ -1,10 +1,12 @@
+import { ArrowRight, ArrowUpRight, CircleDollarSign, FileCheck2, Layers, ListChecks, Users, Plus, ScanLine } from "lucide-react";
+import { Replay, Wave } from "./Replay";
 import { useEffect, useState } from "react";
 import { Campaign, CanEnroll, formatMec, get } from "../api";
 import { ErrorText, FAUCET, WALLET_INSTALL, useWallet } from "../App";
 
 export { FAUCET };
 
-export function Home() {
+export function Home({ browse = false }: { browse?: boolean }) {
   const [campaigns, setCampaigns] = useState<Campaign[] | null>(null);
   const [error, setError] = useState<unknown>(null);
   useEffect(() => {
@@ -14,73 +16,117 @@ export function Home() {
   const open = campaigns?.filter((c) => c.status === "open" && c.deadline > now) ?? [];
   // Past the deadline but not closed yet: payouts and the close are still to come.
   const finishing = campaigns?.filter((c) => c.status === "open" && c.deadline <= now) ?? [];
-  const closed = campaigns?.filter((c) => c.status !== "open") ?? [];
+  const closed = campaigns?.filter((c) => c.status === "closed") ?? [];
+  const cancelled = campaigns?.filter((c) => c.status === "cancelled") ?? [];
 
+  const [view, setView] = useState("All");
+  useEffect(() => setView("All"), [browse]);
+  const show = (label: string) => view === "All" || label === view;
+  const tabs = ["All", "Open", "Certified"];
   return (
     <>
-      <section className="hero">
-        <h1>Human judgment you can verify.</h1>
-        <p>
-          HumanLoop collects AI feedback (preference votes) where <b>every row is signed by a verified unique human</b>. The contract checks
-          each worker's ME ID itself, pays only for work the worker confirmed, and publishes a certificate anyone can re-check.
-        </p>
-        <div className="flow">
-          <div className="card">
-            <div className="step-num">1. ME ID Gate</div>
-            <p className="muted small">Contract queries ME DID on chain; active KYC ≥ floor, canonical address, 1 seat per human.</p>
+      {!browse && (
+        <section className="hero">
+          <Wave />
+          <div className="shell stage">
+            <div className="intro">
+              <span className="kicker">
+                <span /> Built on Meta Earth
+              </span>
+              <h1>
+                AI feedback
+                <br />
+                you can <em>verify.</em>
+              </h1>
+              <p>Collect signed votes from ME ID holders, pay reviewers in MEC, and check every answer against the blockchain.</p>
+              <div className="hero-actions">
+                <a href="#/cert/7" className="button">
+                  <ScanLine />
+                  Verify a dataset
+                </a>
+                <a href="#/preview" className="button ghost">
+                  Try labeling <ArrowRight />
+                </a>
+              </div>
+              <small>No wallet needed for either demo.</small>
+            </div>
+            <Replay />
           </div>
-          <div className="card">
-            <div className="step-num">2. Signed Answers</div>
-            <p className="muted small">Per-campaign session key signs every choice and shuffled reply order with zero pop-ups.</p>
-          </div>
-          <div className="card">
-            <div className="step-num">3. Receipted Pay</div>
-            <p className="muted small">Escrow pays only worker-confirmed batch receipts after QA checks and challenge window.</p>
-          </div>
-          <div className="card">
-            <div className="step-num">4. Open Verifier</div>
-            <p className="muted small">Anyone audits every row, root, and gold reveal directly against a Meta Earth node.</p>
-          </div>
+        </section>
+      )}
+      <section className="catalog">
+        {campaigns && campaigns.length > 0 && <NetworkStats campaigns={campaigns} />}
+        <div className="catalog-heading">
+          {browse ? <h1>Campaigns</h1> : <h2>Campaigns</h2>}
+          <a className="button" href="#/new">
+            <Plus />
+            New campaign
+          </a>
         </div>
+        <div className="catalog-tools">
+          <div role="group" aria-label="Filter campaigns" className="filters">
+            {tabs.map((t) => (
+              <button key={t} aria-pressed={view === t} onClick={() => setView(t)}>
+                {t}
+              </button>
+            ))}
+          </div>
+          <span className="muted small">Meta Earth testnet · Simulated IDs</span>
+        </div>
+        {browse && <JudgePanel firstOpen={open[0]} />}
+        <ErrorText error={error} />
+        {campaigns === null && !error && <p className="muted">Loading…</p>}
+        {show("Open") && (
+          <>
+            {campaigns && !open.length && <p className="muted">No open campaigns right now.</p>}
+            <div className="grid">
+              {open.map((c) => (
+                <CampaignCard key={c.cid} c={c} />
+              ))}
+            </div>
+          </>
+        )}
+        {show("Open") && finishing.length > 0 && (
+          <>
+            <h2>Finishing</h2>
+            <p className="muted small">
+              Past their deadline: no new answers. Pending payouts settle, then the requester closes and certifies.
+            </p>
+            <div className="grid">
+              {finishing.map((c) => (
+                <CampaignCard key={c.cid} c={c} />
+              ))}
+            </div>
+          </>
+        )}
+
+        {show("Certified") && closed.length > 0 && (
+          <>
+            <h2>Certified datasets</h2>
+            <p className="muted small">
+              Closed campaigns. Open a certificate to check the whole dataset in your browser; no wallet needed.
+            </p>
+            <div className="grid">
+              {closed.map((c) => (
+                <CampaignCard key={c.cid} c={c} />
+              ))}
+            </div>
+          </>
+        )}
+        {view === "All" && cancelled.length > 0 && (
+          <details className="card">
+            <summary>Cancelled campaigns</summary>
+            {cancelled.map((c) => (
+              <p key={c.cid}>
+                <a href={`#/cert/${c.cid}`}>
+                  {c.title} · #{c.cid}
+                </a>
+              </p>
+            ))}
+          </details>
+        )}
+        {view === "Certified" && campaigns && !closed.length && <p>No certified datasets yet.</p>}
       </section>
-
-      {campaigns && campaigns.length > 0 && <NetworkStats campaigns={campaigns} />}
-
-      <JudgePanel firstOpen={open[0]} />
-
-      <h2>Open campaigns</h2>
-      <ErrorText error={error} />
-      {campaigns === null && !error && <p className="muted">Loading…</p>}
-      {campaigns && !open.length && <p className="muted">No open campaigns right now.</p>}
-      <div className="grid">
-        {open.map((c) => (
-          <CampaignCard key={c.cid} c={c} />
-        ))}
-      </div>
-
-      {finishing.length > 0 && (
-        <>
-          <h2>Finishing</h2>
-          <p className="muted small">Past their deadline: no new answers. Pending payouts settle, then the requester closes and certifies.</p>
-          <div className="grid">
-            {finishing.map((c) => (
-              <CampaignCard key={c.cid} c={c} />
-            ))}
-          </div>
-        </>
-      )}
-
-      {closed.length > 0 && (
-        <>
-          <h2>Certified datasets</h2>
-          <p className="muted small">Closed campaigns. Open a certificate to check the whole dataset in your browser; no wallet needed.</p>
-          <div className="grid">
-            {closed.map((c) => (
-              <CampaignCard key={c.cid} c={c} />
-            ))}
-          </div>
-        </>
-      )}
     </>
   );
 }
@@ -91,22 +137,27 @@ function NetworkStats({ campaigns }: { campaigns: Campaign[] }) {
   const paid = sum((c) => (c.stats.tasks_credited ?? 0) - (c.stats.gold_credited ?? 0));
   const seats = sum((c) => c.stats.n_unique_humans ?? 0);
   const certified = campaigns.filter((c) => c.status === "closed").length;
-  const mec = sum((c) => Number(c.reward_per_task) * (c.stats.tasks_credited ?? 0));
+  const mec = campaigns.reduce((total, c) => total + BigInt(c.ledger.paid_total ?? "0"), 0n);
+  const icons = [Layers, Users, ListChecks, CircleDollarSign, FileCheck2];
   const items: Array<[string | number, string, string]> = [
-    [campaigns.length, "campaigns on chain", "Funded through the HumanLoop contract on Meta Earth testnet"],
-    [seats, "verified-human seats", "One seat per ME ID per campaign, checked by the contract"],
-    [paid, "paid labels", "Accepted answers paid from escrow (hidden quality checks not counted)"],
-    [formatMec(mec), "paid to workers", "Rewards released by finalized payout rounds"],
-    [certified, "certified datasets", "Closed campaigns with an on-chain certificate anyone can re-check"],
+    [campaigns.length, "Campaigns", "Funded through the HumanLoop contract on Meta Earth testnet"],
+    [seats, "ME ID seats", "One seat per ME ID per campaign, checked by the contract"],
+    [paid, "Paid labels", "Accepted answers paid from escrow (hidden quality checks not counted)"],
+    [formatMec(mec), "Worker rewards", "Rewards released by finalized payout rounds"],
+    [certified, "Certified datasets", "Closed campaigns with an on-chain certificate anyone can re-check"],
   ];
   return (
     <div className="netstats" aria-label="Live totals from the contract">
-      {items.map(([v, label, title]) => (
-        <div key={label} title={title}>
-          <b>{v}</b>
-          <span>{label}</span>
-        </div>
-      ))}
+      {items.map(([v, label, title], i) => {
+        const Icon = icons[i];
+        return (
+          <div key={label} title={title}>
+            <Icon />
+            <b>{v}</b>
+            <span>{label}</span>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -142,43 +193,52 @@ function CampaignCard({ c }: { c: Campaign }) {
         </div>
         <div>
           <dt>Workers</dt>
-          <dd>{c.stats.n_unique_humans ?? 0} verified</dd>
+          <dd>
+            {c.stats.n_unique_humans ?? 0} {c.stats.n_unique_humans === 1 ? "ME ID" : "ME IDs"}
+          </dd>
         </div>
         <div>
           <dt>ME ID level</dt>
           <dd>≥ {c.min_kyc_level}</dd>
         </div>
       </dl>
-      <div className="row gap">
+      <div className="row gap wrap">
         {accepting ? (
           <a className="button" href={`#/c/${c.cid}`}>
             Work on it
           </a>
         ) : c.status === "open" ? null : (
           <a className="button" href={`#/cert/${c.cid}`}>
-            Certificate
+            Verify dataset <ArrowUpRight />
           </a>
         )}
         {(mine || isArbiter) && (
-          <a className="button ghost" href={`#/c/${c.cid}/manage`} title={mine ? "You created this campaign" : "You are the campaign arbiter"}>
+          <a
+            className="button ghost"
+            href={`#/c/${c.cid}/manage`}
+            title={mine ? "You created this campaign" : "You are the campaign arbiter"}
+          >
             {mine ? "Manage" : "Arbiter"}
           </a>
         )}
-        <a className="button ghost" href={`#/cert/${c.cid}`}>
-          On-chain record
-        </a>
+        {accepting && (
+          <a className="button ghost" href={`#/cert/${c.cid}`}>
+            On-chain record
+          </a>
+        )}
       </div>
     </div>
   );
 }
 
-/** "Try it as a judge": a live checklist for evaluators using their own testnet accounts. */
+/** "Wallet setup for paid tasks": a live checklist for evaluators using their own testnet accounts. */
 function JudgePanel({ firstOpen }: { firstOpen?: Campaign }) {
   const w = useWallet();
   const [check, setCheck] = useState<CanEnroll | null>(null);
   useEffect(() => {
     setCheck(null);
-    if (w.address && firstOpen) get<CanEnroll>(`/api/campaigns/${firstOpen.cid}/can-enroll?address=${w.address}`).then(setCheck, () => setCheck(null));
+    if (w.address && firstOpen)
+      get<CanEnroll>(`/api/campaigns/${firstOpen.cid}/can-enroll?address=${w.address}`).then(setCheck, () => setCheck(null));
   }, [w.address, firstOpen?.cid]);
 
   const hasId = check ? check.code !== "no_me_id" && check.code !== "query_failed" : null;
@@ -196,7 +256,15 @@ function JudgePanel({ firstOpen }: { firstOpen?: Campaign }) {
         </span>
       ),
     ],
-    ["Wallet connected", !!w.address, !w.address && w.installed && <button className="small" onClick={w.connect}>Connect</button>],
+    [
+      "Wallet connected",
+      !!w.address,
+      !w.address && w.installed && (
+        <button className="small" onClick={w.connect}>
+          Connect
+        </button>
+      ),
+    ],
     [
       "ME ID found for this wallet",
       w.address ? hasId : null,
@@ -217,9 +285,9 @@ function JudgePanel({ firstOpen }: { firstOpen?: Campaign }) {
     ],
   ];
   return (
-    <details className="card judge" open={!w.address}>
+    <details className="card judge">
       <summary>
-        <b>Try it as a judge</b> <span className="muted">· about 5 minutes with your own testnet wallet</span>
+        <b>Wallet setup for paid tasks</b> <span className="muted">· about 5 minutes with your own testnet wallet</span>
       </summary>
       <ol className="checklist">
         {steps.map(([label, ok, help]) => (

@@ -1,17 +1,37 @@
 # HumanLoop
 
-**AI feedback data where every row is signed by a verified unique human, provable on-chain.**
+**AI feedback you can verify on Meta Earth** · HARBOR 2026 · AI and Trust Infrastructure
 
-Built on [Meta Earth](https://www.mec.me) for MetaEarth Hackathon 2026: HARBOR (AI & Trust Infrastructure track).
+[Replay a vote change](https://35-247-188-241.sslip.io/) · [Check a live certificate](https://35-247-188-241.sslip.io/#/cert/7) · [Try labeling](https://35-247-188-241.sslip.io/#/preview) · [Judge guide](docs/JUDGE_QUICKSTART.md) · [Pilot kit](demo/pilot/README.md)
 
-HumanLoop is a marketplace for human judgment (preference pairs, evaluations and ratings). Its CosmWasm contract reads **ME ID** natively, so:
-- only verified people can join, with one seat per person however many wallets they hold
-- every answer is signed by that person's key
-- every dataset ships with a certificate that anyone can check
+An AI team is comparing two assistants. Five votes favor A, three favor B. Change one vote and the result becomes a tie. HumanLoop lets the buyer detect that edit before using the data.
 
-> **Status: working end to end on Meta Earth testnet.** On 2026-11-25 a verified human (testnet ME ID, KYC level 2) ran the whole flow from the web app with the Meta Earth Wallet: create and fund a campaign → enroll → signed answers (including a hidden gold item) → worker receipt → payout round proposed and finalized (paid on chain) → close and certify. The published dataset passes all 30 independent verifier checks, with the chain data read straight from a Meta Earth node rather than from our server, and a single edited answer is detected. Transactions: [`demo/run_records.json`](demo/run_records.json) · verifier output: [`docs/evidence/campaign4_verify.txt`](docs/evidence/campaign4_verify.txt). The contract is immutable (no wasm admin).
+Try **Change one vote** on the homepage. This scripted example replays eight signed votes from two simulated testnet ME IDs. **Verify live** independently reads the deployed contract. Neither action requires a wallet. [Campaign 8](https://35-247-188-241.sslip.io/#/cert/8) shows what happens when a challenge succeeds. [Campaign 11](https://35-247-188-241.sslip.io/#/cert/11) shows the recorded evaluation.
+
+## Verify in a clean checkout
+
+Use Node 24. These checks need no operator key and send no transactions.
+
+```bash
+npm ci
+npm run judge           # live ME node + coordinator, campaign 7
+npm run judge -- --all  # campaigns 7, 3, 4, 8 and 11
+npm run judge:offline   # saved data only, no network calls
+```
+
+The CLI reconstructs the training data and checks for missing, duplicated or changed rows in the hosted file. It also proves that an edited vote and an omitted quality key fail verification. The offline replay checks the saved inputs for internal consistency. Only a live read confirms what the node currently reports.
+
+**Download verified JSONL** builds the file from the checked rows in your browser. Paid preferences only, excluding quality questions and rejected batches. The verified file omits the coordinator's private-key-derived annotator alias. **Evaluation report** includes vote counts, agreement, item bootstrap intervals when applicable, position bias diagnostics and the training file digest.
+
+## Why Meta Earth
+
+The CosmWasm contract reads the native DID registry to check each wallet at enrollment, reserves one seat per ME ID, and settles confirmed work from MEC escrow. A registered key signs each answer. Testnet identities are simulated, and a valid signature cannot prove whether a reviewer used AI.
+
+## Run history
+
+> **Status: working end to end on Meta Earth testnet.** On 2026-11-25 a participant with a simulated level-2 testnet ME ID ran the whole flow from the web app with the Meta Earth Wallet: create and fund a campaign → enroll → signed answers (including a hidden gold item) → worker receipt → payout round proposed and finalized (paid on chain) → close and certify. The published dataset passes all 30 independent verifier checks, with the chain data read straight from a Meta Earth node rather than from our server, and a single edited answer is detected. Transactions: [`demo/run_records.json`](demo/run_records.json) · verifier output: [`docs/evidence/campaign4_verify.txt`](docs/evidence/campaign4_verify.txt). The contract is immutable (no wasm admin).
 >
-> **More on chain (2026-12-08):** a second dataset closed by its requester from the Meta Earth Wallet, with 2 payout rounds and 40 passing checks (campaign 3, [`docs/evidence/campaign3_verify.txt`](docs/evidence/campaign3_verify.txt)). Two separate Advanced ME IDs paid in one campaign, with a missed hidden gold question left unpaid and the dataset closed and certified with 65 passing checks (campaign 7, [`docs/evidence/campaign7_verify.txt`](docs/evidence/campaign7_verify.txt); scripted test workers, labelled as such). The contract refuses a Real-Person (level 1) ME ID on a level-2 campaign ([369D6442…](https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/369D6442C49EF043FDA4F5F369B957586C526D5E29E6A32CA7FDA028B5C6FC7A)) and a second seat for the same ME ID ([A4D88921…](https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/A4D8892105C5EAAC4058AE6BBD9FA98796F1FFC954C48DB4CEEC61D1F6F6F4EC)). A requester challenged two rows with a bond, the arbiter upheld it, and the campaign closed with 37 passing checks ([28C0D513…](https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/28C0D5130C6429964FCD9B2B1A3E5789AFC33641ADC60A8AE155B12278BA8A39), [AFF6ED2A…](https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/AFF6ED2AF12A5D22657D3DBAAA470BEC99E78373C356E963B0CA77CBFA2BB79D); campaign 8, [`docs/evidence/campaign8_verify.txt`](docs/evidence/campaign8_verify.txt)). Campaign 11 was closed and certified end to end for the demo video (62 passing checks).
+> **More on chain (2026-12-08):** a second dataset closed by its requester from the Meta Earth Wallet, with 2 payout rounds and 40 passing checks (campaign 3, [`docs/evidence/campaign3_verify.txt`](docs/evidence/campaign3_verify.txt)). Two separate Advanced testnet ME IDs paid in one campaign, with a missed hidden gold question left unpaid and the dataset closed and certified with 65 passing checks (campaign 7, [`docs/evidence/campaign7_verify.txt`](docs/evidence/campaign7_verify.txt); scripted test workers, labelled as such). The contract refuses a Real-Person (level 1) ME ID on a level-2 campaign ([369D6442…](https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/369D6442C49EF043FDA4F5F369B957586C526D5E29E6A32CA7FDA028B5C6FC7A)) and a second seat for the same ME ID ([A4D88921…](https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/A4D8892105C5EAAC4058AE6BBD9FA98796F1FFC954C48DB4CEEC61D1F6F6F4EC)). A requester challenged two rows with a bond, the arbiter upheld it, and the campaign closed with 37 passing checks ([28C0D513…](https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/28C0D5130C6429964FCD9B2B1A3E5789AFC33641ADC60A8AE155B12278BA8A39), [AFF6ED2A…](https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/AFF6ED2AF12A5D22657D3DBAAA470BEC99E78373C356E963B0CA77CBFA2BB79D); campaign 8, [`docs/evidence/campaign8_verify.txt`](docs/evidence/campaign8_verify.txt)). Campaign 11 was closed and certified end to end for the demo video (62 passing checks).
 >
 > **Live demo:** https://35-247-188-241.sslip.io (hosted on a Google Cloud VM in Singapore; see [deploy/gcp](deploy/gcp/README.md)). An open campaign for judges: [#6](https://35-247-188-241.sslip.io/#/c/6). Certified datasets to verify in the browser: [#4](https://35-247-188-241.sslip.io/#/cert/4) · [#7](https://35-247-188-241.sslip.io/#/cert/7). Five-minute guide: [docs/JUDGE_QUICKSTART.md](docs/JUDGE_QUICKSTART.md).
 >
@@ -108,7 +128,7 @@ A randomized property test checks the conservation invariant after every step: e
 You need:
 - Rust (stable) for tests
 - Rust **1.81.0** with the `wasm32-unknown-unknown` target for release wasm (ME testnet runs wasmvm 1.4, which rejects wasm features emitted by Rust ≥ 1.82)
-- Node 20+
+- Node 24
 
 ```bash
 cargo test --workspace                     # unit tests, incl. CosmJS ADR-36 and packages/proofs vectors

@@ -1,3 +1,4 @@
+import { verifiedExport, matchesExport } from "../src/export.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -222,4 +223,52 @@ test("verifier catches tampering", () => {
     const r = verifyBundle(s.bundle, s.chain);
     assert.ok(!r.ok, `${name} should fail`);
   }
+});
+
+test("a recorded gold reveal cannot be omitted, truncated or changed", () => {
+  const { bundle, chain } = scenario();
+  const gold = bundle.gold!;
+  for (const value of [null, undefined, { ...gold, salt: "" }, { ...gold, salt: "broken" }, { ...gold, file: {items: []} }]) {
+    const bad = { ...bundle, gold: value };
+    assert.equal(verifyBundle(bad, chain).ok, false);
+    assert.throws(() => verifiedExport(bad, chain));
+  }
+  chain.certificate!.gold_revealed = false;
+  chain.certificate!.gold_file_hash = null;
+  delete bundle.gold;
+  assert.equal(verifyBundle(bundle, chain).ok, true);
+  assert.throws(() => verifiedExport(bundle, chain), /answer key/);
+});
+
+test("verified training pairs exclude gold, are stable and detect altered exports", () => {
+  const { bundle, chain } = scenario();
+  const result = verifiedExport(bundle, chain);
+  assert.equal(result.count, 10);
+  assert.ok(!result.jsonl.includes("Question 5"));
+  bundle.batches.reverse();
+  assert.deepEqual(verifiedExport(bundle, chain), result);
+  const lines = result.jsonl.trim().split("\n");
+  assert.ok(matchesExport(result, lines.slice().reverse().join("\n")));
+  assert.ok(!matchesExport(result, result.jsonl.replace("Answer A", "different")));
+  assert.ok(!matchesExport(result, lines.slice(1).join("\n")));
+  assert.ok(!matchesExport(result, result.jsonl + lines[0]));
+  assert.ok(!matchesExport(result, [lines[0], ...lines.slice(0,-1)].join("\n")));
+  assert.ok(!matchesExport(result, "invalid"));
+  bundle.batches[0].rows[0].answer = {};
+  assert.throws(() => verifiedExport(bundle, chain));
+});
+
+test("rejected batches never contribute training pairs", () => {
+  const { bundle, chain } = scenario();
+  const r = chain.rounds[0];
+  r.batches[1].status = "rejected";
+  r.round_root = r.batches[0].accepted_root;
+  chain.campaign.dataset_roots = [r.round_root];
+  Object.assign(chain.certificate!, {
+    dataset_roots: [r.round_root], dataset_root: toHex(datasetRoot([fromHex(r.round_root)])!),
+    n_labels: 5, n_unique_humans: 1, rows_rejected: 6,
+  });
+  assert.equal(verifiedExport(bundle, chain).count, 5);
+  bundle.batches.push(bundle.batches[1]);
+  assert.equal(verifyBundle(bundle, chain).ok, false);
 });

@@ -51,6 +51,7 @@ export interface PreferenceItem {
 }
 
 export interface CampaignSpec {
+  arbiter?: string;
   requester: string;
   title: string;
   instructions: string;
@@ -114,6 +115,7 @@ export function normalizeSpec(raw: Partial<CampaignSpec>): CampaignSpec {
   if (!/^[1-9][0-9]{0,15}$/.test(reward)) throw bad("bad_spec", "reward_per_task must be a positive integer (umec)");
   return {
     requester: s.requester,
+    ...(s.arbiter !== undefined ? { arbiter: s.arbiter } : {}),
     title: s.title.trim(),
     instructions: String(s.instructions ?? "").slice(0, LIMITS.instructions),
     items: s.items,
@@ -202,6 +204,7 @@ export class Coordinator {
   async createDraft(raw: Partial<CampaignSpec>) {
     const spec = normalizeSpec(raw);
     const cfg = await this.chain.config();
+    if (spec.arbiter !== undefined && !cfg.arbiters.includes(spec.arbiter)) throw bad("bad_spec", "Choose a contract-approved arbiter.");
     const items = spec.items.map((item) => ({ item, id: toHex(taskId(item)) }));
     const gold = spec.gold.map((g) => ({ item: g.item, id: toHex(taskId(g.item)), expected: { chosen_id: g.expected_id } }));
     const all = [...items, ...gold];
@@ -226,6 +229,7 @@ export class Coordinator {
     const msg = {
       create_campaign: {
         campaign: {
+          ...(spec.arbiter ? { arbiter: spec.arbiter } : {}),
           task_type: "preference",
           title: spec.title,
           item_root: root,
@@ -292,6 +296,7 @@ export class Coordinator {
     const c = await this.chain.campaign(cid);
     if (!c) throw notFound(`campaign ${cid} not found`);
     const spec = JSON.parse(d.spec) as CampaignSpec;
+    if (spec.arbiter && c.arbiter !== spec.arbiter) throw bad("mismatch", "Arbiter does not match this draft");
     if (c.item_root !== d.item_root || c.terms_hash !== d.terms_hash) throw bad("mismatch", "the on-chain campaign does not match this draft");
     const gc = toHex(goldCommitment(fromHex(d.gold_salt), fromHex(d.gold_file_hash)));
     if (c.gold_commitment !== gc) throw bad("mismatch", "gold commitment does not match this draft");
@@ -966,7 +971,7 @@ export class Coordinator {
       "",
       `# ${c.title}`,
       "",
-      `Human preference data collected with [HumanLoop](${base}) on Meta Earth (\`${this.ctx.chainId}\`). Every row was answered by a person holding an ME ID at KYC level ≥ ${c.min_kyc_level}, with one seat per ME ID, and signed with that person's campaign key. The numbers below are computed by the HumanLoop contract, not reported by the operator.`,
+      `Human preference data collected with [HumanLoop](${base}) on Meta Earth (\`${this.ctx.chainId}\`). Each row was signed by a campaign key registered to an ME ID at KYC level ≥ ${c.min_kyc_level}. Testnet identities are simulated. A signature cannot rule out AI assistance. The numbers below are computed by the HumanLoop contract, not reported by the operator.`,
       "",
       "| | |",
       "|---|---|",

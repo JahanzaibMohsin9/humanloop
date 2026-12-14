@@ -11,7 +11,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource-variable/manrope": "5.2.8",
     "@humanloop/proofs": "0.1.0",
+    "lucide-react": "0.468.0",
     "react": "19.1.10",
     "react-dom": "19.1.10"
   },

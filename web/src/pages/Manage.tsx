@@ -193,14 +193,11 @@ export function Manage({ cid }: { cid: number }) {
         <div className="card">
           <h3>Data</h3>
           <div className="row gap wrap">
-            <a className="button" href={`/api/campaigns/${cid}/export.jsonl`}>
-              Download JSONL (DPO pairs)
-            </a>
             <a className="button ghost" href={`/api/campaigns/${cid}/audit.json`}>
               Audit bundle
             </a>
             <a className="button ghost" href={`#/cert/${cid}`}>
-              Certificate and verifier
+              Verify and download JSONL
             </a>
           </div>
         </div>

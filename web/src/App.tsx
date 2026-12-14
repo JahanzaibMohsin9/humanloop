@@ -3,10 +3,11 @@ import { short } from "./api";
 import { lastAddress, rememberAddress } from "./session";
 import { WalletError, connect, onAccountsChanged, waitForWallet } from "./wallet";
 import { Home } from "./pages/Home";
-import { Work } from "./pages/Work";
+import { Work, TaskPreview } from "./pages/Work";
 import { NewCampaign } from "./pages/NewCampaign";
 import { Manage } from "./pages/Manage";
 import { Certificate } from "./pages/Certificate";
+import { ArrowUpRight, Wallet, Plus, Layers3, Menu, X } from "lucide-react";
 import { PINNED } from "./network";
 
 /** ME's official pointer to the Meta Earth Wallet extension. */
@@ -99,30 +100,37 @@ function useWalletState(): WalletState {
 export function App() {
   const wallet = useWalletState();
   const route = useRoute();
+  const [menu, setMenu] = useState(false);
+  useEffect(() => setMenu(false), [route]);
   let page;
   if (route[0] === "c" && route[1] && route[2] === "manage") page = <Manage cid={Number(route[1])} />;
   else if (route[0] === "c" && route[1]) page = <Work cid={Number(route[1])} />;
+  else if (route[0] === "preview") page = <><a href="#/">← Overview</a><h1>Try labeling</h1><TaskPreview cid={7} inf={{chain_id: PINNED.chainId, contract: PINNED.contract, operator: "", denom: "umec", lcd: PINNED.lcd}} expanded/><a className="button" href="#/campaigns">Browse campaigns <ArrowUpRight/></a></>;
   else if (route[0] === "new") page = <NewCampaign />;
-  else if (route[0] === "cert" && route[1]) page = <Certificate cid={Number(route[1])} />;
-  else page = <Home />;
+  else if (route[0] === "cert" && route[1]) page = <Certificate key={route[1]} cid={Number(route[1])} />;
+  else page = <Home browse={route[0] === "campaigns"} />;
 
   return (
     <WalletCtx.Provider value={wallet}>
-      <header className="top">
+      <header className="top"><div className="shell">
         <a className="brand" href="#/">
-          <span className="logo" aria-hidden />
-          HumanLoop
-          <span className="net">testnet</span>
+          <img src="/loop.svg" alt="" width="39" height="34"/>HumanLoop
         </a>
-        <nav>
-          <a href="#/">Campaigns</a>
-          <a href="#/new">New campaign</a>
+        <button className="mobile-nav" aria-expanded={menu} aria-label="Navigation" onClick={() => setMenu(!menu)}>{menu ? <X/> : <Menu/>}</button>
+        <nav className={menu ? "expanded" : ""} aria-label="Main" onClick={() => setMenu(false)}>
+          <a href="#/" aria-current={!route[0] ? "page" : undefined}>Overview</a>
+          <a href="#/campaigns" aria-current={route[0] === "campaigns" ? "page" : undefined}><Layers3/> Campaigns</a>
+          <a href="#/new" aria-current={route[0] === "new" ? "page" : undefined}><Plus/> New campaign</a>
         </nav>
+        <span className="net">ME Testnet</span>
         <WalletButton />
-      </header>
-      <main>{page}</main>
+      </div></header>
+      <main className={!route.length ? "landing" : ""}>
+        {wallet.error && <Notice kind="warn">{wallet.error}</Notice>}
+        {page}
+      </main>
       <footer className="foot">
-        <div>Every row is signed by a verified unique human (ME ID) and paid by an on-chain contract on Meta Earth.</div>
+        <div>Testnet ME IDs are simulated. Signatures tie votes to enrolled keys and cannot rule out AI assistance.</div>
         <div className="foot-meta">
           <span>
             Network <code>{PINNED.chainId}</code>
@@ -156,7 +164,7 @@ function WalletButton() {
     );
   return (
     <button className="small" onClick={w.connect} disabled={w.connecting}>
-      {w.connecting ? "Check the wallet…" : "Connect wallet"}
+      <Wallet/>{w.connecting ? "Check wallet…" : "Connect wallet"}
     </button>
   );
 }

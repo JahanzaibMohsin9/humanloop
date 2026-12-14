@@ -7,3 +7,5 @@ export * from "./rows.js";
 export * from "./verify.js";
 export * from "./tally.js";
 export * from "./chain-read.js";
+export * from "./export.js";
+export * from "./replay.js";

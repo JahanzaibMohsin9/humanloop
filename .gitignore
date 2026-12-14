@@ -53,3 +53,6 @@ Thumbs.db
 
 # Coordinator runtime data
 coordinator/data/
+
+# Pilot source answers and unrevealed checks
+/demo/pilot/private/

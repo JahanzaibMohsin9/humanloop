@@ -39,6 +39,7 @@ export async function smartQuery<T>(src: ChainSource, msg: unknown, fetchFn: typ
       lastErr = new ChainReadError(`${src.lcd} answered ${res.status}: ${text.slice(0, 200)}`);
       if (res.status < 500) break;
     } catch (e) {
+      if (e instanceof Error && (e.name === "AbortError" || e.name === "TimeoutError")) throw e;
       lastErr = e;
     }
     await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));

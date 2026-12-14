@@ -266,6 +266,10 @@ test("drafts are validated", async () => {
   const { app } = await setup();
   const bad = async (patch: object) => (await app.inject({ method: "POST", url: "/api/drafts", payload: { ...spec, ...patch } })).json().error;
   assert.equal(await bad({ requester: "cosmos1abc" }), "bad_spec");
+  assert.equal(await bad({ arbiter: "unknown" }), "bad_spec");
+  const config = (await app.inject({ method: "GET", url: "/api/arbiters" })).json();
+  const chosen = (await app.inject({ method: "POST", url: "/api/drafts", payload: { ...spec, arbiter: config.arbiters[0] } })).json();
+  assert.equal(chosen.msg.create_campaign.campaign.arbiter, "me1arbiter");
   assert.equal(await bad({ items: [] }), "bad_spec");
   assert.equal(await bad({ items: [{ prompt: "x", responses: [{ id: "a", text: "only one" }] }] }), "bad_item");
   assert.equal(await bad({ gold: [{ item: item(5), expected_id: "nope" }] }), "bad_spec");

@@ -9,6 +9,9 @@
     "scripts"
   ],
   "scripts": {
+    "pilot": "node demo/pilot/prepare.mjs",
+    "judge": "node --import tsx coordinator/scripts/judge.ts",
+    "judge:offline": "node --import tsx coordinator/scripts/judge.ts --offline",
     "test": "npm test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present"
   }

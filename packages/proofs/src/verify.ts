@@ -138,6 +138,17 @@ export interface VerifyReport {
 export const goldFileHash = (file: GoldFile): Bytes => sha256(jcs(file));
 
 export function verifyBundle(bundle: AuditBundle, chain: OnChain): VerifyReport {
+  try {
+    return inspectBundle(bundle, chain);
+  } catch (error) {
+    // Dragged files and coordinator responses are untrusted JSON.
+    const detail = error instanceof Error ? error.message : "Invalid audit data";
+    return { ok: false, checks: [{ name: "Malformed bundle", ok: false, detail }],
+      problems: ["Malformed bundle: " + detail], labels: 0, rows: 0, humans: 0 };
+  }
+}
+
+function inspectBundle(bundle: AuditBundle, chain: OnChain): VerifyReport {
   const checks: Check[] = [];
   const problems: string[] = [];
   const check = (name: string, ok: boolean, detail?: string) => {
@@ -148,7 +159,7 @@ export function verifyBundle(bundle: AuditBundle, chain: OnChain): VerifyReport 
   const ctx: Ctx = { chainId: bundle.chain_id, contract: bundle.contract };
   const cid = bundle.cid;
   check("bundle format", bundle.format === "humanloop/audit/v1", `got ${bundle.format}`);
-  check("campaign id", chain.campaign.id === cid, `bundle ${cid}, chain ${chain.campaign.id}`);
+  check("campaign id", chain.campaign.id === cid && (!chain.certificate || chain.certificate.cid === cid), `bundle ${cid}, chain ${chain.campaign.id}`);
   if (chain.source) {
     check("bundle names the contract that was read", bundle.contract === chain.source.contract, `bundle ${bundle.contract}, read ${chain.source.contract}`);
     if (chain.source.chain_id) check("bundle names the chain that was read", bundle.chain_id === chain.source.chain_id, `bundle ${bundle.chain_id}`);
@@ -166,10 +177,16 @@ export function verifyBundle(bundle: AuditBundle, chain: OnChain): VerifyReport 
   }
   check("items hash to their task ids", itemsOk);
   const root = bundle.items.length ? toHex(itemRoot(bundle.items.map((i) => fromHex(i.task_id)))) : "";
-  check("items match the on-chain item_root", root === chain.campaign.item_root, `computed ${root.slice(0, 16)}…`);
+  check("items match the on-chain item_root", root === chain.campaign.item_root && (!chain.certificate || chain.certificate.item_root === root), `computed ${root.slice(0, 16)}…`);
 
   // 7. Gold reveal.
   const goldIds = new Set<string>();
+  const cert = chain.certificate;
+  if (cert?.gold_revealed || cert?.gold_file_hash) {
+    if (!bundle.gold?.file || !bundle.gold.salt || !cert.gold_file_hash) {
+      check("Gold reveal incomplete", false, "The certificate records a reveal. The committed file, salt and certificate hash are required.");
+    }
+  }
   if (bundle.gold) {
     const fh = goldFileHash(bundle.gold.file);
     const commitment = toHex(goldCommitment(fromHex(bundle.gold.salt), fh));
@@ -191,6 +208,10 @@ export function verifyBundle(bundle: AuditBundle, chain: OnChain): VerifyReport 
   let gold = 0;
   for (const b of bundle.batches) {
     const where = `round ${b.round} batch ${b.index}`;
+    if (!Number.isSafeInteger(b.index) || covered.has(`${b.round}:${b.index}`)) {
+      check(where, false, "Invalid or repeated batch index");
+      continue;
+    }
     const onchain = rounds.get(b.round)?.batches[b.index];
     if (!check(`${where} exists on chain`, !!onchain)) continue;
     if (!check(`${where} identity`, onchain!.enrollment_id === b.enrollment_id && onchain!.batch_seq === b.batch_seq)) continue;
@@ -200,6 +221,7 @@ export function verifyBundle(bundle: AuditBundle, chain: OnChain): VerifyReport 
 
     let sigsOk = true;
     const built = b.rows.map((r) => {
+      if (typeof r.accepted !== "boolean" || typeof r.gold !== "boolean") throw new Error("Invalid row flags");
       const tid = fromHex(r.task_id);
       const ah = answerHash(r.answer);
       const sig = fromBase64(r.sig);
@@ -276,12 +298,12 @@ export function verifyBundle(bundle: AuditBundle, chain: OnChain): VerifyReport 
   // when its dispute was resolved after finalization. Check membership, then
   // the hash over the recorded order.
   const recorded = chain.certificate?.dataset_roots ?? chain.campaign.dataset_roots;
-  const known = new Set<string>();
+  const known: string[] = [];
   for (const r of chain.rounds) {
-    if (r.round_root) known.add(r.round_root);
-    for (const b of r.batches) if (b.status === "accepted" && b.late) known.add(b.accepted_root);
+    if (r.round_root) known.push(r.round_root);
+    for (const b of r.batches) if (b.status === "accepted" && b.late) known.push(b.accepted_root);
   }
-  check("every dataset root comes from a round or a late batch", recorded.every((x) => known.has(x)));
+  check("dataset roots cover every round and late batch", known.sort().join(",") === [...recorded].sort().join(","));
   if (chain.certificate) {
     const dr = datasetRoot(recorded.map(fromHex));
     check("dataset_root", (dr ? toHex(dr) : null) === (chain.certificate.dataset_root ?? null));

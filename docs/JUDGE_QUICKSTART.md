@@ -1,4 +1,17 @@
-# Try HumanLoop in 5 minutes (judge quickstart)
+# Try HumanLoop
+
+## First minute · No wallet needed
+
+1. Open the [interactive replay](https://35-247-188-241.sslip.io/). Campaign 7 is a scripted test with two simulated ME IDs. Its saved evidence gives A five signed votes and B three.
+2. Press **Change one vote**. A local copy now shows a tie, but the changed answer fails verification. **Restore original** returns to the signed tally. **Verify live** checks the original against the ME Hub testnet.
+3. Open the [certificate](https://35-247-188-241.sslip.io/#/cert/7). The browser reads the contract and automatically verifies the published bundle. Try **Download verified JSONL** and **Evaluation report**. Changing a vote blocks the training download. The raw audit file and alternate node selector are in the expandable sections.
+4. Check the [upheld challenge](https://35-247-188-241.sslip.io/#/cert/8) or [sign a preview vote](https://35-247-188-241.sslip.io/#/preview) locally.
+
+### Reproduce the evidence
+
+In a clean checkout with Node 24, run `npm ci` then `npm run judge`. Use `npm run judge -- --all` for all five example certificates or `npm run judge:offline` for the saved replay. The offline fixture records the block observed during capture. It does not independently authenticate the current chain.
+
+### Optional paid workflow
 
 HumanLoop runs on the **Meta Earth Beta Testnet (`mechain_400-1`)**, with **your own testnet account**. Nothing here uses real money.
 
@@ -18,7 +31,7 @@ On testnet, ME IDs are simulated (the faucet does no real identity check). On ma
 
 ## 3. Work as a verified human (2 minutes)
 
-1. Open https://35-247-188-241.sslip.io and connect the Meta Earth Wallet. The **Try it as a judge** panel checks your setup live: wallet ✓ · connected ✓ · ME ID found ✓ · level ≥ 2 ✓.
+1. Open [Campaigns](https://35-247-188-241.sslip.io/#/campaigns) and connect the Meta Earth Wallet. The **Wallet setup for paid tasks** panel checks your setup live: wallet ✓ · connected ✓ · ME ID found ✓ · level ≥ 2 ✓.
 2. Open the pre-seeded campaign. If your wallet can't enroll, the page says why (no ME ID, level too low, …) before the wallet opens; the contract runs the same check.
 3. Read the terms; the page shows whether they match the hash stored on chain. **Enroll**: one transaction from your wallet.
 4. Answer a few tasks: pick the better reply. Each answer is signed by a key created for this campaign in your browser; there are no more wallet popups.
@@ -27,7 +40,7 @@ On testnet, ME IDs are simulated (the faucet does no real identity check). On ma
 
 ## 4. Verify a dataset
 
-Open a closed campaign's certificate page and press **Verify the published audit bundle**. Your browser checks every row signature, every batch root and worker receipt, the chain up to the on-chain dataset root, the contract-computed counts and the gold reveal. Press **Simulate tamper (edit 1 answer)** (or download the bundle, edit one answer, and drop the file back on the page) to watch the check detect the edit immediately.
+Open a closed campaign's certificate page to check the published audit bundle automatically. Your browser checks every row signature, every batch root and worker receipt, the chain up to the on-chain dataset root, the contract-computed counts and the gold reveal. Press **Change one vote** (or download the bundle, edit one answer, and drop the file back on the page) to watch the check detect the edit immediately.
 
 ## 5. Optional: be a requester (needs MEC)
 
@@ -44,6 +57,6 @@ Open a closed campaign's certificate page and press **Verify the published audit
 
 ## Notes
 
-- **No wallet installed yet?** Open an active campaign to use **Preview the worker UX (no wallet required)** and inspect the randomized response order and local secp256k1 signature output before setting up an account.
+- **No wallet installed yet?** Open an active campaign to use **Choose the better reply** and inspect the randomized response order and local secp256k1 signature output before setting up an account.
 - **Rows are public:** each row is attributable on-chain to an ME ID and wallet. This is stated in the terms you accept.
 - **Problems?** Telegram `@Jbaloch` or open an issue at https://github.com/JahanzaibMohsin9/humanloop/issues.

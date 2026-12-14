@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { formatMec, info, post, waitForTx } from "../api";
+import { useEffect, useState } from "react";
+import { get, formatMec, info, post, waitForTx } from "../api";
 import { ConnectPrompt, ErrorText, Notice, go, useWallet } from "../App";
 import { saveRequesterToken } from "../session";
 import { execute } from "../wallet";
@@ -105,7 +105,12 @@ interface Draft {
 
 export function NewCampaign() {
   const w = useWallet();
+  const [roles, setRoles] = useState<{arbiters: string[]; operator: string}>();
+  useEffect(() => {
+    if (w.address) get<{arbiters: string[]; operator: string}>("/api/arbiters").then(setRoles, () => setRoles(undefined));
+  }, [w.address]);
   const [f, setF] = useState({
+    arbiter: "",
     title: "Which reply is more helpful?",
     instructions: "Read the question and both replies. Pick the reply that is more helpful, correct and safe.",
     items: JSON.stringify(SAMPLE_ITEMS, null, 2),
@@ -144,6 +149,7 @@ export function NewCampaign() {
       setBusy("Preparing…");
       const d = await post<Draft>("/api/drafts", {
         requester: w.address,
+        arbiter: f.arbiter || undefined,
         title: f.title,
         instructions: f.instructions,
         items: parse(f.items, "Items"),
@@ -228,7 +234,7 @@ export function NewCampaign() {
             </button>
           ))}
           <label className="button ghost small" style={{ marginBottom: 0 }}>
-            Import JSON / JSONL
+            Import items or pilot kit
             <input
               type="file"
               accept=".json,.jsonl,application/json"
@@ -239,8 +245,17 @@ export function NewCampaign() {
                 setError(null);
                 try {
                   const text = (await file.text()).trim();
-                  const parsed = text.startsWith("[") ? JSON.parse(text) : text.split(/\r?\n/).filter(Boolean).map((line) => JSON.parse(line));
-                  setF({ ...f, items: JSON.stringify(parsed, null, 2) });
+                  let parsed;
+                  try { parsed = JSON.parse(text); }
+                  catch { parsed = text.split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line)); }
+                  if (parsed?.format === "humanloop/pilot/v1") {
+                    if (!Array.isArray(parsed.items) || !Array.isArray(parsed.gold)) throw new Error("Incomplete pilot");
+                    setF({...f, title: "ME support assistant · Blind comparison", instructions: "Choose the more accurate and actionable reply for a new Meta Earth user. Judge clarity and accuracy, not length.",
+                      duration_days: "1", answers_per_item: "3", max_tasks_per_worker: "15", gold_every: "5",
+                      items: JSON.stringify(parsed.items,null,2), gold: JSON.stringify(parsed.gold,null,2)});
+                  } else {
+                    setF({ ...f, items: JSON.stringify(Array.isArray(parsed) ? parsed : [parsed], null, 2) });
+                  }
                   setDraft(null);
                 } catch (err) {
                   setError(new Error(`Could not import items: ${(err as Error).message}`));
@@ -249,6 +264,15 @@ export function NewCampaign() {
             />
           </label>
         </div>
+        <label>Dispute arbiter
+          <select value={f.arbiter} onChange={set("arbiter")}>
+            <option value="">Contract default</option>
+            {roles?.arbiters.map(a => <option key={a} value={a}>{a}</option>)}
+          </select>
+          <span className="muted small">{roles ? [roles.operator,w.address].includes(f.arbiter || roles.arbiters[0]) ?
+            "This arbiter also serves as operator or requester. Use a separate approved address for an independent pilot." :
+            "The selected arbiter can rule on challenges." : "Only the contract default is available until the allowlist loads."}</span>
+        </label>
         <label>
           Title
           <input value={f.title} onChange={set("title")} maxLength={120} />

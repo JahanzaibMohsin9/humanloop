@@ -77,6 +77,8 @@ export async function buildServer(svc: Coordinator, opts: ServerOptions = {}) {
     ...opts.info,
   }));
 
+  app.get("/api/arbiters", async () => ({ arbiters: (await svc.chain.config()).arbiters, operator: svc.chain.operator }));
+
   // Requester
   app.post("/api/drafts", async (req) => svc.createDraft(req.body as object));
   app.get("/api/drafts/:id/spec", async (req) => svc.draftSpec((req.params as { id: string }).id));

@@ -1,0 +1,92 @@
+[
+  {
+    "cid": 7,
+    "title": "Campaign funded",
+    "hash": "BE5145D4D7439860C6A589A8245F84CE35E4C4C241B4AAEB46D09ED993F05568",
+    "height": 5738894
+  },
+  {
+    "cid": 7,
+    "title": "First ME ID enrolled",
+    "hash": "AE9CED8C2D9E45815C5B39B0D3442C98971FE296CD05A137D23C2E8239032CDE",
+    "height": 5738898
+  },
+  {
+    "cid": 7,
+    "title": "Second ME ID enrolled",
+    "hash": "091F5E79E78FC4996CF861EA4EAB98873DED4147C5E8E01F338F3C3D88317E5D",
+    "height": 5738906
+  },
+  {
+    "cid": 7,
+    "title": "Level 1 identity refused",
+    "hash": "369D6442C49EF043FDA4F5F369B957586C526D5E29E6A32CA7FDA028B5C6FC7A",
+    "height": 5738913
+  },
+  {
+    "cid": 7,
+    "title": "Duplicate seat refused",
+    "hash": "A4D8892105C5EAAC4058AE6BBD9FA98796F1FFC954C48DB4CEEC61D1F6F6F4EC",
+    "height": 5738916
+  },
+  {
+    "cid": 8,
+    "title": "Campaign funded",
+    "hash": "90144114D7634306892AECB04D08C2B8C39F14BF42EF37282DFE038F97AC8DCB",
+    "height": 5739487
+  },
+  {
+    "cid": 8,
+    "title": "Worker enrolled",
+    "hash": "8464C60B68B6D7D172EAB440FB4842FA7D1A629E4A322F49C6F364973CA25EAC",
+    "height": 5739490
+  },
+  {
+    "cid": 8,
+    "title": "Two rows challenged with a bond",
+    "hash": "28C0D5130C6429964FCD9B2B1A3E5789AFC33641ADC60A8AE155B12278BA8A39",
+    "height": 5739502
+  },
+  {
+    "cid": 8,
+    "title": "Challenge upheld",
+    "hash": "AFF6ED2AF12A5D22657D3DBAAA470BEC99E78373C356E963B0CA77CBFA2BB79D",
+    "height": 5739506
+  },
+  {
+    "cid": 11,
+    "title": "Worker enrolled",
+    "hash": "19F62E9E26B5F787E2019A5808DE11ADA2E0F1A53A8FF8323894BD25F081079A",
+    "height": 5740025
+  },
+  {
+    "cid": 11,
+    "title": "Missing ME ID refused",
+    "hash": "7E67A70BBAF003CD3838CC8C66F0BAA8081F0FB809EAB44870E515612E5BAFE8",
+    "height": 5740058
+  },
+  {
+    "cid": 11,
+    "title": "Insufficient level refused",
+    "hash": "20CF1ABDA54F732E87329AE32D4778E79C6571E69F7719B4685F636BA2E5BAC6",
+    "height": 5740061
+  },
+  {
+    "cid": 11,
+    "title": "Duplicate seat refused",
+    "hash": "EB3E16A9AFCF1AE061E5F0C23F92C545E382DD56F7639C88D29486EEA4395455",
+    "height": 5740063
+  },
+  {
+    "cid": 8,
+    "title": "Certificate issued",
+    "hash": "37864E769AF77825EAA6539FAC7E57E48D4AB3187646FEED24CB206FE639D4AC",
+    "height": 5741061
+  },
+  {
+    "cid": 7,
+    "title": "Certificate issued",
+    "hash": "30A200150B36020CEB0B6CB8C4CF8E63741C3530EC8A1EB6A32822E7AC6F2326",
+    "height": 5741243
+  }
+]
