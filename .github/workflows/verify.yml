@@ -17,4 +17,5 @@ jobs:
       - run: python3 demo/consumer/test_consumer.py
       - run: npm run judge:offline -- --all
       - run: npm run build -w @humanloop/web
+      - run: python3 demo/consumer/test_starter.py
       - run: cargo test --workspace --locked

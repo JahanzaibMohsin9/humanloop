@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo, useRef, Component, type ReactNode } from "react";
+import { useLayoutEffect, useEffect, useState, useMemo, useRef, Component, type ReactNode } from "react";
 import {
   ArrowRight,
   ArrowLeft,
@@ -16,6 +16,8 @@ import {
   BookOpen,
   Download,
   CheckCircle2,
+  Maximize2,
+  Minimize2,
   Vote,
 } from "lucide-react";
 import { verifyBundle, type TrainingRow } from "@humanloop/proofs";
@@ -35,6 +37,8 @@ import {
 import { PINNED } from "../network";
 import { formatMec, short } from "../api";
 import "./review.css";
+import { WhyME } from "./Timeline";
+import "./tour.css";
 
 type Dataset = ReturnType<typeof recorded>;
 export class ReviewBoundary extends Component<{ children: ReactNode }, { error: boolean }> {
@@ -480,7 +484,7 @@ export function TrainingLab() {
             <Download size={16} />
             Download notebook
           </a>
-          <a href="#/submission">Setup instructions ↗</a>
+          <a href="#/playground">Open Developer Playground ↗</a>
         </div>
       </div>
       <p className="r-note">
@@ -490,6 +494,14 @@ export function TrainingLab() {
     </div>
   );
 }
+
+// Display labels for the four pinned prompts, independent of tally order.
+const promptTitles: Record<string, string> = {
+  "04ac18fa": "Python function",
+  "69d51b8b": "Merkle tree",
+  be979157: "Meeting summary",
+  eb044072: "Wallet safety",
+};
 
 const steps = [
   {
@@ -508,7 +520,7 @@ const steps = [
     name: "ME identity",
     icon: Fingerprint,
     title: "Can one ME ID take a second seat?",
-    lead: "One ME ID can occupy one seat per campaign and answer several prompts. The contract checks the native DID and required level before admitting a session key.",
+    lead: "The contract checks ME ID eligibility before enrollment. One ID gets one seat per campaign and can answer several prompts.",
   },
   {
     name: "Dispute",
@@ -526,13 +538,13 @@ const steps = [
     name: "Training Lab",
     icon: FlaskConical,
     title: "Use the verified votes",
-    lead: "Fit a simple word-based reranker. Each distinct word in a chosen reply adds one point, and each in a rejected reply subtracts one. Then try an edited file.",
+    lead: "Fit a word-based reranker, then edit a row and retry. Only the original training file should pass.",
   },
   {
     name: "Release decision",
     icon: FileDown,
     title: "Would you ship Model A?",
-    lead: "The signatures check out. The sample is too small to justify shipping. These are scripted choices from two simulated testnet IDs.",
+    lead: "The signatures check out. Two simulated testnet IDs cast these scripted votes.",
   },
 ];
 export function Judge({ offline = false }: { offline?: boolean }) {
@@ -541,17 +553,30 @@ export function Judge({ offline = false }: { offline?: boolean }) {
   const [issue, setIssue] = useState("");
   const [busy, setBusy] = useState(false);
   const [inspect, setInspect] = useState(false);
+  const [focus, setFocus] = useState(false);
+  useEffect(() => {
+    if (!focus) return;
+    const exit = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setFocus(false);
+    };
+    window.addEventListener("keydown", exit);
+    return () => window.removeEventListener("keydown", exit);
+  }, [focus]);
+  const [downloaded, setDownloaded] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const data = useMemo(() => recorded(7), []);
   const dispute = useMemo(() => recorded(8), []);
   const { report: r, evidence, records } = data;
   const completed = done.includes(step);
   const add = (id: number) => setDone((old) => (old.includes(id) ? old : [...old, id]));
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+    heading.current?.focus({ preventScroll: true });
+  }, [step]);
   const move = (n: number) => {
+    if (n === 6) add(6);
     setStep(n);
     setIssue("");
-    heading.current?.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
   };
   const act = async () => {
     setBusy(true);
@@ -560,7 +585,10 @@ export function Judge({ offline = false }: { offline?: boolean }) {
       const bytes = makePack(evidence);
       const checked = await checkPack(bytes, PINNED, undefined, new TextEncoder().encode(data.file.jsonl));
       if (checked.digest !== data.file.digest) throw Error("Digest mismatch");
-      if (step === 6) saveFile("humanloop-campaign-7.zip", bytes, "application/zip");
+      if (step === 6) {
+        saveFile("humanloop-campaign-7.zip", bytes, "application/zip");
+        setDownloaded(true);
+      }
       add(step);
     } catch {
       setIssue("Verification failed. No download was issued.");
@@ -576,21 +604,52 @@ export function Judge({ offline = false }: { offline?: boolean }) {
   const review = useMemo(() => qualityReview(data), [data]);
   const canAdvance = completed || step === 0;
   return (
-    <div className="review">
+    <div className="review tour" data-focus={focus} data-step={step}>
       <div className="r-heading">
         <div>
           <div className="eyebrow">HumanLoop · Guided review</div>
-          <h1>Judge Mode</h1>
+          <h1>{(offline || focus) && "HumanLoop · "}Judge Mode</h1>
         </div>
-        <div className="r-source">
-          <span /> Recorded testnet · 14 Dec 2026
+        <div className="tour-tools">
+          {!offline && !focus && <a href="#/timeline">Evidence timeline ↗</a>}
+          <div className="r-source">
+            <span /> Recorded testnet · 14 Dec 2026
+          </div>
+          <button
+            className="ghost tour-toggle"
+            aria-pressed={focus}
+            onClick={() => {
+              window.scrollTo(0, 0);
+              setFocus(!focus);
+            }}
+            title={focus ? "Exit focus view (Esc)" : "Hide the site navigation for presenting"}
+          >
+            {focus ? (
+              <>
+                <Minimize2 />
+                Exit focus
+              </>
+            ) : (
+              <>
+                <Maximize2 />
+                Focus view
+              </>
+            )}
+          </button>
         </div>
       </div>
       <div className="guide">
         <aside className="r-side">
           <div>
             <b>Step {step + 1} of 7</b>
-            <small>≈ 2 min</small>
+            {done.length === 7 ? (
+              <small className="tour-complete">
+                <CheckCircle2 size={15} />
+                Complete
+              </small>
+            ) : (
+              <small>≈ 2 min</small>
+            )}
           </div>
           <progress max={7} value={step + 1} aria-label="Tour position" />
           <nav aria-label="Tour steps">
@@ -608,183 +667,198 @@ export function Judge({ offline = false }: { offline?: boolean }) {
               </button>
             ))}
           </nav>
-          {!offline && (
+          {!offline && !focus && (
             <a href="/judge-offline.html" download>
               <Download size={16} /> Save offline tour
             </a>
           )}
         </aside>
         <section className="r-card r-stage">
-          <div className="eyebrow">
-            {step === 3 ? "Campaign 08" : step === 1 ? "Campaigns 07 + 08" : "Campaign 07"} · {steps[step].name}
-          </div>
-          <h2 ref={heading} tabIndex={-1}>
-            {steps[step].title}
-          </h2>
-          <p className="r-lead">{steps[step].lead}</p>
-          {step === 0 && (
-            <>
-              <div className="r-board">
-                <div className="board-top">
-                  <b>Signed preference votes</b>
-                  <span>8 votes · 2 ME IDs</span>
-                </div>
-                {chart.map((s, i) => (
-                  <div key={s.id} className={"vote-strip strip" + i}>
-                    <span>Model {i ? "B" : "A"}</span>
-                    <div>
-                      {Array.from({ length: s.shown }, (_, j) => (
-                        <i key={j} data-on={j < s.wins} />
-                      ))}
-                    </div>
-                    <b>
-                      {s.wins} / {s.shown}
-                    </b>
+          <div className="stage-content" key={step}>
+            <div className="eyebrow">
+              {step === 3 ? "Campaign 08" : step === 1 ? "Campaigns 07 + 08" : "Campaign 07"} · {steps[step].name}
+            </div>
+            <h2 ref={heading} tabIndex={-1}>
+              {steps[step].title}
+            </h2>
+            <p className="r-lead">{steps[step].lead}</p>
+            {step === 0 && (
+              <>
+                <div className="r-board">
+                  <div className="board-top">
+                    <b>Signed preference votes</b>
+                    <span>8 votes · 2 ME IDs</span>
                   </div>
-                ))}
-                <div className="r-verdict">3 of 4 prompts split evenly. The lead comes from one prompt.</div>
-              </div>
-              <p className="r-note">
-                The sample is too small to recommend a release. The next step shows how a single edit can turn the lead
-                into a tie.
-              </p>
-            </>
-          )}
-          {step === 1 && <Integrity onPass={() => add(1)} />}
-          {step === 2 && (
-            <>
-              <div className="r-ledger">
-                {records
-                  .filter((rec) => /enrolled|refused/i.test(rec.title))
-                  .slice(0, completed ? 4 : 2)
-                  .map((rec) => (
-                    <div key={rec.hash}>
-                      <b>{rec.title}</b>
-                      <span>
-                        Block {rec.height} · Code {rec.code}
-                      </span>
+                  {chart.map((s, i) => (
+                    <div key={s.id} className={"vote-strip strip" + i}>
+                      <span>Model {i ? "B" : "A"}</span>
+                      <div>
+                        {Array.from({ length: s.shown }, (_, j) => (
+                          <i key={j} data-on={j < s.wins} />
+                        ))}
+                      </div>
+                      <b>
+                        {s.wins} / {s.shown}
+                      </b>
                     </div>
                   ))}
-              </div>
-              {!completed ? (
-                <button
-                  onClick={() => {
-                    if (refused?.code) add(2);
-                  }}
-                >
-                  <Fingerprint />
-                  Replay duplicate enrollment
-                </button>
-              ) : (
-                <div className="r-feedback">
-                  <ShieldCheck />
-                  Refused on testnet. The second attempt earned no extra seat.
+                  <div className="r-verdict">3 of 4 prompts split evenly. The lead comes from one prompt.</div>
                 </div>
-              )}
-              <p className="r-note">
-                Transaction inclusion and result codes are checked against saved roots. Refusal reasons are recorded
-                descriptions.
-              </p>
-            </>
-          )}
-          {step === 3 && (
-            <>
-              <div className="r-board">
-                <div className="board-top">
-                  <b>{batch.submitted_count} rows submitted</b>
-                  <span>{formatMec(batch.value)} proposed</span>
-                </div>
-                <div className="dispute-rows">
-                  {Array.from({ length: batch.submitted_count }, (_, i) => (
-                    <span
-                      key={i}
-                      className={completed ? "refused" : batch.challenge?.rows.includes(i) ? "questioned" : ""}
-                    >
-                      Row {i + 1}
-                      <b>{completed ? "Rejected" : batch.challenge?.rows.includes(i) ? "Flagged" : "Review"}</b>
-                    </span>
+                <div className="tour-prompts" aria-label="Votes by prompt">
+                  {review.manifest.prompts.map((p) => (
+                    <div key={p.task_id} data-split={p.flags.includes("split")} title={p.prompt}>
+                      {promptTitles[p.task_id.slice(0, 8)] ?? p.prompt}
+                      <b>
+                        A {p.votes["model-a"]} · B {p.votes["model-b"]}
+                      </b>
+                    </div>
                   ))}
                 </div>
-                <div className="r-verdict">
-                  {completed
-                    ? "Upheld · 0 MEC paid for this batch · 0 training rows"
-                    : "Challenge bond · " + formatMec(batch.challenge?.bond ?? 0)}
-                </div>
-              </div>
-              {!completed ? (
-                <button onClick={() => add(3)}>
-                  <Scale />
-                  Reveal ruling
-                </button>
-              ) : (
-                <div className="r-feedback">
-                  <Check />
-                  One preference from a different batch remains. The demo requester and arbiter share an address.
-                </div>
-              )}
-            </>
-          )}
-          {step === 4 && (
-            <>
-              <div className="r-ledger">
-                {[
-                  "Signed answers and batch receipts",
-                  "Quality key and dataset roots",
-                  records.length + " transaction inclusion and result proofs",
-                  "Exact training JSONL",
-                ].map((t) => (
-                  <div key={t}>
-                    <b>{t}</b>
-                    <span>{completed ? "✓ Passed" : "Ready"}</span>
-                  </div>
-                ))}
-              </div>
-              <button onClick={act} disabled={busy}>
-                <ShieldCheck />
-                {busy ? "Verifying…" : completed ? "Verify again" : "Verify proof pack"}
-              </button>
-              {completed && (
-                <p className="r-note" role="status">
-                  {verifyBundle(evidence.bundle, evidence.chain).checks.length} dataset checks passed · SHA-256{" "}
-                  <code>{short(data.file.digest, 10)}</code>
+                <p className="r-note">
+                  The sample is too small to recommend a release. The next step shows how a single edit can turn the
+                  lead into a tie.
                 </p>
-              )}
-            </>
-          )}
-          {step === 5 && <Lab compact data={data} onPass={() => add(5)} />}
-          {step === 6 && (
-            <>
-              <Decision review={review} />
-              <Example review={review} />
-              <div className="r-steps">
-                {!offline && (
-                  <a className="button" href="#/quality">
-                    Inspect disagreements <ArrowRight size={16} />
-                  </a>
+              </>
+            )}
+            {step === 1 && <Integrity onPass={() => add(1)} />}
+            {step === 2 && (
+              <>
+                <div className="r-ledger">
+                  {records
+                    .filter((rec) => /enrolled|refused/i.test(rec.title))
+                    .slice(0, completed ? 4 : 2)
+                    .map((rec) => (
+                      <div key={rec.hash}>
+                        <b>{rec.title}</b>
+                        <span>
+                          Block {rec.height} · Code {rec.code}
+                        </span>
+                      </div>
+                    ))}
+                </div>
+                {!completed ? (
+                  <button
+                    onClick={() => {
+                      if (refused?.code) add(2);
+                    }}
+                  >
+                    <Fingerprint />
+                    Replay duplicate enrollment
+                  </button>
+                ) : (
+                  <div className="r-feedback">
+                    <ShieldCheck />
+                    Refused on testnet. The second attempt earned no extra seat.
+                  </div>
                 )}
-                <button className="ghost" onClick={act} disabled={busy}>
-                  <Download />
-                  {completed ? "Download again" : "Download proof pack"}
-                </button>
-              </div>
-              <details className="review-detail" open={inspect} onToggle={(ev) => setInspect(ev.currentTarget.open)}>
-                <summary>Reproduce the check offline</summary>
-                <p>
-                  Use a trusted checkout, Node 24 and npm ci. Saved checks rely on the checkout’s pinned state and block
-                  roots.
+                <p className="r-note">
+                  Transaction inclusion and result codes are checked against saved roots. Refusal reasons are recorded
+                  descriptions.
                 </p>
-                <code>npm run verify -- --file humanloop-campaign-7.zip</code>
-              </details>
-              {!offline && (
-                <div className="r-steps">
-                  <a href="#/evidence">All evidence ↗</a>
-                  <a href="#/submission">Submission ↗</a>
-                  <a href="#/lab">Full Training Lab ↗</a>
+                <details className="review-detail">
+                  <summary>Why Meta Earth? Compare five scenarios</summary>
+                  <WhyME offline={offline} />
+                </details>
+              </>
+            )}
+            {step === 3 && (
+              <>
+                <div className="r-board">
+                  <div className="board-top">
+                    <b>{batch.submitted_count} rows submitted</b>
+                    <span>{formatMec(batch.value)} proposed</span>
+                  </div>
+                  <div className="dispute-rows">
+                    {Array.from({ length: batch.submitted_count }, (_, i) => (
+                      <span
+                        key={i}
+                        className={completed ? "refused" : batch.challenge?.rows.includes(i) ? "questioned" : ""}
+                      >
+                        Row {i + 1}
+                        <b>{completed ? "Rejected" : batch.challenge?.rows.includes(i) ? "Flagged" : "Review"}</b>
+                      </span>
+                    ))}
+                  </div>
+                  <div className="r-verdict">
+                    {completed
+                      ? "Upheld · 0 MEC paid for this batch · 0 training rows"
+                      : "Challenge bond · " + formatMec(batch.challenge?.bond ?? 0)}
+                  </div>
                 </div>
-              )}
-            </>
-          )}
-          {issue && <div role="alert">{issue}</div>}
+                {!completed ? (
+                  <button onClick={() => add(3)}>
+                    <Scale />
+                    Reveal ruling
+                  </button>
+                ) : (
+                  <div className="r-feedback">
+                    <Check />
+                    One preference from a different batch remains. The demo requester and arbiter share an address.
+                  </div>
+                )}
+              </>
+            )}
+            {step === 4 && (
+              <>
+                <div className="r-ledger">
+                  {[
+                    "Signed answers and batch receipts",
+                    "Quality key and dataset roots",
+                    records.length + " transaction inclusion and result proofs",
+                    "Exact training JSONL",
+                  ].map((t) => (
+                    <div key={t}>
+                      <b>{t}</b>
+                      <span>{completed ? "✓ Passed" : "Ready"}</span>
+                    </div>
+                  ))}
+                </div>
+                <button onClick={act} disabled={busy}>
+                  <ShieldCheck />
+                  {busy ? "Verifying…" : completed ? "Verify again" : "Verify proof pack"}
+                </button>
+                {completed && (
+                  <p className="r-note" role="status">
+                    {verifyBundle(evidence.bundle, evidence.chain).checks.length} dataset checks passed · SHA-256{" "}
+                    <code>{short(data.file.digest, 10)}</code>
+                  </p>
+                )}
+              </>
+            )}
+            {step === 5 && <Lab compact data={data} onPass={() => add(5)} />}
+            {step === 6 && (
+              <>
+                <Decision review={review} />
+                <Example review={review} compact />
+                <div className="r-steps">
+                  {!offline && (
+                    <a className="button" href="#/quality">
+                      Inspect disagreements <ArrowRight size={16} />
+                    </a>
+                  )}
+                  <button className="ghost" onClick={act} disabled={busy}>
+                    <Download />
+                    {downloaded ? "Download again" : "Download proof pack"}
+                  </button>
+                  {!offline && <a href="#/evidence">Review another dataset ↗</a>}
+                </div>
+                <details className="review-detail" open={inspect} onToggle={(ev) => setInspect(ev.currentTarget.open)}>
+                  <summary>Reproduce the check offline</summary>
+                  <p>
+                    Use a trusted checkout, Node 24 and npm ci. Saved checks rely on the checkout’s pinned state and
+                    block roots.
+                  </p>
+                  <code>npm run verify -- --file humanloop-campaign-7.zip</code>
+                  {!offline && (
+                    <p>
+                      <a href="#/playground">Try the Developer Playground ↗</a>
+                    </p>
+                  )}
+                </details>
+              </>
+            )}
+            {issue && <div role="alert">{issue}</div>}
+          </div>
           <div className="r-bottom">
             <button className="ghost" disabled={busy || step === 0} onClick={() => move(step - 1)}>
               <ArrowLeft />
@@ -805,6 +879,8 @@ export function Judge({ offline = false }: { offline?: boolean }) {
               <button
                 onClick={() => {
                   setDone([]);
+                  setDownloaded(false);
+                  setInspect(false);
                   move(0);
                 }}
               >
@@ -816,7 +892,9 @@ export function Judge({ offline = false }: { offline?: boolean }) {
         </section>
       </div>
       <p className="r-note">
-        {offline ? (
+        {focus ? (
+          "Meta Earth · Simulated testnet identities · Saved evidence · No wallet needed"
+        ) : offline ? (
           "This file runs locally. No internet connection or wallet is needed."
         ) : (
           <>

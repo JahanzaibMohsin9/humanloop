@@ -17,6 +17,7 @@ RUN npm ci --no-audit --no-fund
 COPY packages/proofs packages/proofs
 COPY coordinator coordinator
 COPY web web
+COPY demo/consumer/humanloop.py demo/consumer/humanloop.py
 COPY deployments deployments
 # Shown in the page footer; deploy/gcp/deploy.sh passes the shipped commit.
 ARG GIT_COMMIT=dev

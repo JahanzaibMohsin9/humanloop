@@ -108,7 +108,7 @@ export function App() {
   if (route[0] === "c" && route[1] && route[2] === "manage") page = <Manage cid={Number(route[1])} />;
   else if (route[0] === "c" && route[1]) page = <Work cid={Number(route[1])} />;
   else if (route[0] === "preview") page = <><a href="#/">← Overview</a><h1>Try labeling</h1><TaskPreview cid={7} inf={{chain_id: PINNED.chainId, contract: PINNED.contract, operator: "", denom: "umec", lcd: PINNED.lcd}} expanded/><a className="button" href="#/campaigns">Browse campaigns <ArrowUpRight/></a></>;
-  else if (["judge","lab","quality","evidence","submission"].includes(route[0])) page=<Suspense fallback={<p role="status">Loading evidence…</p>}><Review key={route[0]} page={route[0]}/></Suspense>;
+  else if (["judge","lab","quality","evidence","submission","timeline","playground"].includes(route[0])) page=<Suspense fallback={<p role="status">Loading evidence…</p>}><Review key={route[0]} page={route[0]} params={route.slice(1)}/></Suspense>;
   else if (route[0] === "benchmark") page=<Suspense fallback={<p role="status">Loading benchmark…</p>}><Benchmark key={route[1]||7} cid={Number(route[1]||7)}/></Suspense>;
   else if (route[0] === "new") page = <NewCampaign />;
   else if (route[0] === "cert" && route[1]) page = <Certificate key={route[1]} cid={Number(route[1])} />;
@@ -127,7 +127,8 @@ export function App() {
           <a href="#/lab" aria-current={route[0] === "lab" ? "page" : undefined}>Training Lab</a>
           <a href="#/benchmark" aria-current={route[0] === "benchmark" ? "page" : undefined}>Benchmark</a>
           <a href="#/campaigns" aria-current={route[0] === "campaigns" ? "page" : undefined}><Layers3/> Campaigns</a>
-          <a href="#/evidence" aria-current={route[0] === "evidence" ? "page" : undefined}>Evidence</a>
+          <a href="#/evidence" aria-current={["evidence","timeline"].includes(route[0]) ? "page" : undefined}>Evidence</a>
+          <a href="#/playground" aria-current={route[0] === "playground" ? "page" : undefined}>Developers</a>
         </nav>
         <span className="net">ME Testnet</span>
         <WalletButton />
@@ -150,6 +151,8 @@ export function App() {
             (no admin)
           </span>
           <a href="#/submission">HARBOR submission</a>
+          <a href="#/timeline">Evidence timeline</a>
+          <a href="#/playground">Developer Playground</a>
           <a href="#/new">New campaign</a>
           <span title="The commit this page was built from">
             Build <code>{__COMMIT__}</code>

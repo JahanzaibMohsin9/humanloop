@@ -158,7 +158,7 @@ export function Certificate({ cid }: { cid: number }) {
   const report = edit?.report ?? result?.report;
   const tally = edit?.tally ?? result?.tally;
   const file = result?.file;
-  const filename = "humanloop-" + cid + ".jsonl";
+  const filename = "humanloop-campaign-" + cid + ".jsonl";
   const save = (name: string, content: string, type: string) => {
     const url = URL.createObjectURL(new Blob([content], { type }));
     const a = document.createElement("a");

@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, CircleDollarSign, FileCheck2, Layers, ListChecks, Users, Plus, ScanLine } from "lucide-react";
+import { ArrowRight, ArrowUpRight, FileCheck2, Layers, ListChecks, Users, Plus, ScanLine } from "lucide-react";
 import { Replay, Wave } from "./Replay";
 import { useEffect, useState } from "react";
 import { Campaign, CanEnroll, formatMec, get } from "../api";
@@ -38,7 +38,10 @@ export function Home({ browse = false }: { browse?: boolean }) {
                 <br />
                 you can <em>verify.</em>
               </h1>
-              <p>Collect signed votes from ME ID holders, pay reviewers in MEC, and check every answer against the blockchain.</p>
+              <p>
+                Collect signed votes from ME ID holders, pay reviewers in MEC, and check every answer against the
+                blockchain.
+              </p>
               <div className="hero-actions">
                 <a href="#/judge" className="button">
                   <ScanLine />
@@ -48,14 +51,19 @@ export function Home({ browse = false }: { browse?: boolean }) {
                   Try labeling <ArrowRight />
                 </a>
               </div>
-              <small>Wallet-free · 2 min tour &nbsp; <a className="submission-link" href="#/submission">Submission guide ↗</a></small>
+              <small>
+                Wallet-free · 2 min tour &nbsp;{" "}
+                <a className="submission-link" href="#/submission">
+                  Submission guide ↗
+                </a>
+              </small>
             </div>
             <Replay />
           </div>
         </section>
       )}
       <section className="catalog">
-        {campaigns && campaigns.length > 0 && <NetworkStats campaigns={campaigns} />}
+        <NetworkStats campaigns={campaigns} />
         <div className="catalog-heading">
           {browse ? <h1>Campaigns</h1> : <h2>Campaigns</h2>}
           <a className="button" href="#/new">
@@ -131,34 +139,66 @@ export function Home({ browse = false }: { browse?: boolean }) {
   );
 }
 
-/** Totals read from the contract's own per-campaign counters (via the coordinator's campaign list). */
-function NetworkStats({ campaigns }: { campaigns: Campaign[] }) {
-  const sum = (f: (c: Campaign) => number) => campaigns.reduce((n, c) => n + f(c), 0);
-  const paid = sum((c) => (c.stats.tasks_credited ?? 0) - (c.stats.gold_credited ?? 0));
-  const seats = sum((c) => c.stats.n_unique_humans ?? 0);
-  const certified = campaigns.filter((c) => c.status === "closed").length;
-  const mec = campaigns.reduce((total, c) => total + BigInt(c.ledger.paid_total ?? "0"), 0n);
-  const icons = [Layers, Users, ListChecks, CircleDollarSign, FileCheck2];
-  const items: Array<[string | number, string, string]> = [
-    [campaigns.length, "Campaigns", "Funded through the HumanLoop contract on Meta Earth testnet"],
-    [seats, "ME ID seats", "One seat per ME ID per campaign, checked by the contract"],
-    [paid, "Paid labels", "Accepted answers paid from escrow (hidden quality checks not counted)"],
-    [formatMec(mec), "Worker rewards", "Rewards released by finalized payout rounds"],
-    [certified, "Certified datasets", "Closed campaigns with an on-chain certificate anyone can re-check"],
-  ];
+function NetworkStats({ campaigns }: { campaigns: Campaign[] | null }) {
+  const [metrics, setMetrics] = useState<ReturnType<typeof import("./saved").loadEvidence>["metrics"]>();
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let active = true;
+    import("./saved")
+      .then(({ loadEvidence }) => {
+        if (active) setMetrics(loadEvidence().metrics);
+      })
+      .catch(() => setFailed(true));
+    return () => {
+      active = false;
+    };
+  }, []);
+  const icons = [Layers, FileCheck2, Users, ListChecks];
+  const open = campaigns?.filter((c) => c.status === "open") ?? [];
+  const paid = open.reduce((n, c) => n + (c.stats.tasks_credited ?? 0) - (c.stats.gold_credited ?? 0), 0);
+  const mec = campaigns?.reduce((n, c) => n + BigInt(c.ledger.paid_total ?? "0"), 0n);
   return (
-    <div className="netstats" aria-label="Live totals from the contract">
-      {items.map(([v, label, title], i) => {
-        const Icon = icons[i];
-        return (
-          <div key={label} title={title}>
-            <Icon />
-            <b>{v}</b>
-            <span>{label}</span>
-          </div>
-        );
-      })}
-    </div>
+    <>
+      <div className="netstats certified-stats" aria-label="Verified saved campaigns">
+        {metrics ? (
+          metrics.map(([label, value], i) => {
+            const Icon = icons[i];
+            return (
+              <div key={label}>
+                <Icon />
+                <b>{value}</b>
+                <span>{label}</span>
+              </div>
+            );
+          })
+        ) : (
+          <p role="status">{failed ? "Saved evidence could not be verified." : "Verifying saved evidence…"}</p>
+        )}
+      </div>
+      <div className="home-links">
+        <a href="#/evidence">Saved testnet evidence · 14 Dec 2026 ↗</a>
+        <a href="#/timeline">Evidence timeline ↗</a>
+        <a href="#/playground">Developer Playground ↗</a>
+      </div>
+      {campaigns && (
+        <details className="live-summary">
+          <summary>
+            Live testnet activity · {open.length} open {open.length === 1 ? "campaign" : "campaigns"} · {paid}{" "}
+            additional paid votes
+          </summary>
+          <p>
+            Open campaigns are outside the certified totals above. Across all {campaigns.length} campaigns the contract
+            has paid {formatMec(mec ?? 0n)} in rewards, including quality checks. A testnet ID can participate in
+            several campaigns.
+          </p>
+          {open.map((c) => (
+            <a key={c.cid} href={"#/c/" + c.cid}>
+              #{c.cid} · {c.title} ↗
+            </a>
+          ))}
+        </details>
+      )}
+    </>
   );
 }
 
@@ -238,11 +278,14 @@ function JudgePanel({ firstOpen }: { firstOpen?: Campaign }) {
   useEffect(() => {
     setCheck(null);
     if (w.address && firstOpen)
-      get<CanEnroll>(`/api/campaigns/${firstOpen.cid}/can-enroll?address=${w.address}`).then(setCheck, () => setCheck(null));
+      get<CanEnroll>(`/api/campaigns/${firstOpen.cid}/can-enroll?address=${w.address}`).then(setCheck, () =>
+        setCheck(null),
+      );
   }, [w.address, firstOpen?.cid]);
 
   const hasId = check ? check.code !== "no_me_id" && check.code !== "query_failed" : null;
-  const levelOk = check?.kyc_level != null && check.min_kyc_level != null ? check.kyc_level >= check.min_kyc_level : null;
+  const levelOk =
+    check?.kyc_level != null && check.min_kyc_level != null ? check.kyc_level >= check.min_kyc_level : null;
   const steps: Array<[string, boolean | null, React.ReactNode]> = [
     [
       "Meta Earth Wallet installed",
@@ -301,13 +344,13 @@ function JudgePanel({ firstOpen }: { firstOpen?: Campaign }) {
         ))}
       </ol>
       <p className="muted small">
-        Then open a campaign, read the terms and enroll: one transaction from your wallet (fee about 0.0001 MEC; the faucet gives 2 MEC a
-        day). Answer a few tasks; confirm your batch; you are paid automatically after the review window. Optionally create your own small
-        campaign as a requester.
+        Then open a campaign, read the terms and enroll: one transaction from your wallet (fee about 0.0001 MEC; the
+        faucet gives 2 MEC a day). Answer a few tasks; confirm your batch; you are paid automatically after the review
+        window. Optionally create your own small campaign as a requester.
       </p>
       <p className="muted small">
-        On testnet, ME IDs come from ME's self-serve faucet and are simulated (no real identity check). On mainnet the same contract query
-        reads real KYC.
+        On testnet, ME IDs come from ME's self-serve faucet and are simulated (no real identity check). On mainnet the
+        same contract query reads real KYC.
       </p>
     </details>
   );

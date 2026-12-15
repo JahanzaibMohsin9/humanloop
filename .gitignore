@@ -56,3 +56,4 @@ coordinator/data/
 
 # Pilot source answers and unrevealed checks
 /demo/pilot/private/
+/web/public/humanloop-starter.zip

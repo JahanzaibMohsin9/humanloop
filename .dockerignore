@@ -7,7 +7,11 @@ spikes
 archive
 internal
 docs
-demo
+demo/*
+!demo/consumer
+demo/consumer/*
+!demo/consumer/humanloop.py
+web/public/humanloop-starter.zip
 contracts
 **/.env
 **/.env.*

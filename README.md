@@ -1,4 +1,4 @@
-[![HumanLoop. Verify signed feedback before training.](docs/evidence/humanloop.svg)](https://35-247-188-241.sslip.io/#/submission)
+[![HumanLoop. Verify signed feedback before training.](docs/evidence/cover.png)](https://35-247-188-241.sslip.io/#/submission)
 
 # HumanLoop
 
@@ -23,6 +23,15 @@ Use **Judge Mode** to change an answer, inspect a refused enrollment, follow a d
 | Five certificates, 18 paid preferences from three distinct simulated IDs, 234 dataset checks and 18 selected transaction proofs. | A word-based preference model and a synthetic verifier workload at 100, 1,000 and 10,000 labels. |
 | [Read the live benchmark](https://35-247-188-241.sslip.io/#/benchmark/7) | [Methods and results](docs/evidence/experiments.md) |
 
+## Trace the evidence and try an import
+
+| [Evidence timeline](https://35-247-188-241.sslip.io/#/timeline/7/2) | [Developer Playground](https://35-247-188-241.sslip.io/#/playground) |
+|---|---|
+| [![Trace a saved result](docs/evidence/timeline.png)](https://35-247-188-241.sslip.io/#/timeline/8/4) | [![Verify the original training file](docs/evidence/playground.png)](https://35-247-188-241.sslip.io/#/playground) |
+| Follow the duplicate seat refusal in campaign 7 or the dispute in campaign 8. The timeline distinguishes transaction proofs, signed answers, contract state and local analysis. | Remove a row or change a reply, then compare the digest and verification result. Select **Your files** to check an original pair locally in the browser. |
+
+[Download the offline starter](https://35-247-188-241.sslip.io/humanloop-starter.zip). Extract the outer ZIP, leave the proof ZIP intact and run `python example.py` in the extracted directory with Python 3.10+ and Node 24. Run `python humanloop.py` to see the deletion rejected. The included verifier uses the same pinned evidence as the site. Use a separately trusted checkout for an independent check.
+
 ## Verify in a clean checkout
 
 Use Node 24. These checks need no operator key and send no transactions.
@@ -37,7 +46,7 @@ npm run scale           # synthetic local measurements, no network or wallet
 
 The CLI reconstructs the training data and checks for missing, duplicated or changed rows in the hosted file. It also proves that an edited vote and an omitted quality key fail verification. The offline replay checks the saved inputs for internal consistency. Only a live read confirms what the node currently reports.
 
-**Download verified JSONL** builds the file from the checked rows in your browser. Paid preferences only, excluding quality questions and rejected batches. The verified file omits the coordinator's private-key-derived annotator alias. **Evaluation report** includes vote counts, agreement, item bootstrap intervals when applicable, position bias diagnostics and the training file digest.
+**Download verified JSONL** builds the file from the checked rows in your browser. Paid preferences only, excluding quality questions and rejected batches. Use the original `humanloop-campaign-7.jsonl` with the matching proof ZIP. The legacy coordinator export adds an `annotator` alias and fails the strict byte comparison. **Evaluation report** includes vote counts, agreement, item bootstrap intervals when applicable, position bias diagnostics and the training file digest.
 
 ## Inspect a benchmark
 

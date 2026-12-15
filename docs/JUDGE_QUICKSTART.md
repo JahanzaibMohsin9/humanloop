@@ -2,13 +2,18 @@
 
 ## Guided review · About two minutes
 
+On desktop, **Focus view** hides the site navigation. Press **Esc** to return. Use **Restart tour** to reset the steps. The tour never records your screen.
+
+Open the [evidence timeline](https://35-247-188-241.sslip.io/#/timeline) to follow each campaign. Campaign 7 shows a [refused second seat](https://35-247-188-241.sslip.io/#/timeline/7/2). Campaign 8 shows an [upheld dispute](https://35-247-188-241.sslip.io/#/timeline/8/4). Settlement amounts come from the saved ledger. Each transaction link opens the ME node’s JSON response.
+
 Start [Judge Mode](https://35-247-188-241.sslip.io/#/judge) or open the [standalone tour](https://35-247-188-241.sslip.io/judge-offline.html) saved to your computer. These steps use recorded public testnet evidence. The final ZIP can be verified independently. For a fresh read, use the [live benchmark](https://35-247-188-241.sslip.io/#/benchmark/7).
 
 1. Inspect the 5–3 result, then try **Flip one vote**. The count ties and verification catches the edit. Try deleting or adding a row, or including work rejected in campaign 8.
 2. Replay the recorded duplicate enrollment and dispute ruling. The second seat was refused and the rejected batch was excluded from the training export.
 3. Select **Verify proof pack**. Fit the local word model, edit one row and watch the import stop. Restore the original and download the ZIP.
 4. On the last step, choose **Run example**. The function returns zero for two negative numbers. Open the [quality review](https://35-247-188-241.sslip.io/#/quality), inspect the flagged prompts and download the exclusion manifest. The recommendation is retrospective. No model release was authorized.
-5. Run `python demo/consumer/humanloop.py` after `npm ci` to check the same subset offline and reject an edited copy. See the [Python example and notebook](../demo/consumer/README.md).
+5. In the [Developer Playground](https://35-247-188-241.sslip.io/#/playground), try **Edit an answer**. Even with all eight rows present, the import stops. Extract the [starter](https://35-247-188-241.sslip.io/humanloop-starter.zip) and run `python example.py` with Python 3.10+ and Node 24 to verify the original offline.
+6. In a trusted checkout, run `python demo/consumer/humanloop.py` after `npm ci` to check the same subset offline and reject an edited copy. See the [Python example and notebook](../demo/consumer/README.md).
 6. In [Training Lab](https://35-247-188-241.sslip.io/#/lab), compare the two editable replies and expand the prompt holdouts and learned weights. Visit the [evidence library](https://35-247-188-241.sslip.io/#/evidence) to explore all five certificates and the synthetic measurements.
 
 ## Other wallet-free paths

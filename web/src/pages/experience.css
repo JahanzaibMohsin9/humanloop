@@ -1,0 +1,377 @@
+.px-tabs,
+.px-files > div,
+.px-header,
+.px-header b,
+.px-foot,
+.tl-grid nav a,
+.tl-fact span,
+.px-console h2,
+.px-lines span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.px-tabs {
+  flex-wrap: wrap;
+  margin: 0 0 20px;
+  gap: 8px;
+}
+.px-tabs button,
+.px-tabs a,
+.tl-grid nav a {
+  font-size: 14px;
+  font-weight: 700;
+  background: var(--card);
+  box-shadow: none;
+  border: 1px solid var(--line);
+  padding: 11px 16px;
+  border-radius: 11px;
+  text-decoration: none;
+  color: var(--muted);
+}
+.px-tabs span,
+.tl-grid nav span {
+  font: 600 12px monospace;
+  opacity: 0.83;
+}
+.px-tabs svg,
+.px-files svg,
+.px-header svg,
+.px-start a svg {
+  width: 17px;
+  height: 17px;
+}
+.px-tabs button:hover:not(:disabled),
+.px-tabs a:hover,
+.tl-grid nav a:hover {
+  color: var(--accent);
+  background: var(--tint);
+  transform: none;
+  box-shadow: none;
+}
+.px-tabs [aria-pressed="true"],
+.px-tabs [aria-current],
+.tl-grid nav [aria-current] {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-color: var(--accent);
+}
+.px-grid,
+.tl-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.px-page h2,
+.tl-grid h2 {
+  font-size: 26px;
+}
+.px-page .r-card,
+.px-console,
+.tl-grid article {
+  padding: clamp(18px, 2.4vw, 30px);
+}
+.px-page .r-card p,
+.tl-grid article > p {
+  font-size: 15px;
+  margin: 10px 0 16px;
+}
+.px-input,
+.tl-grid article {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.px-input label,
+.px-input input,
+.px-files,
+.tl-grid article > * {
+  width: 100%;
+  min-width: 0;
+}
+.px-input input {
+  margin: 6px 0 12px;
+  padding: 8px;
+}
+.px-input label {
+  margin: 0;
+  font-size: 13px;
+}
+.px-files {
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 5px 14px;
+}
+.px-files > div {
+  font-size: 14px;
+  padding: 11px 0;
+}
+.px-files > div + div {
+  border-top: 1px solid var(--line);
+}
+.px-files b {
+  font-size: 12px;
+  color: var(--muted);
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.px-files svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.px-diff {
+  padding: 14px 0 22px;
+  color: var(--muted);
+  font: 13px monospace;
+}
+.px-diff del {
+  color: var(--bad);
+}
+.px-diff ins {
+  color: var(--r-green);
+  text-decoration: none;
+}
+.px-input .r-steps,
+.tl-grid .r-bottom {
+  margin-top: auto;
+}
+.px-console,
+.px-code {
+  min-width: 0;
+  background: radial-gradient(ellipse at 110% -18%, #474385, transparent 57%), #11182f;
+  color: #fff;
+  border-radius: 20px;
+}
+.px-header,
+.px-lines span {
+  justify-content: space-between;
+}
+.px-header {
+  color: #b7bfe1;
+  font-size: 12px;
+  border-bottom: 1px solid #ffffff20;
+  padding-bottom: 14px;
+  flex-wrap: wrap;
+}
+.px-header b {
+  font-size: 14px;
+  color: #f3f5ff;
+}
+.px-header svg {
+  color: #9f98ff;
+}
+.px-console .pass {
+  color: #66ead1;
+}
+.px-console .fail {
+  color: #ffb4a3;
+}
+.px-console h2 {
+  margin: 20px 0 12px;
+}
+.px-lines span,
+.px-console p {
+  font-size: 14px;
+  color: #c7cfea;
+  padding: 4px 0;
+}
+.px-lines b {
+  color: white;
+  font-family: monospace;
+}
+.px-verdict {
+  border-radius: 9px;
+  padding: 11px 14px;
+  margin: 14px 0;
+  font-size: 14px;
+  font-weight: 650;
+  background: #ffffff10;
+  color: #e3e7ff;
+}
+.px-console summary,
+.px-console code {
+  font-size: 12px;
+  color: #b9c3e9;
+  cursor: pointer;
+}
+.px-console code,
+.tl-receipt code,
+.tl-digest {
+  display: block;
+  word-break: break-all;
+  line-height: 1.6;
+  margin-top: 6px;
+}
+.px-foot {
+  margin: 12px 0 28px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 13px;
+  gap: 8px 16px;
+}
+.px-foot span {
+  margin-right: auto;
+}
+.px-foot button.link {
+  padding: 0;
+  font-size: 13px;
+}
+.px-start {
+  align-items: center;
+  gap: 30px;
+}
+.px-code {
+  padding: 16px 20px;
+  border-radius: 14px;
+}
+.px-header button {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  font-size: 12px;
+  color: white;
+  padding: 4px 8px;
+}
+.px-code pre {
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 14px 0 0;
+  background: transparent;
+  padding: 0;
+  color: #cabfff;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tl-grid {
+  grid-template-columns: 260px minmax(0, 1fr);
+  margin-bottom: 24px;
+}
+.tl-grid nav {
+  display: grid;
+  gap: 5px;
+  align-content: start;
+}
+.tl-grid nav a:not([aria-current]) {
+  background: transparent;
+  border-color: transparent;
+}
+.tl-grid nav a:hover {
+  border-color: var(--line);
+}
+.tl-fact {
+  border-radius: 12px;
+  background: var(--tint);
+  padding: 15px 18px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--accent);
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.tl-receipt,
+.tl-digest {
+  font-size: 13px;
+  padding: 12px 0;
+  color: var(--muted);
+}
+.tl-receipt + .tl-receipt {
+  border-top: 1px solid var(--line);
+}
+.tl-receipt .r-heading {
+  margin-bottom: 4px;
+  color: var(--fg);
+  gap: 4px;
+  font-size: 14px;
+}
+.tl-refused {
+  color: var(--bad);
+}
+.tl-pass {
+  color: var(--r-green);
+}
+.tl-receipt code,
+.tl-grid article p.r-note {
+  font-size: 13px;
+}
+.tl-grid article p.r-note svg {
+  vertical-align: middle;
+  color: var(--r-green);
+}
+.tl-grid .r-bottom {
+  font-size: 14px;
+  padding-top: 14px;
+}
+@media (max-width: 940px) {
+  .px-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tl-grid {
+    grid-template-columns: 216px minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .px-tabs,
+  .tl-grid nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .px-tabs button,
+  .px-tabs a,
+  .tl-grid nav a {
+    padding: 10px 8px;
+    font-size: 13px;
+    gap: 5px;
+  }
+  .tl-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tl-grid article {
+    scroll-margin-top: 12px;
+  }
+  .px-files > div {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .px-code pre {
+    font-size: 12px;
+  }
+  .px-code {
+    padding: 14px;
+  }
+  .px-start {
+    gap: 18px;
+  }
+  .px-files svg,
+  .px-tabs span {
+    display: none;
+  }
+}
+.tl-grid article {
+  scroll-margin-top: 84px;
+}
+@media (min-width: 921px) and (max-height: 820px) {
+  main:has(.px-page, .tl) {
+    padding-top: 16px;
+  }
+  :is(.px-page, .tl) .r-tools {
+    margin-bottom: 12px;
+  }
+  :is(.px-page, .tl) .r-lead {
+    max-width: none;
+    margin: 6px 0 14px;
+    font-size: 15px;
+  }
+  .px-page .r-card,
+  .px-console,
+  .tl-grid article {
+    padding: 21px 24px;
+  }
+  .px-tabs {
+    margin-bottom: 15px;
+  }
+  .px-console h2 {
+    margin: 12px 0 10px;
+  }
+}

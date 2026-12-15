@@ -9,12 +9,15 @@ import {
   FileCheck2,
   Layers3,
 } from "lucide-react";
-import { verifyBundle } from "@humanloop/proofs";
+import { Playground } from "./Playground";
+import { Timeline } from "./Timeline";
+import { loadEvidence } from "./saved";
 import { makePack } from "@humanloop/proofs/pack";
-import { examples, recorded } from "@humanloop/proofs/study";
+
 import scale from "../../../packages/proofs/test-vectors/scale.json";
 import { Judge, TrainingLab, ReviewBoundary } from "./Judge";
 import { QualityPage, saveFile } from "./Quality";
+import "./experience.css";
 import { PINNED } from "../network";
 import { formatMec } from "../api";
 
@@ -195,41 +198,22 @@ function Workload() {
   );
 }
 function EvidenceLibrary() {
-  const datasets = useMemo(
-    () =>
-      examples.map((id) => {
-        const x = recorded(id);
-        return { ...x, checks: verifyBundle(x.evidence.bundle, x.evidence.chain).checks.length };
-      }),
-    [],
-  );
-  const ids = new Set<string>();
-  for (const x of datasets)
-    for (const round of x.evidence.chain.rounds)
-      for (const b of round.batches) {
-        if (b.status === "accepted" && b.accepted_count > b.gold_count)
-          ids.add(x.evidence.chain.enrollments.find((e) => e.enrollment_id === b.enrollment_id)!.did);
-      }
+  const { datasets, metrics, transactions } = useMemo(loadEvidence, []);
   const [mode, setMode] = useState("All");
   return (
     <div className="review">
       <div className="r-tools">
         <a href="#/submission">← Submission</a>
-        <a href="#/lab">Training Lab ↗</a>
+        <a href="#/timeline">Evidence timeline ↗</a>
       </div>
       <div className="eyebrow">Saved records · 14 Dec 2026</div>
       <h1>Evidence library</h1>
       <p className="r-lead">
-        Five closed examples, reconstructed in your browser. Open a benchmark for a fresh network read or keep a
-        verified archive for offline inspection.
+        Five closed examples and {transactions} transaction proofs, reconstructed in your browser. Open a benchmark for
+        a fresh network read or keep a verified archive for offline inspection.
       </p>
       <div className="r-board totals">
-        {[
-          ["Certified votes", datasets.reduce((n, x) => n + x.file.count, 0)],
-          ["Voting testnet IDs", ids.size],
-          ["Dataset checks", datasets.reduce((n, x) => n + x.checks, 0)],
-          ["Transaction proofs", datasets.reduce((n, x) => n + x.records.length, 0)],
-        ].map(([label, n]) => (
+        {metrics.map(([label, n]) => (
           <div key={label}>
             <b>{n}</b>
             <span>{label}</span>
@@ -293,6 +277,18 @@ function EvidenceLibrary() {
 function Submission() {
   const cards = [
     {
+      icon: Layers3,
+      name: "Evidence timeline",
+      copy: "Trace funding, enrollment, settlement and review across two separate stories.",
+      url: "#/timeline",
+    },
+    {
+      icon: Archive,
+      name: "Developer Playground",
+      copy: "Check the original ZIP, try an edited export and run the Python starter.",
+      url: "#/playground",
+    },
+    {
       icon: ShieldCheck,
       name: "Judge Mode",
       copy: "Change a vote and replay an upheld dispute in seven steps.",
@@ -347,8 +343,8 @@ function Submission() {
             "25",
             "ME application",
             "DID enrollment, escrow and an upheld challenge.",
-            "Inspect settlement",
-            "#/benchmark/8",
+            "Inspect ruling",
+            "#/timeline/8/4",
           ],
           [
             "20",
@@ -357,7 +353,7 @@ function Submission() {
             "Quality review",
             "#/quality",
           ],
-          ["15", "Innovation", "Edit a signed choice and test the import gate.", "Try an edit", "#/lab"],
+          ["15", "Innovation", "Change a reply and test the import check.", "Try an edit", "#/playground"],
           ["10", "User experience", "Seven steps, saved evidence and no wallet.", "Take the tour", "#/judge"],
         ].map(([weight, title, desc, action, url]) => (
           <a key={title} href={url}>
@@ -427,10 +423,14 @@ function Submission() {
     </div>
   );
 }
-export default function Review({ page }: { page: string }) {
+export default function Review({ page, params }: { page: string; params: string[] }) {
   return (
     <ReviewBoundary>
-      {page === "judge" ? (
+      {page === "playground" ? (
+        <Playground />
+      ) : page === "timeline" ? (
+        <Timeline params={params} />
+      ) : page === "judge" ? (
         <Judge />
       ) : page === "quality" ? (
         <QualityPage />

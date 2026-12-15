@@ -1,0 +1,388 @@
+.tour-tools,
+.tour .tour-complete,
+.tour-example > div {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.tour-tools {
+  flex-wrap: wrap;
+  font-size: 13px;
+  font-weight: 700;
+}
+.tour .tour-complete {
+  color: var(--r-green);
+  gap: 5px;
+  font-weight: 750;
+}
+.me-compare .duo > div,
+.tour-example {
+  padding: 18px;
+  background: var(--bg);
+  border-radius: 12px;
+  font-size: 14px;
+}
+.me-compare .duo > div + div {
+  background: var(--g-bg);
+  color: var(--r-green);
+}
+.me-compare .duo p {
+  margin: 6px 0;
+}
+.tour-example {
+  margin: 12px 0;
+  background: var(--tint);
+  padding: 10px 16px;
+}
+.tour-example > div {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tour-example button.ghost {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+.tour-example strong {
+  color: var(--bad);
+}
+.tour-example summary,
+.tour .review-detail summary {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  cursor: pointer;
+}
+.tour-example summary {
+  margin-top: 4px;
+}
+.tour .r-bottom {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: var(--card);
+  padding: 12px 0;
+  margin: 16px 0 -12px;
+}
+.tour .r-note {
+  margin-top: 10px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage-content {
+    animation: stage-show 0.22s ease-out;
+  }
+  @keyframes stage-show {
+    from {
+      opacity: 0.3;
+      transform: translateY(5px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+@media (min-width: 921px) {
+  main:has(.tour) {
+    padding-top: 16px;
+  }
+  .tour > .r-heading {
+    margin-bottom: 14px;
+  }
+  .tour > .r-heading .eyebrow {
+    display: none;
+  }
+  .tour h1 {
+    font-size: 26px;
+  }
+  .tour .r-side {
+    padding: 10px 0;
+    top: 18px;
+  }
+  .tour .r-side progress {
+    margin: 8px 0 14px;
+  }
+  .tour .r-side nav button {
+    padding: 10px 12px;
+  }
+  .tour .r-stage {
+    padding: 22px 26px;
+  }
+  .tour h2 {
+    font-size: 26px;
+  }
+  .tour .r-lead {
+    margin: 6px 0 14px;
+    font-size: 15px;
+    max-width: none;
+    line-height: 1.48;
+  }
+  .tour .r-board {
+    padding: 20px 24px;
+  }
+  .tour .board-top {
+    margin-bottom: 12px;
+  }
+  .tour .r-verdict {
+    margin-top: 13px;
+    padding-top: 12px;
+  }
+  .tour .review-options,
+  .tour .r-ledger,
+  .tour .r-scores,
+  .tour .r-file {
+    margin: 10px 0;
+  }
+  .tour .r-ledger,
+  .tour .r-scores,
+  .tour .r-file {
+    padding: 10px 16px;
+  }
+  .tour .r-ledger > div {
+    padding: 8px 0;
+  }
+  .tour .r-file + .r-steps,
+  .tour .r-feedback,
+  .tour .r-block,
+  .tour .review-detail,
+  .tour .r-weights {
+    margin-top: 10px;
+  }
+  .tour .r-block,
+  .tour .r-feedback {
+    padding: 10px 14px;
+  }
+  .tour .surface {
+    padding: 14px 18px;
+  }
+  .tour .r-reply textarea {
+    height: 58px;
+    min-height: 0;
+    padding: 7px;
+    margin: 4px 0 0;
+  }
+  .tour .q-decision {
+    padding: 14px 18px;
+  }
+  .tour .q-decision .board-top {
+    margin-bottom: 5px;
+  }
+  .tour .q-decision p {
+    margin-top: 6px;
+    padding-top: 7px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .tour .r-steps {
+    gap: 8px 14px;
+  }
+  .tour button,
+  .tour a.button {
+    font-size: 14px;
+    padding: 10px 15px;
+  }
+  .tour .review-options button.ghost {
+    padding: 7px 12px;
+  }
+  .tour .r-steps .link {
+    padding: 0;
+  }
+  .tour button svg,
+  .tour a.button svg {
+    width: 17px;
+    height: 17px;
+  }
+  .tour .r-bottom {
+    margin-top: 12px;
+  }
+}
+@media (min-width: 921px) and (max-height: 795px) {
+  main:has(.tour) {
+    padding-top: 10px;
+  }
+  .tour > .r-heading {
+    margin-bottom: 10px;
+  }
+  .tour .r-stage {
+    padding: 15px 22px;
+  }
+  .tour h2 {
+    font-size: 23px;
+  }
+  .tour .eyebrow {
+    margin-bottom: 4px;
+  }
+  .tour .r-lead {
+    font-size: 14px;
+    margin: 4px 0 10px;
+  }
+  .tour .r-note {
+    line-height: 1.45;
+    margin-top: 7px;
+  }
+  .tour .r-bottom {
+    margin-top: 10px;
+    padding: 9px 0;
+  }
+  .tour .review-detail {
+    padding: 0;
+  }
+  .tour .r-scores,
+  .tour .r-file {
+    padding: 7px 14px;
+  }
+}
+@media (max-width: 650px) {
+  .tour-tools {
+    gap: 8px;
+  }
+  .tour .r-stage {
+    padding: 17px;
+  }
+  .tour .r-bottom button {
+    padding: 10px;
+    font-size: 13px;
+  }
+  .tour .r-bottom svg {
+    width: 15px;
+  }
+  .me-compare .duo {
+    grid-template-columns: 1fr;
+  }
+}
+html:has(.tour) {
+  overflow-anchor: none;
+  scroll-padding-top: 86px;
+}
+.tour .r-side {
+  top: 86px;
+}
+.tour .review-detail {
+  padding-top: 7px;
+}
+.tour-example strong {
+  margin-left: 6px;
+}
+@media (min-width: 921px) {
+  .tour .r-stage {
+    min-height: min(550px, calc(100vh - 172px));
+    display: flex;
+    flex-direction: column;
+  }
+  .tour .stage-content {
+    flex: 1;
+  }
+}
+.tour-prompts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0;
+}
+.tour-prompts > div {
+  background: var(--bg);
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 11px 12px;
+  color: var(--muted);
+}
+.tour-prompts b {
+  display: block;
+  font-size: 15px;
+  margin-top: 4px;
+  color: var(--fg);
+}
+.tour-prompts [data-split="false"] {
+  background: var(--g-bg);
+}
+.tour-prompts [data-split="false"] b {
+  color: var(--r-green);
+}
+.tour button.tour-toggle {
+  background: var(--card);
+  border-color: var(--line);
+  font-size: 13px;
+  padding: 7px 11px;
+  gap: 7px;
+  color: var(--accent);
+}
+.tour-toggle svg {
+  width: 16px;
+  height: 16px;
+}
+#root:has(.tour[data-focus="true"]) > :is(header, footer) {
+  display: none;
+}
+main:has(.tour[data-focus="true"]) {
+  padding-bottom: 14px;
+}
+.tour[data-focus="true"] .r-side {
+  top: 14px;
+}
+@media (min-width: 921px) {
+  main:has(.tour[data-focus="true"]) {
+    padding-top: clamp(16px, 4vh, 60px);
+    max-width: 1180px;
+  }
+  .tour[data-focus="true"] .r-stage {
+    min-height: clamp(550px, 77vh, 680px);
+  }
+  .tour[data-focus="true"] .r-heading {
+    margin-bottom: 20px;
+  }
+  .tour[data-focus="true"] .r-board:not(.q-decision) {
+    padding: 25px 30px;
+  }
+  .tour[data-focus="true"] h2 {
+    font-size: 27px;
+  }
+  .tour[data-focus="true"] .r-lead {
+    font-size: 16px;
+  }
+  .tour[data-focus="true"] .tour-prompts > div {
+    font-size: 14px;
+  }
+}
+@media (min-width: 1200px) and (min-height: 880px) {
+  main:has(.tour[data-focus="true"]) {
+    padding-top: 7vh;
+  }
+  .tour[data-focus="true"] .r-stage {
+    padding: 32px;
+  }
+  .tour[data-focus="true"] .vote-strip i {
+    height: 38px;
+  }
+  .tour[data-focus="true"] h2 {
+    font-size: 32px;
+  }
+  .tour[data-focus="true"] .r-lead {
+    font-size: 17px;
+    margin: 9px 0 18px;
+  }
+  .tour[data-focus="true"] .r-ledger > div {
+    padding: 14px 0;
+    font-size: 16px;
+  }
+  .tour[data-focus="true"] .r-note {
+    font-size: 15px;
+  }
+  .tour[data-focus="true"] .r-side nav button {
+    padding: 15px;
+  }
+  .tour[data-focus="true"] .r-bottom {
+    padding: 15px 0;
+  }
+}
+@media (max-width: 920px) {
+  .tour-prompts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tour .tour-toggle {
+    display: none;
+  }
+  .tour[data-focus="true"] .tour-toggle {
+    display: flex;
+  }
+}

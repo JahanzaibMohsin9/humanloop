@@ -15,10 +15,47 @@ export function saveFile(name: string, data: Uint8Array | string, type = "applic
 
 type Dataset = ReturnType<typeof recorded>;
 type Analysis = ReturnType<typeof qualityReview>;
-export function Example({ review }: { review: Analysis }) {
+export function Example({ review, compact = false }: { review: Analysis; compact?: boolean }) {
   const [ran, setRan] = useState(false);
   const check = review.manifest.prompts.find((p) => p.example)?.example;
   if (!check) return null;
+  if (compact)
+    return (
+      <div className="tour-example">
+        <div>
+          <b>Can a signed answer be wrong?</b>
+          <button className="ghost" onClick={() => setRan(!ran)}>
+            {ran ? (
+              "Reset example"
+            ) : (
+              <>
+                <Play size={14} />
+                Run example
+              </>
+            )}
+          </button>
+        </div>
+        <p role="status">
+          <code>largest([{check.input.join(", ")}])</code>
+          {ran ? (
+            <strong>
+              {" "}
+              Returned {check.actual} · Expected {check.expected}
+            </strong>
+          ) : (
+            " · Test an all-negative list"
+          )}
+        </p>
+        <details>
+          <summary>Inspect the signed Python answer · Row {check.line}</summary>
+          <pre>{review.rows[check.line - 1].chosen}</pre>
+          <p>
+            Starting at zero ignores every negative input. The browser uses a fixed calculation and never executes
+            dataset text.
+          </p>
+        </details>
+      </div>
+    );
   return (
     <div className="q-example">
       <div>

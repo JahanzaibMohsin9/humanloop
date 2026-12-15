@@ -6,7 +6,9 @@ import hashlib
 import json
 import subprocess
 
-ROOT = Path(__file__).resolve().parents[2]
+HERE = Path(__file__).resolve().parent
+PORTABLE = (HERE / "verify.mjs").is_file()
+ROOT = HERE if PORTABLE else HERE.parents[1]
 
 
 class VerificationError(ValueError):
@@ -38,8 +40,9 @@ def verify_and_load(proof_pack, training_file) -> Dataset:
     with TemporaryDirectory() as folder:
         snapshot = Path(folder) / "input.jsonl"
         snapshot.write_bytes(original)
-        command = ["node", "--import", "tsx", "coordinator/scripts/verify-pack.ts",
-                   "--json", "--file", str(Path(proof_pack).resolve()), "--training", str(snapshot)]
+        command = (["node", "verify.mjs"] if PORTABLE else
+                   ["node", "--import", "tsx", "coordinator/scripts/verify-pack.ts"])
+        command += ["--json", "--file", str(Path(proof_pack).resolve()), "--training", str(snapshot)]
         proc = subprocess.run(command, cwd=ROOT, capture_output=True, timeout=120)
     if proc.returncode:
         raise VerificationError(proc.stderr.decode("utf-8", errors="replace").strip())
@@ -59,6 +62,8 @@ def verify_and_load(proof_pack, training_file) -> Dataset:
 
 def sample_files(folder):
     """Reconstruct the two public campaign 7 files without network access."""
+    if PORTABLE:
+        return HERE / "humanloop-campaign-7.zip", HERE / "humanloop-campaign-7.jsonl"
     subprocess.run(["node", "--import", "tsx", "demo/consumer/fixture.mjs",
                     str(Path(folder).resolve())], cwd=ROOT, check=True, timeout=60)
     return Path(folder) / "sample.zip", Path(folder) / "sample.jsonl"
