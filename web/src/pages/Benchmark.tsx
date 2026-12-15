@@ -347,6 +347,7 @@ function Report({ data }: { data: Result }) {
             Review {recommendation.split.length} split {recommendation.split.length===1?"prompt":"prompts"} <ArrowRight />
           </button>
         )}
+        {cid===7 && <p><a href="#/quality">Inspect the quality review and derived subset ↗</a></p>}
       </section>
       <section className="bench-metrics">
         {meta.map(([Icon, value, title, hint]) => (

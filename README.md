@@ -2,11 +2,13 @@
 
 # HumanLoop
 
-**[Start Judge Mode](https://35-247-188-241.sslip.io/#/judge)** · [Offline HTML](https://35-247-188-241.sslip.io/judge-offline.html) · [Training Lab](https://35-247-188-241.sslip.io/#/lab) · [Evidence library](https://35-247-188-241.sslip.io/#/evidence) · [Submission](https://35-247-188-241.sslip.io/#/submission)
+**[Start Judge Mode](https://35-247-188-241.sslip.io/#/judge)** · [Offline HTML](https://35-247-188-241.sslip.io/judge-offline.html) · [Quality review](https://35-247-188-241.sslip.io/#/quality) · [Training Lab](https://35-247-188-241.sslip.io/#/lab) · [Evidence library](https://35-247-188-241.sslip.io/#/evidence) · [Submission](https://35-247-188-241.sslip.io/#/submission)
 
 [Benchmark and proof packs](https://35-247-188-241.sslip.io/#/benchmark/7) · [Replay a vote change](https://35-247-188-241.sslip.io/) · [Check a live certificate](https://35-247-188-241.sslip.io/#/cert/7) · [Try labeling](https://35-247-188-241.sslip.io/#/preview) · [Judge guide](docs/JUDGE_QUICKSTART.md) · [Pilot kit](demo/pilot/README.md)
 
 An AI team is comparing two assistants. Five votes favor A, three favor B. Change one vote and the result becomes a tie. HumanLoop lets the buyer detect that edit before using the data.
+
+**Would you ship A?** In [campaign 7](https://35-247-188-241.sslip.io/#/quality), three of four prompts split evenly. One signed choice favors a function that returns zero for an all-negative list. Inspect the failed example, keep the original evidence and reproduce the exclusions with the [Python consumer](demo/consumer/README.md).
 
 Try **Change one vote** on the homepage. This scripted example replays eight signed votes from two simulated testnet ME IDs. **Verify live** independently reads the deployed contract. Neither action requires a wallet. [Campaign 8](https://35-247-188-241.sslip.io/#/cert/8) shows what happens when a challenge succeeds. [Campaign 11](https://35-247-188-241.sslip.io/#/cert/11) shows the recorded evaluation.
 

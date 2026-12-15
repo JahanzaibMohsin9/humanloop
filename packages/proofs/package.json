@@ -9,7 +9,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./pack": "./src/pack.ts",
-    "./study": "./src/study.ts"
+    "./study": "./src/study.ts",
+    "./quality": "./src/quality.ts"
   },
   "scripts": {
     "test": "tsx --test test/*.test.ts",

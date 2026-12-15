@@ -1,13 +1,19 @@
 import { readFileSync } from "node:fs";
 import { readOnChain, TESTNET } from "@humanloop/proofs";
+import { qualityReview } from "@humanloop/proofs/quality";
 import { checkPack, checkpoint } from "@humanloop/proofs/pack";
 const src = { ...TESTNET, contract: JSON.parse(readFileSync("deployments/testnet.json", "utf8")).humanloop.address };
 try {
   const args = process.argv.slice(2);
   const paths = new Map<string, string>();
   let live = false;
+  let json = false;
   while (args.length) {
     const flag = args.shift()!;
+    if (flag === "--json") {
+      json = true;
+      continue;
+    }
     if (flag === "--live") {
       live = true;
       continue;
@@ -16,7 +22,8 @@ try {
       throw Error("Invalid argument " + flag);
     paths.set(flag, args.shift()!);
   }
-  if (!paths.has("--file")) throw Error("Usage: npm run verify -- --file PATH.zip [--training PATH.jsonl] [--live]");
+  if (!paths.has("--file"))
+    throw Error("Usage: npm run verify -- --file PATH.zip [--training PATH.jsonl] [--live] [--json]");
   const r = await checkPack(
     readFileSync(paths.get("--file")!),
     src,
@@ -57,17 +64,30 @@ try {
         throw Error("Block commitment differs at " + record.height);
     }
   }
-  console.log(
-    live ? "LIVE NODE" : "OFFLINE · repository checkpoints",
-    "· campaign",
-    r.cid,
-    "·",
-    r.labels,
-    "labels ·",
-    r.transactions,
-    "transaction inclusion and execution proofs",
-  );
-  console.log("VERIFIED · training SHA-256", r.digest);
+  if (json) {
+    console.log(
+      JSON.stringify({
+        cid: r.cid,
+        labels: r.labels,
+        digest: r.digest,
+        transactions: r.transactions,
+        live,
+        review: qualityReview(r).manifest,
+      }),
+    );
+  } else {
+    console.log(
+      live ? "LIVE NODE" : "OFFLINE · repository checkpoints",
+      "· campaign",
+      r.cid,
+      "·",
+      r.labels,
+      "labels ·",
+      r.transactions,
+      "transaction inclusion and execution proofs",
+    );
+    console.log("VERIFIED · training SHA-256", r.digest);
+  }
 } catch (e) {
   console.error("FAILED ·", (e as Error).message);
   process.exitCode = 1;

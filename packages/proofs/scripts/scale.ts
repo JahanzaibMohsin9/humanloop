@@ -1,4 +1,4 @@
-/** Local stress test. No network or wallet. Run one isolated Node process per size. */
+/** Local stress test. No network or wallet. Each sample runs in a fresh Node process. */
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { cpus } from "node:os";
@@ -166,7 +166,9 @@ function run(n: number) {
   if (!valid || !audit.ok || audit.labels !== n) throw Error(audit.problems[0] || "Verification mismatch");
   const [exported, export_ms] = time(() => verifiedExport(bundle, chain));
   const [pack, pack_ms] = time(() => makePack({ bundle, chain, terms }));
-  const [caught, tamper_ms] = time(() => !matchesExport(exported, exported.jsonl.slice(exported.jsonl.indexOf("\n") + 1)));
+  const [caught, tamper_ms] = time(
+    () => !matchesExport(exported, exported.jsonl.slice(exported.jsonl.indexOf("\n") + 1)),
+  );
   if (!caught || exported.count !== n) throw Error("Missing row went undetected");
   return {
     labels: n,
@@ -185,17 +187,61 @@ function run(n: number) {
     training_sha256: exported.digest,
   };
 }
-const size = Number(process.argv[2]);
-if (sizes.includes(size)) {
-  console.log(JSON.stringify(run(size)));
+const args = process.argv.slice(2);
+if (args[0] === "--sample" && sizes.includes(Number(args[1]))) {
+  console.log(JSON.stringify(run(Number(args[1]))));
 } else {
-  const results = sizes.map((n) => {
-    console.error("Measuring " + n + " local labels…");
-    const child = spawnSync(process.execPath, ["--import", "tsx", fileURLToPath(import.meta.url), String(n)], {
-      encoding: "utf8",
+  const requested = args.filter((a) => a !== "--save");
+  const selected = requested.length ? [Number(requested[0])] : sizes;
+  if (
+    requested.length > 1 ||
+    !selected.every((n) => sizes.includes(n)) ||
+    (requested.length && args.includes("--save"))
+  )
+    throw Error("Use npm run scale [-- 100|1000|10000] or npm run scale -- --save for the complete set.");
+  const repetitions = 5;
+  const metrics = [
+    "verify_ms",
+    "signature_ms",
+    "signatures_per_second",
+    "roots_ms",
+    "export_ms",
+    "pack_ms",
+    "peak_rss_mib",
+    "tamper_ms",
+  ] as const;
+  const results = selected.map((n) => {
+    const samples = Array.from({ length: repetitions }, (_, trial) => {
+      console.error("Measuring " + n + " local labels · " + (trial + 1) + " of " + repetitions);
+      const child = spawnSync(
+        process.execPath,
+        ["--import", "tsx", fileURLToPath(import.meta.url), "--sample", String(n)],
+        { encoding: "utf8" },
+      );
+      if (child.status !== 0) throw Error(child.stderr || "Benchmark child failed");
+      const sample: ReturnType<typeof run> = JSON.parse(child.stdout);
+      return sample;
     });
-    if (child.status !== 0) throw Error(child.stderr);
-    return JSON.parse(child.stdout);
+    const first = samples[0];
+    if (
+      !samples.every(
+        (s) =>
+          s.training_sha256 === first.training_sha256 &&
+          s.missing_row_detected &&
+          s.pack_bytes === first.pack_bytes &&
+          s.labels === n,
+      )
+    )
+      throw Error("Workload changed between repetitions");
+    const summary = { ...first };
+    const ranges = Object.fromEntries(
+      metrics.map((key) => {
+        const sorted = samples.map((s) => s[key]).sort((a, b) => a - b);
+        summary[key] = sorted[Math.floor(sorted.length / 2)];
+        return [key, [sorted[0], sorted[sorted.length - 1]]];
+      }),
+    );
+    return { ...summary, ranges, samples };
   });
   const output = {
     source: "synthetic-local",
@@ -203,9 +249,11 @@ if (sizes.includes(size)) {
     platform: process.platform,
     arch: process.arch,
     cpu: cpus()[0].model,
+    repetitions,
+    statistic: "median",
     results,
   };
-  console.log(JSON.stringify(output, null, 2));
-  if (process.argv.includes("--save"))
-    writeFileSync(new URL("../test-vectors/scale.json", import.meta.url), JSON.stringify(output, null, 2) + "\n");
+  const serialized = JSON.stringify(output, null, 2) + "\n";
+  process.stdout.write(serialized);
+  if (args.includes("--save")) writeFileSync(new URL("../test-vectors/scale.json", import.meta.url), serialized);
 }

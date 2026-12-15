@@ -108,7 +108,7 @@ export function App() {
   if (route[0] === "c" && route[1] && route[2] === "manage") page = <Manage cid={Number(route[1])} />;
   else if (route[0] === "c" && route[1]) page = <Work cid={Number(route[1])} />;
   else if (route[0] === "preview") page = <><a href="#/">← Overview</a><h1>Try labeling</h1><TaskPreview cid={7} inf={{chain_id: PINNED.chainId, contract: PINNED.contract, operator: "", denom: "umec", lcd: PINNED.lcd}} expanded/><a className="button" href="#/campaigns">Browse campaigns <ArrowUpRight/></a></>;
-  else if (["judge","lab","evidence","submission"].includes(route[0])) page=<Suspense fallback={<p role="status">Loading evidence…</p>}><Review key={route[0]} page={route[0]}/></Suspense>;
+  else if (["judge","lab","quality","evidence","submission"].includes(route[0])) page=<Suspense fallback={<p role="status">Loading evidence…</p>}><Review key={route[0]} page={route[0]}/></Suspense>;
   else if (route[0] === "benchmark") page=<Suspense fallback={<p role="status">Loading benchmark…</p>}><Benchmark key={route[1]||7} cid={Number(route[1]||7)}/></Suspense>;
   else if (route[0] === "new") page = <NewCampaign />;
   else if (route[0] === "cert" && route[1]) page = <Certificate key={route[1]} cid={Number(route[1])} />;

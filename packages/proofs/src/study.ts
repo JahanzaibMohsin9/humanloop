@@ -1,3 +1,4 @@
+import { qualityReview } from "./quality.js";
 import { fingerprint } from "./provenance.js";
 import { checkpoint, verifyBlocks, recordsFor } from "./blocks.js";
 import { evaluate, type Evidence } from "./pack.js";
@@ -16,7 +17,8 @@ export function recorded(cid: number) {
       ? { chain: seven.chain as Evidence["chain"], bundle: seven.bundle as Evidence["bundle"], terms }
       : (other as unknown as Record<number, Evidence>)[cid];
   const pin = checkpoint(cid);
-  if (!source || !pin || fingerprint(source.chain) !== pin.state) throw Error("No matching checkpoint for this campaign.");
+  if (!source || !pin || fingerprint(source.chain) !== pin.state)
+    throw Error("No matching checkpoint for this campaign.");
   const records = verifyBlocks(cid, recordsFor(cid));
   const evidence = structuredClone(source);
   return { ...evaluate(evidence), evidence, records };
@@ -79,7 +81,8 @@ export function experiment(which: Edit) {
     plain: file.count - 1 + " rows",
     proof: "Export digest changed",
     blocked: toHex(sha256(shortened)) !== file.digest,
-    detail: "One preference disappeared from the file. Reconstructing the signed votes still gives " + file.count + " rows.",
+    detail:
+      "One preference disappeared from the file. Reconstructing the signed votes still gives " + file.count + " rows.",
   };
 }
 
@@ -105,17 +108,26 @@ export function score(weights: Map<string, number>, text: string) {
   return words.reduce((sum, w) => sum + (weights.get(w) ?? 0), 0);
 }
 
-export function fitVerified(cid: number, input: string) {
-  const { file } = recorded(cid);
+export function contributions(weights: Map<string, number>, text: string) {
+  return tokens(text)
+    .map((word) => ({ word, weight: weights.get(word) ?? 0 }))
+    .filter((t) => t.weight !== 0);
+}
+export function fitVerified(cid: number, input: string, subset = false) {
+  const dataset = recorded(cid);
+  const { file } = dataset;
   if (input !== file.jsonl) throw Error("Training blocked. The supplied rows differ from the signed export.");
-  const rows: TrainingRow[] = input
+  const analysis = subset ? qualityReview(dataset) : null;
+  const text = analysis?.jsonl ?? input;
+  if (!text) throw Error("No pairs meet the review policy.");
+  const rows: TrainingRow[] = text
     .trim()
     .split("\n")
     .map((s) => JSON.parse(s));
   const groups = [...new Set(rows.map((row) => row.prompt))];
-  if (groups.length < 2) throw Error("At least two distinct prompts are needed for a holdout.");
+  if (!subset && groups.length < 2) throw Error("At least two distinct prompts are needed for a holdout.");
   // No votes on a held-out prompt enter that fold, including counter-votes.
-  const folds = groups.map((prompt) => {
+  const folds = (groups.length < 2 ? [] : groups).map((prompt) => {
     const model = train(rows.filter((r) => r.prompt !== prompt));
     const votes = rows.filter((r) => r.prompt === prompt);
     const margins = votes.map((r) => score(model, r.chosen) - score(model, r.rejected as string));
@@ -127,7 +139,15 @@ export function fitVerified(cid: number, input: string) {
     };
   });
   const weights = train(rows);
-  return { cid, digest: file.digest, count: rows.length, folds, weights };
+  return {
+    cid,
+    digest: analysis?.manifest.subset_sha256 ?? file.digest,
+    source_digest: file.digest,
+    subset,
+    count: rows.length,
+    folds,
+    weights,
+  };
 }
 export function guidance(tally: ReturnType<typeof evaluate>["report"]) {
   const { items, systems } = tally.tally;

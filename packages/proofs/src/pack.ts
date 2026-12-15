@@ -162,5 +162,7 @@ export async function checkPack(
     labels: chain.certificate!.n_labels,
     transactions: pin?.records.length ?? 0,
     digest: toHex(sha256(entries["training.jsonl"])),
+    file: rebuilt.file,
+    report: rebuilt.report,
   };
 }

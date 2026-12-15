@@ -20,19 +20,23 @@ import {
 } from "lucide-react";
 import { verifyBundle, type TrainingRow } from "@humanloop/proofs";
 import { makePack, checkPack } from "@humanloop/proofs/pack";
-import { recorded, fitVerified, score, edits, experiment, type Edit, examples } from "@humanloop/proofs/study";
+import { Decision, Example, saveFile } from "./Quality";
+import { qualityReview } from "@humanloop/proofs/quality";
+import {
+  recorded,
+  fitVerified,
+  contributions,
+  score,
+  edits,
+  experiment,
+  type Edit,
+  examples,
+} from "@humanloop/proofs/study";
 import { PINNED } from "../network";
 import { formatMec, short } from "../api";
 import "./review.css";
 
 type Dataset = ReturnType<typeof recorded>;
-export function saveFile(name: string, data: Uint8Array | string, type = "application/octet-stream") {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([data], { type }));
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-}
 export class ReviewBoundary extends Component<{ children: ReactNode }, { error: boolean }> {
   state = { error: false };
   static getDerivedStateFromError() {
@@ -102,11 +106,11 @@ function Lab({ data, onPass, compact = false }: { data: Dataset; onPass?: () => 
   const [b, setB] = useState("The workshop is now on Friday.");
   const scores = [a, b].map((t) => (model ? score(model.weights, t) : 0));
   const rank = scores[0] === scores[1] ? "Tie" : scores[0] > scores[1] ? "A first" : "B first";
-  const run = (content: string) => {
+  const run = (content: string, subset = false) => {
     setModel(undefined);
     setBlocked("");
     try {
-      const next = fitVerified(data.report.campaign, content);
+      const next = fitVerified(data.report.campaign, content, subset);
       setModel(next);
       onPass?.();
     } catch (err) {
@@ -127,19 +131,35 @@ function Lab({ data, onPass, compact = false }: { data: Dataset; onPass?: () => 
     setInput(copy);
     run(copy);
   };
+  const comparison = useMemo(() => {
+    if (compact || !model || data.report.campaign !== 7) return null;
+    const other = fitVerified(7, input, !model.subset);
+    return model.subset ? [other, model] : [model, other];
+  }, [compact, model, input, data]);
   const matched = model?.folds.reduce((n, f) => n + f.matched, 0) ?? 0;
   const tied = model?.folds.reduce((n, f) => n + f.tied, 0) ?? 0;
   return (
     <div className="training">
+      {!compact && data.report.campaign === 7 && (
+        <div className="review-options" aria-label="Training data" role="group">
+          <button className="ghost" aria-pressed={!model?.subset} onClick={() => run(input)}>
+            Original · 8 rows
+          </button>
+          <button className="ghost" aria-pressed={!!model?.subset} onClick={() => run(input, true)}>
+            Derived subset · 2 rows
+          </button>
+          <a href="#/quality">Review exclusions ↗</a>
+        </div>
+      )}
       <div className="r-file">
         <FileCheck2 />
         <div>
           <b>
             {source} · #{data.report.campaign}
           </b>
-          <small>Expected SHA-256 · {short(data.file.digest, 9)}</small>
+          <small>Original SHA-256 · {short(data.file.digest, 9)}</small>
         </div>
-        <button onClick={() => run(input)}>
+        <button onClick={() => run(input, model?.subset)}>
           <FlaskConical />
           {model ? "Run again" : "Train reranker"}
         </button>
@@ -181,7 +201,9 @@ function Lab({ data, onPass, compact = false }: { data: Dataset; onPass?: () => 
                   setBlocked("");
                   try {
                     if (f.size > 5_000_000) throw Error();
-                    const content = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(await f.arrayBuffer());
+                    const content = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(
+                      await f.arrayBuffer(),
+                    );
                     setInput(content);
                     setSource("Local file");
                     run(content);
@@ -232,11 +254,103 @@ function Lab({ data, onPass, compact = false }: { data: Dataset; onPass?: () => 
             Edit either example to see how word weights affect rank. These scores measure word overlap only. They cannot
             establish response accuracy.
           </p>
+          {model && !compact && (
+            <div className="q-lab">
+              {comparison && (
+                <div className="q-compare" aria-label="Scores across datasets">
+                  {comparison.map((m) => (
+                    <span key={m.digest}>
+                      {m.subset ? "Derived" : "Original"} · {m.count} rows
+                      <b>
+                        A {score(m.weights, a)} / B {score(m.weights, b)}
+                      </b>
+                    </span>
+                  ))}
+                  <span>
+                    Holdout prompts
+                    <b>
+                      {comparison[0].folds.length} original · {comparison[1].folds.length} derived
+                    </b>
+                  </span>
+                </div>
+              )}
+              <div className="duo">
+                {[a, b].map((text, i) => {
+                  const terms = contributions(model.weights, text);
+                  return (
+                    <div key={i}>
+                      <b>
+                        Reply {i ? "B" : "A"} · {scores[i]} pts
+                      </b>
+                      <div className="q-tags">
+                        {terms.length
+                          ? terms.map((t) => (
+                              <span key={t.word} className={t.weight < 0 ? "minus" : ""}>
+                                {t.word} {t.weight > 0 ? "+" : ""}
+                                {t.weight}
+                              </span>
+                            ))
+                          : "No weighted words"}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="r-note">
+                Add the highlighted weights to reproduce each score. Repeated words count once. Equal scores produce a
+                tie.
+              </p>
+              {model.folds.length > 0 ? (
+                <>
+                  <h3>Held-out choices</h3>
+                  {(
+                    [
+                      ["Baseline", [0, 0, model.count]],
+                      ["Trained", [matched, model.count - matched - tied, tied]],
+                    ] as const
+                  ).map(([label, nums]) => (
+                    <div className="q-bar" key={String(label)}>
+                      <b>{String(label)}</b>
+                      <div>
+                        {nums.map((v, j) => (
+                          <span key={j} style={{ width: (100 * v) / model.count + "%" }}>
+                            {v || ""}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                  <div className="q-key">
+                    <span>Matched</span>
+                    <span>Missed</span>
+                    <span>Tied</span>
+                  </div>
+                  <p className="r-note">
+                    The baseline gives every word zero weight. Each test leaves out all votes for one prompt, then
+                    predicts those choices from the other prompts. The editable replies use all selected rows.
+                  </p>
+                </>
+              ) : null}
+              <p className="q-warning">
+                {model.subset
+                  ? "Only the meeting summary remains. One prompt cannot support a holdout. The two original votes agree, so the word weights are unchanged after removing the three offsetting splits."
+                  : "This small, scripted sample cannot establish a gain in assistant quality."}
+              </p>
+            </div>
+          )}
           {model && (
             <div className="r-feedback" role="status">
               <CheckCircle2 />
-              Trained on {model.count} verified pairs. {matched} held-out votes matched, {model.count - matched - tied}{" "}
-              missed, {tied} tied.
+              {model.subset ? (
+                <>
+                  Trained on {model.count} derived pairs · SHA-256 {short(model.digest, 9)}
+                </>
+              ) : (
+                <>
+                  Trained on {model.count} verified pairs. {matched} held-out votes matched,{" "}
+                  {model.count - matched - tied} missed, {tied} tied.
+                </>
+              )}
             </div>
           )}
         </>
@@ -261,27 +375,29 @@ function Lab({ data, onPass, compact = false }: { data: Dataset; onPass?: () => 
           </details>
           {model && (
             <>
-              <details className="review-detail" open>
-                <summary>Held-out results by prompt</summary>
-                <p>
-                  Every vote on one prompt is left out before fitting each fold. The untrained baseline ties every pair. The
-                  model above uses the full file for interactive scoring.
-                </p>
-                {model.folds.map((f) => (
-                  <article key={f.prompt}>
-                    {f.prompt}
-                    <br />
-                    <b>
-                      {f.matched} matched · {f.votes - f.matched - f.tied} missed · {f.tied} tied
-                    </b>
-                  </article>
-                ))}
-              </details>
+              {model.folds.length > 0 && (
+                <details className="review-detail" open>
+                  <summary>Held-out results by prompt</summary>
+                  <p>
+                    Every vote on one prompt is left out before fitting each fold. The untrained baseline ties every
+                    pair. The model above uses the full file for interactive scoring.
+                  </p>
+                  {model.folds.map((f) => (
+                    <article key={f.prompt}>
+                      {f.prompt}
+                      <br />
+                      <b>
+                        {f.matched} matched · {f.votes - f.matched - f.tied} missed · {f.tied} tied
+                      </b>
+                    </article>
+                  ))}
+                </details>
+              )}
               <details className="review-detail">
                 <summary>Learned word weights</summary>
                 <p>
-                  Each unique word in a chosen reply earns one point. A rejected reply subtracts one. Repeated words in a
-                  reply count once. Zero weights are hidden.
+                  Each unique word in a chosen reply earns one point. A rejected reply subtracts one. Repeated words in
+                  a reply count once. Zero weights are hidden.
                 </p>
                 <div className="r-weights">
                   {[...model.weights]
@@ -293,23 +409,23 @@ function Lab({ data, onPass, compact = false }: { data: Dataset; onPass?: () => 
                       </code>
                     ))}
                 </div>
-                <button
-                  className="ghost"
-                  onClick={() =>
-                    saveFile(
-                      "reranker-" + model.cid + ".json",
-                      JSON.stringify(
-                        { ...model, format: "humanloop/word-ranker/v1", weights: Object.fromEntries(model.weights) },
-                        null,
-                        2,
-                      ),
-                      "application/json",
-                    )
-                  }
-                >
-                  Download weights and results
-                </button>
               </details>
+              <button
+                className="ghost q-weights-export"
+                onClick={() =>
+                  saveFile(
+                    "reranker-" + model.cid + (model.subset ? "-subset" : "") + ".json",
+                    JSON.stringify(
+                      { ...model, format: "humanloop/word-ranker/v1", weights: Object.fromEntries(model.weights) },
+                      null,
+                      2,
+                    ),
+                    "application/json",
+                  )
+                }
+              >
+                Download weights and results
+              </button>
             </>
           )}
         </>
@@ -352,6 +468,21 @@ export function TrainingLab() {
         <h2>What happens to altered data?</h2>
         <Integrity />
       </div>
+      <div className="r-card">
+        <div className="eyebrow">Reproduce locally</div>
+        <h2>Use the signed rows in Python</h2>
+        <p>
+          Check a ZIP and JSONL together, reconstruct the subset, then try an optional training exercise with 240
+          synthetic examples.
+        </p>
+        <div className="r-steps">
+          <a className="button" href="/HumanLoop.ipynb" download>
+            <Download size={16} />
+            Download notebook
+          </a>
+          <a href="#/submission">Setup instructions ↗</a>
+        </div>
+      </div>
       <p className="r-note">
         Campaign 8 has only one paid preference and cannot support prompt holdouts.{" "}
         <a href="#/benchmark/8">Review its dispute ↗</a>
@@ -376,8 +507,8 @@ const steps = [
   {
     name: "ME identity",
     icon: Fingerprint,
-    title: "Can one ID vote twice?",
-    lead: "A wallet can enroll once per ME ID in each campaign. The contract checks the native DID and required level before admitting a session key.",
+    title: "Can one ME ID take a second seat?",
+    lead: "One ME ID can occupy one seat per campaign and answer several prompts. The contract checks the native DID and required level before admitting a session key.",
   },
   {
     name: "Dispute",
@@ -398,10 +529,10 @@ const steps = [
     lead: "Fit a simple word-based reranker. Each distinct word in a chosen reply adds one point, and each in a rejected reply subtracts one. Then try an edited file.",
   },
   {
-    name: "Evidence",
+    name: "Release decision",
     icon: FileDown,
-    title: "Take the evidence with you",
-    lead: "Keep the original ZIP for independent verification. The evaluation is a scripted demonstration with simulated testnet identities.",
+    title: "Would you ship Model A?",
+    lead: "The signatures check out. The sample is too small to justify shipping. These are scripted choices from two simulated testnet IDs.",
   },
 ];
 export function Judge({ offline = false }: { offline?: boolean }) {
@@ -442,7 +573,7 @@ export function Judge({ offline = false }: { offline?: boolean }) {
     .find((b) => b.challenge?.outcome === "upheld" && b.status === "rejected")!;
   const refused = records.find((rec) => rec.title.includes("Duplicate") && rec.code !== 0)!;
   const chart = r.tally.systems;
-  const count = done.filter((n) => n < 6).length;
+  const review = useMemo(() => qualityReview(data), [data]);
   const canAdvance = completed || step === 0;
   return (
     <div className="review">
@@ -514,8 +645,8 @@ export function Judge({ offline = false }: { offline?: boolean }) {
                 <div className="r-verdict">3 of 4 prompts split evenly. The lead comes from one prompt.</div>
               </div>
               <p className="r-note">
-                The sample is too small to recommend a release. The next step shows how a single edit can turn the lead into
-                a tie.
+                The sample is too small to recommend a release. The next step shows how a single edit can turn the lead
+                into a tie.
               </p>
             </>
           )}
@@ -565,7 +696,10 @@ export function Judge({ offline = false }: { offline?: boolean }) {
                 </div>
                 <div className="dispute-rows">
                   {Array.from({ length: batch.submitted_count }, (_, i) => (
-                    <span key={i} className={completed ? "refused" : batch.challenge?.rows.includes(i) ? "questioned" : ""}>
+                    <span
+                      key={i}
+                      className={completed ? "refused" : batch.challenge?.rows.includes(i) ? "questioned" : ""}
+                    >
                       Row {i + 1}
                       <b>{completed ? "Rejected" : batch.challenge?.rows.includes(i) ? "Flagged" : "Review"}</b>
                     </span>
@@ -620,29 +754,25 @@ export function Judge({ offline = false }: { offline?: boolean }) {
           {step === 5 && <Lab compact data={data} onPass={() => add(5)} />}
           {step === 6 && (
             <>
-              <div className="r-board">
-                <div className="board-top">
-                  <b>{count} of 6 stages completed</b>
-                  <span>{data.file.count} verified labels</span>
-                </div>
-                <div className="r-checklist">
-                  {steps.slice(0, 6).map((s, i) => (
-                    <button key={s.name} onClick={() => move(i)}>
-                      {done.includes(i) ? "✓" : "○"} {s.name}
-                    </button>
-                  ))}
-                </div>
-                <div className="r-verdict">
-                  Use a trusted checkout with Node 24 and npm ci. Offline checks rely on the repository’s pinned state and
-                  block roots.
-                </div>
+              <Decision review={review} />
+              <Example review={review} />
+              <div className="r-steps">
+                {!offline && (
+                  <a className="button" href="#/quality">
+                    Inspect disagreements <ArrowRight size={16} />
+                  </a>
+                )}
+                <button className="ghost" onClick={act} disabled={busy}>
+                  <Download />
+                  {completed ? "Download again" : "Download proof pack"}
+                </button>
               </div>
-              <button onClick={act} disabled={busy}>
-                <Download />
-                {completed ? "Download again" : "Download proof pack"}
-              </button>
               <details className="review-detail" open={inspect} onToggle={(ev) => setInspect(ev.currentTarget.open)}>
                 <summary>Reproduce the check offline</summary>
+                <p>
+                  Use a trusted checkout, Node 24 and npm ci. Saved checks rely on the checkout’s pinned state and block
+                  roots.
+                </p>
                 <code>npm run verify -- --file humanloop-campaign-7.zip</code>
               </details>
               {!offline && (

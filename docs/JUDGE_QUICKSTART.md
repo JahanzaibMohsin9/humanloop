@@ -7,7 +7,9 @@ Start [Judge Mode](https://35-247-188-241.sslip.io/#/judge) or open the [standal
 1. Inspect the 5–3 result, then try **Flip one vote**. The count ties and verification catches the edit. Try deleting or adding a row, or including work rejected in campaign 8.
 2. Replay the recorded duplicate enrollment and dispute ruling. The second seat was refused and the rejected batch was excluded from the training export.
 3. Select **Verify proof pack**. Fit the local word model, edit one row and watch the import stop. Restore the original and download the ZIP.
-4. In [Training Lab](https://35-247-188-241.sslip.io/#/lab), compare the two editable replies and expand the prompt holdouts and learned weights. Visit the [evidence library](https://35-247-188-241.sslip.io/#/evidence) to explore all five certificates and the synthetic measurements.
+4. On the last step, choose **Run example**. The function returns zero for two negative numbers. Open the [quality review](https://35-247-188-241.sslip.io/#/quality), inspect the flagged prompts and download the exclusion manifest. The recommendation is retrospective. No model release was authorized.
+5. Run `python demo/consumer/humanloop.py` after `npm ci` to check the same subset offline and reject an edited copy. See the [Python example and notebook](../demo/consumer/README.md).
+6. In [Training Lab](https://35-247-188-241.sslip.io/#/lab), compare the two editable replies and expand the prompt holdouts and learned weights. Visit the [evidence library](https://35-247-188-241.sslip.io/#/evidence) to explore all five certificates and the synthetic measurements.
 
 ## Other wallet-free paths
 

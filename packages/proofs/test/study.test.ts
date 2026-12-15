@@ -64,6 +64,18 @@ test("published synthetic measurements cover all sizes within round limits", () 
     [100, 1000, 10000],
   );
   for (const x of measured.results) {
+    assert.equal(measured.repetitions, 5);
+    assert.equal(x.samples.length, 5);
+    assert.ok(
+      x.samples.every(
+        (s) => s.missing_row_detected && s.training_sha256 === x.training_sha256 && s.labels === x.labels,
+      ),
+    );
+    for (const key of Object.keys(x.ranges) as (keyof typeof x.ranges)[]) {
+      const ordered = x.samples.map((s) => s[key]).sort((a, b) => a - b);
+      assert.equal(x[key], ordered[2]);
+      assert.deepEqual(x.ranges[key], [ordered[0], ordered[4]]);
+    }
     assert.ok(x.batches <= 50 * x.rounds && x.labels === 20 * x.batches);
     assert.ok(x.missing_row_detected && x.verify_ms > 0 && x.pack_bytes > 0 && x.peak_rss_mib > 0);
   }
