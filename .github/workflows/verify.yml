@@ -19,3 +19,25 @@ jobs:
       - run: npm run build -w @humanloop/web
       - run: python3 demo/consumer/test_starter.py
       - run: cargo test --workspace --locked
+  browser:
+    name: Browser regression (Chromium and Firefox)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w @humanloop/web
+      - run: npx --no-install playwright install --with-deps chromium firefox
+      - run: npm run test:browser
+      - name: Save failure traces and screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-failures
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7

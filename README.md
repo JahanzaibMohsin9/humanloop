@@ -197,6 +197,20 @@ cd scripts
 npm run vectors                            # regenerate packages/proofs/test-vectors/adr36.json
 ```
 
+### Browser regression tests
+
+After `npm ci`, run these commands from the repository root with Node 24.
+
+```sh
+npx --no-install playwright install chromium firefox
+npm run build -w @humanloop/web
+npm run test:browser
+```
+
+Playwright starts a local production preview on port 4173. The tests exercise the full tour, offline HTML, proof downloads, tampered imports, campaign timelines, narrow screens and saved evidence during a simulated testnet outage. They need no wallet, coordinator or live testnet. Rebuild after changing the web app. On Linux, use `playwright install --with-deps chromium firefox` if system libraries are missing.
+
+[GitHub Actions](https://github.com/JahanzaibMohsin9/humanloop/actions/workflows/verify.yml) runs both browsers on pushes and pull requests. Failed runs retain screenshots and traces in the `browser-failures` artifact for seven days. Open a downloaded trace with `npx --no-install playwright show-trace path/to/trace.zip`.
+
 ## Spike 1 on testnet
 
 Testnet keys live in `scripts/.env`, which is gitignored. Never use a mainnet / ME Pass recovery phrase here.

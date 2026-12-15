@@ -15,6 +15,10 @@
     "judge": "node --import tsx coordinator/scripts/judge.ts",
     "judge:offline": "node --import tsx coordinator/scripts/judge.ts --offline",
     "test": "npm test --workspaces --if-present",
+    "test:browser": "playwright test",
     "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
   }
 }
