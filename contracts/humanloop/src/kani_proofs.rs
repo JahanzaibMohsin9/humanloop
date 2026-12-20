@@ -43,17 +43,14 @@ fn prove_bps_ceil_brackets_exact() {
 
 #[kani::proof]
 fn prove_ledger_conservation_propose_finalize() {
-    let reward: u16 = kani::any();
-    let max_tasks: u16 = kani::any();
-    let accepted: u16 = kani::any();
+    let base_raw: u32 = kani::any();
+    let batch_raw: u32 = kani::any();
     let fee_bps: u16 = kani::any();
-    kani::assume(reward > 0 && max_tasks > 0 && accepted <= max_tasks);
+    kani::assume(base_raw > 0 && batch_raw <= base_raw);
     kani::assume(fee_bps <= MAX_FEE_BPS);
 
-    let base_u32 = (reward as u32) * (max_tasks as u32);
-    let fee_u32 = exact_bps_floor(base_u32, fee_bps);
-    let base = Uint128::from(base_u32);
-    let fee_reserve = Uint128::from(fee_u32);
+    let base = Uint128::from(base_raw);
+    let fee_reserve = Uint128::from(exact_bps_floor(base_raw, fee_bps));
     let funded = base + fee_reserve;
 
     let mut ledger = Ledger {
@@ -64,13 +61,12 @@ fn prove_ledger_conservation_propose_finalize() {
     };
     assert_eq!(ledger.accounted(), ledger.funded);
 
-    let batch_u32 = (reward as u32) * (accepted as u32);
-    let batch_val = Uint128::from(batch_u32);
+    let batch_val = Uint128::from(batch_raw);
     ledger.escrow_available -= batch_val;
     ledger.escrow_pending += batch_val;
     assert_eq!(ledger.accounted(), ledger.funded);
 
-    let batch_fee = Uint128::from(exact_bps_floor(batch_u32, fee_bps)).min(ledger.fee_reserve);
+    let batch_fee = Uint128::from(exact_bps_floor(batch_raw, fee_bps)).min(ledger.fee_reserve);
     ledger.escrow_pending -= batch_val;
     ledger.paid_total += batch_val;
     ledger.fee_reserve -= batch_fee;
