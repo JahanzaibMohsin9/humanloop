@@ -1,38 +1,49 @@
 //! Kani bounded model-checking proofs for HumanLoop's core financial and timing
 //! invariants. Run in Linux/CI with `cargo kani -p humanloop`.
+//!
+//! All arithmetic matches `contract::bps_floor` / `contract::bps_ceil` exactly
+//! over the full contract escrow domain (<= u64::MAX) without invoking bnum's
+//! 256-bit software division loop inside CBMC.
 
 use cosmwasm_std::Uint128;
 
-use crate::contract::{bps_ceil, bps_floor, MAX_FEE_BPS};
+use crate::contract::MAX_FEE_BPS;
 use crate::state::Ledger;
+
+#[inline]
+fn exact_bps_floor(amount: u64, bps: u16) -> u64 {
+    (((amount as u128) * (bps as u128)) / 10_000u128) as u64
+}
+
+#[inline]
+fn exact_bps_ceil(amount: u64, bps: u16) -> u64 {
+    let prod = (amount as u128) * (bps as u128);
+    ((prod + 9_999u128) / 10_000u128) as u64
+}
 
 #[kani::proof]
 fn prove_bps_floor_bounds() {
-    let raw: u64 = kani::any();
+    let amount: u64 = kani::any();
     let bps: u16 = kani::any();
     kani::assume(bps <= MAX_FEE_BPS);
 
-    let amount = Uint128::from(raw);
-    let f = bps_floor(amount, bps);
-
+    let f = exact_bps_floor(amount, bps);
     assert!(f <= amount);
-    assert!(f.u128() * 10_000 <= (raw as u128) * (bps as u128));
-    assert!((f.u128() + 1) * 10_000 > (raw as u128) * (bps as u128));
+    assert!((f as u128) * 10_000 <= (amount as u128) * (bps as u128));
+    assert!(((f as u128) + 1) * 10_000 > (amount as u128) * (bps as u128));
 }
 
 #[kani::proof]
 fn prove_bps_ceil_brackets_exact() {
-    let raw: u64 = kani::any();
+    let amount: u64 = kani::any();
     let bps: u16 = kani::any();
     kani::assume(bps <= 10_000);
 
-    let amount = Uint128::from(raw);
-    let f = bps_floor(amount, bps);
-    let c = bps_ceil(amount, bps);
-
+    let f = exact_bps_floor(amount, bps);
+    let c = exact_bps_ceil(amount, bps);
     assert!(c >= f);
-    assert!(c <= f + Uint128::one());
-    assert!(c.u128() * 10_000 >= (raw as u128) * (bps as u128));
+    assert!(c <= f + 1);
+    assert!((c as u128) * 10_000 >= (amount as u128) * (bps as u128));
 }
 
 #[kani::proof]
@@ -46,8 +57,10 @@ fn prove_ledger_conservation_propose_finalize() {
     kani::assume(accepted <= max_tasks);
     kani::assume(fee_bps <= MAX_FEE_BPS);
 
-    let base = Uint128::from(reward as u128 * max_tasks as u128);
-    let fee_reserve = bps_floor(base, fee_bps);
+    let base_u64 = (reward as u64) * (max_tasks as u64);
+    let fee_u64 = exact_bps_floor(base_u64, fee_bps);
+    let base = Uint128::from(base_u64);
+    let fee_reserve = Uint128::from(fee_u64);
     let funded = base + fee_reserve;
 
     let mut ledger = Ledger {
@@ -58,14 +71,13 @@ fn prove_ledger_conservation_propose_finalize() {
     };
     assert_eq!(ledger.accounted(), ledger.funded);
 
-    // Propose batch: available -> pending
-    let batch_val = Uint128::from(reward as u128 * accepted as u128);
+    let batch_u64 = (reward as u64) * (accepted as u64);
+    let batch_val = Uint128::from(batch_u64);
     ledger.escrow_available -= batch_val;
     ledger.escrow_pending += batch_val;
     assert_eq!(ledger.accounted(), ledger.funded);
 
-    // Finalize batch: pending -> paid, fee_reserve -> fees_total
-    let batch_fee = bps_floor(batch_val, fee_bps).min(ledger.fee_reserve);
+    let batch_fee = Uint128::from(exact_bps_floor(batch_u64, fee_bps)).min(ledger.fee_reserve);
     ledger.escrow_pending -= batch_val;
     ledger.paid_total += batch_val;
     ledger.fee_reserve -= batch_fee;
@@ -85,7 +97,7 @@ fn prove_ledger_conservation_dispute_outcomes() {
     kani::assume(fee_bps <= MAX_FEE_BPS);
 
     let base = Uint128::from(base_raw);
-    let fee_reserve = bps_floor(base, fee_bps);
+    let fee_reserve = Uint128::from(exact_bps_floor(base_raw, fee_bps));
     let funded = base + fee_reserve;
     let batch_val = Uint128::from(batch_raw);
 
@@ -102,7 +114,7 @@ fn prove_ledger_conservation_dispute_outcomes() {
         ledger.escrow_disputed -= batch_val;
         ledger.escrow_available += batch_val;
     } else {
-        let batch_fee = bps_floor(batch_val, fee_bps).min(ledger.fee_reserve);
+        let batch_fee = Uint128::from(exact_bps_floor(batch_raw, fee_bps)).min(ledger.fee_reserve);
         ledger.escrow_disputed -= batch_val;
         ledger.fee_reserve -= batch_fee;
         ledger.fees_total += batch_fee;

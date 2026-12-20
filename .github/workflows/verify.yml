@@ -43,10 +43,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Build in pinned Rust 1.81 container and verify checksums byte-for-byte
-        run: bash scripts/build-wasm-docker.sh --check
-      - name: Verify zero float instructions in rebuilt wasm artifacts
+      - name: Build in pinned Rust 1.81 container, verify byte-for-byte checksums and zero floats
         run: |
+          bash scripts/build-wasm-docker.sh --check
           cargo install --locked wasm-tools
           bash scripts/build-wasm-docker.sh
           for f in artifacts/did_probe.wasm artifacts/humanloop.wasm artifacts/humanloop_release_gate.wasm; do

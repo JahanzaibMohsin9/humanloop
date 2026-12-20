@@ -7,6 +7,7 @@
   <a href="https://humanloop-me.vercel.app/#/mainnet"><img alt="ME Network Mainnet + Testnet" src="https://img.shields.io/badge/ME%20Network-mainnet%20%2B%20testnet-0B6B62?style=flat-square"></a>
   <a href="contracts/"><img alt="CosmWasm 1.5, Rust 1.81" src="https://img.shields.io/badge/CosmWasm%201.5-Rust%201.81-B7410E?style=flat-square&logo=rust&logoColor=white"></a>
   <a href="SECURITY.md"><img alt="Kani: 12 proofs" src="https://img.shields.io/badge/Kani-12%20formal%20proofs-2E7D32?style=flat-square"></a>
+  <a href="SECURITY.md#coverage"><img alt="Contract coverage 89.5%" src="https://img.shields.io/badge/contract%20coverage-89.5%25-2E7D32?style=flat-square"></a>
   <a href="SECURITY.md#reproducible-cosmwasm-builds--zero-float-verification"><img alt="Reproducible wasm" src="https://img.shields.io/badge/wasm-reproducible-2E7D32?style=flat-square"></a>
   <a href="PROOF.md"><img alt="77 verified on-chain txs" src="https://img.shields.io/badge/on--chain-13%20mainnet%20%2B%2064%20testnet%20txs-0B6B62?style=flat-square"></a>
 </p>

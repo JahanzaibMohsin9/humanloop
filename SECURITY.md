@@ -73,6 +73,20 @@ ME Network runs `wasmd` / `wasmvm 1.4`, which rejects bulk-memory/reference-type
    ```
    Requires only Node 20+ (no `npm install`, no keys). Queries ME Mainnet and Testnet REST nodes directly and checks every contract's `code_id`, `admin == null`, on-chain `data_hash`, live `Config`, and every recorded transaction hash.
 
+## Coverage
+
+Measured in GitHub Actions (`cargo llvm-cov --workspace --locked --summary-only`):
+
+| File | Line Coverage |
+|---|---:|
+| `humanloop/src/state.rs` | **100.00%** |
+| `me-id-gate/src/address.rs` | **100.00%** |
+| `me-id-gate/src/adr36.rs` | **99.18%** |
+| `humanloop/src/encoding.rs` | **97.36%** |
+| `did-probe/src/contract.rs` | **92.64%** |
+| `humanloop/src/contract.rs` | **90.17%** |
+| **Workspace Total** (2,105 / 2,353 lines) | **89.46%** |
+
 ## Vulnerability Reporting
 
 Please report security issues privately via GitHub Security Advisories on this repository rather than opening a public issue. Include the contract message, state preconditions, and a reproducing unit test or transaction hash.

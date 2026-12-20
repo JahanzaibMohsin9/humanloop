@@ -11,3 +11,4 @@ for crate in did-probe humanloop humanloop-release-gate; do
   cp "target/wasm32-unknown-unknown/release/$name.wasm" "$OUT_DIR/$name.wasm"
 done
 (cd "$OUT_DIR" && sha256sum ./did_probe.wasm ./humanloop.wasm ./humanloop_release_gate.wasm > checksums.txt && cat checksums.txt && ls -lh ./*.wasm)
+chmod -R a+rwX "$OUT_DIR"
