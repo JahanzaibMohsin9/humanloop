@@ -8,12 +8,13 @@ import { Account, DeliverTxResponse, StdFee } from "@cosmjs/stargate";
 import {
   CHAIN_ID,
   DENOM,
+  DEPLOYMENTS_FILE,
   GAS_MULTIPLIER,
   GAS_PRICE_UMEC,
   LCD,
   MIN_FEE_UMEC,
   PREFIX,
-  ROOT_DIR,
+  RECORDS_FILE,
   RPC,
   txLink,
 } from "./config.js";
@@ -32,7 +33,20 @@ interface LcdAccount {
 }
 
 export async function getMeAccount(address: string): Promise<Account | null> {
-  const res = await fetch(`${LCD}/cosmos/auth/v1beta1/accounts/${address}`);
+  let res: Response | null = null;
+  let lastErr: unknown;
+  for (let i = 0; i < 5; i++) {
+    try {
+      res = await fetch(`${LCD}/cosmos/auth/v1beta1/accounts/${address}`, {
+        signal: AbortSignal.timeout(20_000),
+      });
+      break;
+    } catch (e) {
+      lastErr = e;
+      await new Promise((r) => setTimeout(r, 1000 * (i + 1)));
+    }
+  }
+  if (!res) throw lastErr;
   if (res.status === 404) return null;
   const body = (await res.json()) as { account?: LcdAccount; code?: number; message?: string };
   if (!body.account) {
@@ -79,7 +93,18 @@ export async function queryClient() {
 
 export async function signingClient(name: string) {
   const w = await walletFor(name);
-  const client = patchAccounts(await SigningCosmWasmClient.connectWithSigner(RPC, w.direct));
+  let client: SigningCosmWasmClient | null = null;
+  let lastErr: unknown;
+  for (let i = 0; i < 4; i++) {
+    try {
+      client = patchAccounts(await SigningCosmWasmClient.connectWithSigner(RPC, w.direct));
+      break;
+    } catch (e) {
+      lastErr = e;
+      await new Promise((r) => setTimeout(r, 1200 * (i + 1)));
+    }
+  }
+  if (!client) throw lastErr;
   const chainId = await client.getChainId();
   if (chainId !== CHAIN_ID) throw new Error(`connected to ${chainId}, expected ${CHAIN_ID}`);
   return { client, address: w.address, wallet: w };
@@ -120,8 +145,8 @@ export function eventAttr(res: DeliverTxResponse, type: string, key: string): st
 
 // ── Run records & deployments (tracked in git: they are submission evidence) ─
 
-const RECORDS = path.join(ROOT_DIR, "demo", "run_records.json");
-const DEPLOYMENTS = path.join(ROOT_DIR, "deployments", "testnet.json");
+const RECORDS = RECORDS_FILE;
+const DEPLOYMENTS = DEPLOYMENTS_FILE;
 
 export interface RunRecord {
   step: string;
@@ -175,6 +200,6 @@ export function saveDeployment(name: string, value: Record<string, unknown>) {
 
 export function contractAddress(name: string): string {
   const d = loadDeployments()[name];
-  if (!d?.address) throw new Error(`no deployment "${name}" in deployments/testnet.json`);
+  if (!d?.address) throw new Error(`no deployment "${name}" in ${DEPLOYMENTS}`);
   return d.address as string;
 }

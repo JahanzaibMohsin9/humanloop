@@ -22,6 +22,9 @@ mod error;
 #[cfg(any(test, feature = "testing"))]
 pub mod testing;
 
+#[cfg(kani)]
+mod kani_proofs;
+
 pub use adr36::{adr36_sign_doc, is_low_s, verify_adr36};
 pub use address::{addr_from_pubkey, BECH32_PREFIX};
 pub use did::{

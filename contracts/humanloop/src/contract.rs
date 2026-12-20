@@ -1407,11 +1407,11 @@ fn batch_mut(round: &mut Round, index: u32) -> Result<&mut BatchCredit, Contract
         .ok_or_else(|| ContractError::Invalid(format!("no batch at index {index}")))
 }
 
-fn bps_floor(amount: Uint128, bps: u16) -> Uint128 {
+pub(crate) fn bps_floor(amount: Uint128, bps: u16) -> Uint128 {
     amount.multiply_ratio(u128::from(bps), 10_000u128)
 }
 
-fn bps_ceil(amount: Uint128, bps: u16) -> Uint128 {
+pub(crate) fn bps_ceil(amount: Uint128, bps: u16) -> Uint128 {
     let floor = bps_floor(amount, bps);
     if floor.multiply_ratio(10_000u128, 1u128) < amount.multiply_ratio(u128::from(bps), 1u128) {
         floor + Uint128::one()

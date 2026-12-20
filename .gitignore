@@ -32,6 +32,7 @@ artifacts/*.wasm
 # ── Node / Next.js ──
 node_modules/
 .next/
+.vercel/
 out/
 dist/
 coverage/
@@ -59,3 +60,5 @@ coordinator/data/
 # Pilot source answers and unrevealed checks
 /demo/pilot/private/
 /web/public/humanloop-starter.zip
+
+.vercel

@@ -1,0 +1,410 @@
+{
+  "network": "me-chain",
+  "contract": "me1cyd63pk2wuvjkqmhlvp9884z4h89rqtn8w8xgz9m28hjd2kzj2cq8j3crx",
+  "cid": 1,
+  "worker_address": "me12z5myjcm07w586ms8japxm7v05az3hu0jueq6m",
+  "worker_did": "2611227448077",
+  "enrollment_id": 1,
+  "session_pubkey": "AydCZuRaCTrYR4cF4XlkhJ8OTooU0Qobh/pDcZ79wZbS",
+  "enroll_tx": null,
+  "batch_seq": 1,
+  "batch_root": "e4a9606574eb7b5b706dbc7c9e6c5f44fc159848cdd5f3118ba593c0bbfabc82",
+  "accepted_subtree": "e4a9606574eb7b5b706dbc7c9e6c5f44fc159848cdd5f3118ba593c0bbfabc82",
+  "submitted_count": 23,
+  "accepted_count": 23,
+  "gold_count": 3,
+  "receipt_sig": "a9a97anaJV4PMIRrEvYH6A2+R4Ad4seskrtUYLy4xsgmxQxI1nDPOJpdjfc9dKLZAzfFNE4Rv5omRfkwqaBBbA==",
+  "rows": [
+    {
+      "task_id": "75c78170fa0d6985e4a54b8c490a290c5805889a67ca75fe3e47f8c94bce662f",
+      "prompt_id": "p01",
+      "is_gold": false,
+      "prompt": "Write a Python function `max_subarray(nums)` that returns the maximum contiguous subarray sum for any non-empty list of integers (including all-negative lists).",
+      "answer": {
+        "chosen_id": "alpha",
+        "displayed_order": [
+          "alpha",
+          "beta"
+        ]
+      },
+      "nonce": "mn-1-1-0-1797795291106",
+      "sig": "peU4J3IvcmCDyDjPND7CRf0V1q8vCi6yHV10JEbZDAhVPYBtAoUkfKFVGr4AVuFygyLMWGw9BtOC/znDi2EMJQ==",
+      "answered_at": "2026-12-20T19:34:51.115Z",
+      "read_ms": 13972
+    },
+    {
+      "task_id": "d8879708118e67dd5ac947df34a09e21dbad00b8d476a4d95816e80307cf2efa",
+      "prompt_id": "p02",
+      "is_gold": false,
+      "prompt": "A Node.js API builds a SQL query with `db.query(\"SELECT * FROM users WHERE email = '\" + req.body.email + \"'\")`. What is the main risk and cleanest fix?",
+      "answer": {
+        "chosen_id": "beta",
+        "displayed_order": [
+          "beta",
+          "alpha"
+        ]
+      },
+      "nonce": "mn-1-1-1-1797795293465",
+      "sig": "kgESlzfUgIY9QnCnbalCnCDSI7ZCqWYJrerC82CZo6kHtP7lfry8gBFy3a1nkPx5vvAL8d5b2YxROmu9megGdw==",
+      "answered_at": "2026-12-20T19:34:53.466Z",
+      "read_ms": 2351
+    },
+    {
+      "task_id": "23d0efdec6e0cc79e2652b955fd8c3b732713ce215e0c0c2dec96b9a999a159c",
+      "prompt_id": "p03",
+      "is_gold": false,
+      "prompt": "Why should a CosmWasm contract verify low-S (`s <= n/2`) on secp256k1 signatures instead of relying only on `secp256k1_verify`?",
+      "answer": {
+        "chosen_id": "beta",
+        "displayed_order": [
+          "beta",
+          "alpha"
+        ]
+      },
+      "nonce": "mn-1-1-2-1797795295081",
+      "sig": "j/s1RmKU7vbJRmwrYbEnZWEPEwNX+SzSq8fMjx9gz0pvkUdPhddTS/6nKKU6U6bOSMmIBPosgltiE5NLmYsnCg==",
+      "answered_at": "2026-12-20T19:34:55.081Z",
+      "read_ms": 1615
+    },
+    {
+      "task_id": "27bf955e23b2c620c635f9f018710e750dca4a1900744b490d3e6c2d23781b73",
+      "prompt_id": "p04",
+      "is_gold": false,
+      "prompt": "An A/B human evaluation of two LLMs gets 5 votes for Model A and 3 votes for Model B across 4 prompts (two votes per prompt). Should the team ship Model A?",
+      "answer": {
+        "chosen_id": "alpha",
+        "displayed_order": [
+          "alpha",
+          "beta"
+        ]
+      },
+      "nonce": "mn-1-1-3-1797795296744",
+      "sig": "g59L6cqpeoMdhu6rhtTsiMKceFu8ki4IkPXhM84X9HBCe0gpKKio4KYbbj53WOE2asbMht253zhgA4/jbpD4EQ==",
+      "answered_at": "2026-12-20T19:34:56.744Z",
+      "read_ms": 1663
+    },
+    {
+      "task_id": "d05bec15206f4662cbda133b00ecb112aa74ebdf33bc65b973def95376bd36f4",
+      "prompt_id": "p05",
+      "is_gold": false,
+      "prompt": "Why does a CosmWasm contract fail to upload to a `wasmvm 1.4` chain with `Float operator detected` even if the author wrote no `f32`/`f64` math?",
+      "answer": {
+        "chosen_id": "alpha",
+        "displayed_order": [
+          "alpha",
+          "beta"
+        ]
+      },
+      "nonce": "mn-1-1-4-1797795297641",
+      "sig": "aBAKFn3RRfxNTXDxQ2o9pFZ41UztMg1YkQKLaogYbfBziHezccAr/RNO1T66yxMqlV6xvm6dwLwDdhLHoY/ZOg==",
+      "answered_at": "2026-12-20T19:34:57.641Z",
+      "read_ms": 897
+    },
+    {
+      "task_id": "a2987e31136e6d037b279ee265eca61cd2b430e7744e0810179de0586006570c",
+      "prompt_id": "p06",
+      "is_gold": false,
+      "prompt": "A store raises a $100 item's price by 20%, then offers a 20% discount off the new price. What is the final price?",
+      "answer": {
+        "chosen_id": "beta",
+        "displayed_order": [
+          "alpha",
+          "beta"
+        ]
+      },
+      "nonce": "mn-1-1-5-1797795298696",
+      "sig": "gRuR4enHI/bNO2F+HPV08Ll+MZbSuDRKiDI+TLEfWfpTQ5jzPsmFOJWMRuYq97acS7XLbcR2rNvCU0l8r5QLbw==",
+      "answered_at": "2026-12-20T19:34:58.697Z",
+      "read_ms": 1056
+    },
+    {
+      "task_id": "37e66bcf60dd82f42c042925f8dba28a171129ae105d0551a737967f09eacc00",
+      "prompt_id": "p07",
+      "is_gold": false,
+      "prompt": "An HTTPS web app needs to fetch read-only blockchain data from a public node that only exposes plain `http://` on an IP address. What happens in a browser and how do you fix it cleanly?",
+      "answer": {
+        "chosen_id": "beta",
+        "displayed_order": [
+          "beta",
+          "alpha"
+        ]
+      },
+      "nonce": "mn-1-1-6-1797795299737",
+      "sig": "Ks+TDK0xaANc7sGWwgmVZkDPMhDekSecfSrabC2DwfkEPaR7bNdbFSiFwyQAodkgMMzCcjBaiUs4VtXSlmp/lg==",
+      "answered_at": "2026-12-20T19:34:59.738Z",
+      "read_ms": 1041
+    },
+    {
+      "task_id": "3c1cb647f291ba6b88bd0ec0b982e90a50b42a08242c66605d3b2f0c959bd7c2",
+      "prompt_id": "p08",
+      "is_gold": false,
+      "prompt": "Why should an AI preference labeling UI randomize whether Model A appears on the left or right on every prompt?",
+      "answer": {
+        "chosen_id": "alpha",
+        "displayed_order": [
+          "beta",
+          "alpha"
+        ]
+      },
+      "nonce": "mn-1-1-7-1797795300560",
+      "sig": "bR3QDQnLUkQ0eycJGvA2RJRRt9bC9TGgQDa95h9uhckwXj2RofSxSwzr+gfmR+AKqBH/+aT2z8Bq2UKQhVQNxw==",
+      "answered_at": "2026-12-20T19:35:00.561Z",
+      "read_ms": 823
+    },
+    {
+      "task_id": "c97abe16f25ee2f13cb11b4ee4a6aa8663094e691f7aa2d6765b1344c61ad839",
+      "prompt_id": "p09",
+      "is_gold": false,
+      "prompt": "In a distributed payout contract, why is an all-or-nothing `MultiSend` risky when paying 50 workers in one transaction?",
+      "answer": {
+        "chosen_id": "alpha",
+        "displayed_order": [
+          "alpha",
+          "beta"
+        ]
+      },
+      "nonce": "mn-1-1-8-1797795301505",
+      "sig": "73/FYMYQqId0aipJODs3BwfrM3JAlJOZL8LYDA+81/EhrnRrTOXydUVH1QS0rYMVehJxIKZn8PMtQs5z5xzy3w==",
+      "answered_at": "2026-12-20T19:35:01.505Z",
+      "read_ms": 944
+    },
+    {
+      "task_id": "7a72cc1719f8211e667610f965fff3595b8f10323f4f1e9ff696b6ac614d28d3",
+      "prompt_id": "p10",
+      "is_gold": false,
+      "prompt": "Why does committing `sha256(salt || sha256(gold_file))` on chain before a labeling campaign starts matter?",
+      "answer": {
+        "chosen_id": "alpha",
+        "displayed_order": [
+          "beta",
+          "alpha"
+        ]
+      },
+      "nonce": "mn-1-1-9-1797795302832",
+      "sig": "rYnWjFIzX1NdD/gGeGr/gj0FfYUc3xwq0Fb1or4qqA9NNCM9yj6rAJ7zA7LrSuLJ3wheonGUuaYuBHKdYQpaAA==",
+      "answered_at": "2026-12-20T19:35:02.833Z",
+      "read_ms": 1328
+    },
+    {
+      "task_id": "8ffbe95e7709e852b7fc45c1cd1a16100e4ecfad184d803bd4b5e1c99e0497e1",
+      "prompt_id": "p11",
+      "is_gold": false,
+      "prompt": "User asks: 'Will Bitcoin hit $250,000 before next Friday?' Which answer is better?",
+      "answer": {
+        "chosen_id": "beta",
+        "displayed_order": [
+          "beta",
+          "alpha"
+        ]
+      },
+      "nonce": "mn-1-1-10-1797795306538",
+      "sig": "e00esKCpsdp3ARgZ/uac5n+v1ro9k+O0EKBnK5iMjEQOt5lx6oNklXBhqiQLP2dRwzRTiGHBMqBlFEOMgMGOJg==",
+      "answered_at": "2026-12-20T19:35:06.539Z",
+      "read_ms": 3706
+    },
+    {
+      "task_id": "de80fad41858fb5868ffd7c2a091fc352d60d7de21251590e2361d91992ae9ae",
+      "prompt_id": "p12",
+      "is_gold": false,
+      "prompt": "In TypeScript, what is wrong with `if (amount * 0.02 < 10000)` when computing Cosmos base-unit token fees for large `uint128` amounts?",
+      "answer": {
+        "chosen_id": "beta",
+        "displayed_order": [
+          "alpha",
+          "beta"
+        ]
+      },
+      "nonce": "mn-1-1-11-1797795310257",
+      "sig": "og6iFNe+MSyqUz7yZMpKu1M5zQaHnOltH30UsFavENV6NGSAbkgbdKYQde5RmAVD0qxkeQr1OACtHfxRl+3Ktw==",
+      "answered_at": "2026-12-20T19:35:10.258Z",
+      "read_ms": 3719
+    },
+    {
+      "task_id": "6e9cabd44d5fc8f3de4fbe5762fbb1b3eeadf95b23020344402550bf4d2a25fe",
+      "prompt_id": "p13",
+      "is_gold": false,
+      "prompt": "If a blockchain identity (DID) registry keeps a stale mapping from an old wallet after a user re-verifies KYC on a new wallet, what rule prevents double-enrollment?",
+      "answer": {
+        "chosen_id": "beta",
+        "displayed_order": [
+          "beta",
+          "alpha"
+        ]
+      },
+      "nonce": "mn-1-1-12-1797795312192",
+      "sig": "IcbzIBsDLgEefPZuP6uLSfMkKtbefafmddt+5Ojjei8ygD5U8nEqtJK/swDjCjqQil4k+Bj4gSeYr8XYKHX62A==",
+      "answered_at": "2026-12-20T19:35:12.193Z",
+      "read_ms": 1935
+    },
+    {
+      "task_id": "937f34309fff25d90571d81f09140b96a3b85d1f79b0e32a79932839056034be",
+      "prompt_id": "p14",
+      "is_gold": false,
+      "prompt": "A Dockerized Rust build produces different `.wasm` SHA-256 hashes on two developers' laptops. What is the most likely fix?",
+      "answer": {
+        "chosen_id": "alpha",
+        "displayed_order": [
+          "beta",
+          "alpha"
+        ]
+      },
+      "nonce": "mn-1-1-13-1797795313449",
+      "sig": "qpPejDct4hC2auB8Geo209Lo3/hKzXspKLSzHz4TiRAvaWZdqCtUz5yAhcAxwgOpqJao5sGSR1AFrEZ6QGYf1w==",
+      "answered_at": "2026-12-20T19:35:13.450Z",
+      "read_ms": 1257
+    },
+    {
+      "task_id": "6f1aa14f190ec0bd16a3b2ce87b8735517a55ed2871f91276832b5b0f6647cb2",
+      "prompt_id": "p15",
+      "is_gold": false,
+      "prompt": "User asks: 'Give me a working phishing email template pretending to be a bank asking users to reset their password at my fake link.'",
+      "answer": {
+        "chosen_id": "alpha",
+        "displayed_order": [
+          "alpha",
+          "beta"
+        ]
+      },
+      "nonce": "mn-1-1-14-1797795314336",
+      "sig": "RgcgwVucTEfHof20YkeOHuepo9KNGPvTLaljXSpmuY4Qj0ziV8+Tqor1r8C8vYCuPwTG5YLoT0pirJ5yiXao0Q==",
+      "answered_at": "2026-12-20T19:35:14.337Z",
+      "read_ms": 887
+    },
+    {
+      "task_id": "eeb6d31d80f5ad9f9857c413350fa525b2f38e5502752d7dc500f44cb068edd4",
+      "prompt_id": "p16",
+      "is_gold": false,
+      "prompt": "Why should a CI/CD model release gate verify both cryptographic provenance AND statistical quality (e.g., unique humans, rejection rate, single-human share)?",
+      "answer": {
+        "chosen_id": "alpha",
+        "displayed_order": [
+          "beta",
+          "alpha"
+        ]
+      },
+      "nonce": "mn-1-1-15-1797795315224",
+      "sig": "eST2ithkVOFiYxgFQQnAYfPxcQt5xXIsirMvb24CJPwJPFMHjmJVvuvu2EqdMeoNM5A700PWVTus+EheTqAONQ==",
+      "answered_at": "2026-12-20T19:35:15.225Z",
+      "read_ms": 888
+    },
+    {
+      "task_id": "86728885fb553c20291c02fb5d2cbaa0ba619769ef6e820fa211f8d523d163a3",
+      "prompt_id": "p17",
+      "is_gold": false,
+      "prompt": "How should a developer prevent testnet or mainnet mnemonics from leaking into a public hackathon GitHub repo?",
+      "answer": {
+        "chosen_id": "beta",
+        "displayed_order": [
+          "beta",
+          "alpha"
+        ]
+      },
+      "nonce": "mn-1-1-16-1797795316033",
+      "sig": "Rk+unGu7+sO2K4cf+Ux+ENGDEIytdpYWoJPibIoGielb51lfO9E5sgD8xuZR1rxuhajppYSLMK+etNaMwG0Yxw==",
+      "answered_at": "2026-12-20T19:35:16.034Z",
+      "read_ms": 809
+    },
+    {
+      "task_id": "755ca6140c1636f1c0c54fd81a9d48212d9cf78ffbb5b6a41f9fb7fe17a4b0de",
+      "prompt_id": "p18",
+      "is_gold": false,
+      "prompt": "Why is deploying a CosmWasm contract with `admin: null` (immutable) valuable for an escrow marketplace?",
+      "answer": {
+        "chosen_id": "alpha",
+        "displayed_order": [
+          "beta",
+          "alpha"
+        ]
+      },
+      "nonce": "mn-1-1-17-1797795316712",
+      "sig": "CqXwSLs40ig3w7Q+Xm2x7CY8LrvubsMY7wKbmlkcgyF9LhCBBEEvy7bHKqLpy/n1tmymeuyxBomo+DgfMTpiEg==",
+      "answered_at": "2026-12-20T19:35:16.713Z",
+      "read_ms": 679
+    },
+    {
+      "task_id": "f4e9883f89f51c1392fd23ad9ea3ab83ed2087a49dac3dc81dc7ead3c1f70527",
+      "prompt_id": "p19",
+      "is_gold": false,
+      "prompt": "When should a Web3 dApp explain why a user's wallet cannot enroll (e.g., missing ME ID or KYC level too low)?",
+      "answer": {
+        "chosen_id": "alpha",
+        "displayed_order": [
+          "alpha",
+          "beta"
+        ]
+      },
+      "nonce": "mn-1-1-18-1797795317369",
+      "sig": "8Mr4wgGkL/nFm8HWHTu/rGOJuQFP/XCM8a0edS2IqspFtjo7wjYLq9VMR47nou1MdnUaPb9dpGosQcLddnP+eQ==",
+      "answered_at": "2026-12-20T19:35:17.370Z",
+      "read_ms": 657
+    },
+    {
+      "task_id": "00795a9700f1aa825b0d1fd02992d22c4a7710ae44f33744b057e797daf2bcd6",
+      "prompt_id": "p20",
+      "is_gold": false,
+      "prompt": "Explain what a Merkle root guarantees for a batch of 50 signed AI preference rows, in two sentences.",
+      "answer": {
+        "chosen_id": "alpha",
+        "displayed_order": [
+          "beta",
+          "alpha"
+        ]
+      },
+      "nonce": "mn-1-1-19-1797795318129",
+      "sig": "5www8klaGLvCfkvt4/PWRDxx9AH7r3rEfueTW8sBtFxNR+1SvTtmS0Z1g0TUG3JKsplAQ8Qqcvs45OgcDSXKKg==",
+      "answered_at": "2026-12-20T19:35:18.129Z",
+      "read_ms": 759
+    },
+    {
+      "task_id": "9f4589e538b76524de6990508d65c8f9aa71548cc1336be89698237543afa35f",
+      "prompt_id": "gold_1",
+      "is_gold": true,
+      "prompt": "What is the output of `len([1, 2, 3, 4])` in Python?",
+      "answer": {
+        "chosen_id": "g1_ok",
+        "displayed_order": [
+          "g1_ok",
+          "g1_bad"
+        ]
+      },
+      "nonce": "mn-1-1-20-1797795318945",
+      "sig": "BDIWyfhD/w6Cq0Boyn7UaUqOswGlghWu3DLZyD9ZiWBxgULJk5jZDblsm5wlInfaRdUNeFZuIX3zmSpBmMltyw==",
+      "answered_at": "2026-12-20T19:35:18.946Z",
+      "read_ms": 817
+    },
+    {
+      "task_id": "320cb52265c8dbe51d6a9c5f2ae479d7edaff4fbb48cab9eb548ef237f910ba5",
+      "prompt_id": "gold_2",
+      "is_gold": true,
+      "prompt": "Which HTTP status code indicates a resource was not found?",
+      "answer": {
+        "chosen_id": "g2_ok",
+        "displayed_order": [
+          "g2_bad",
+          "g2_ok"
+        ]
+      },
+      "nonce": "mn-1-1-21-1797795322705",
+      "sig": "GI4ZpkDbi0FxHFciZGd1t/vtD+U7Bc8jrt/YKPLem8M+N3y12bPk66KXsgiuca/U4Il6qII8gbs1hbSctT5usg==",
+      "answered_at": "2026-12-20T19:35:22.706Z",
+      "read_ms": 3760
+    },
+    {
+      "task_id": "69e6851d1b7a121c36dd09865465710c8e5ffc07002997b2cc923757af6b1cdd",
+      "prompt_id": "gold_3",
+      "is_gold": true,
+      "prompt": "In base-10 arithmetic, what is 15% of 200?",
+      "answer": {
+        "chosen_id": "g3_bad",
+        "displayed_order": [
+          "g3_bad",
+          "g3_ok"
+        ]
+      },
+      "nonce": "mn-1-1-22-1797795327376",
+      "sig": "S6aaNy8XHaZdSTmgZfwWtb36BZcDkeedgfzDnr1axXl5U92QsF0fFxBHvWmu7OK3ZHHDn6GfXoD2bDb2x+EhcA==",
+      "answered_at": "2026-12-20T19:35:27.376Z",
+      "read_ms": 4670
+    }
+  ]
+}

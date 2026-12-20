@@ -1,0 +1,38 @@
+{
+  "humanloop": {
+    "version": "v1.0",
+    "network": "me-chain",
+    "denom": "umec",
+    "code_id": 15,
+    "address": "me1cyd63pk2wuvjkqmhlvp9884z4h89rqtn8w8xgz9m28hjd2kzj2cq8j3crx",
+    "checksum": "9cf01e661dc6a099b6b21abbef722e5b1398929c2cbd3a20158bf62c3a04c6d7",
+    "admin": null,
+    "distinct_roles": 4,
+    "config": {
+      "config_owner": "me1ylfemj5599fllypjfgp25z5uhhnxyjuxm037hy",
+      "default_operator": "me1csregz9a4upu3uqgac68hzez42rnjev70qt4el",
+      "fee_collector": "me14xlqsmysrw3l5xydexxy37k4a7x5j2m80xc6a5",
+      "fee_bps": 500,
+      "max_escrow_per_campaign": "10000000000",
+      "arbiters": [
+        "me10jxnz4f55zlpx6wq2de8k4e739h20xj3njglaq"
+      ],
+      "denom": "umec"
+    },
+    "store_tx": "15C8ED0FB2A94DF3E85A45090F5F8B6F6F536826A618970367A7DC08EF52E509",
+    "instantiate_tx": "DBAC35AB2099E1BBCC6D319EC61548725633DFB454A2C1E548BCFB161DEC3019",
+    "deployed_at": "2026-12-20T19:20:01.338Z"
+  },
+  "release_gate": {
+    "version": "v1.0",
+    "network": "me-chain",
+    "code_id": 16,
+    "address": "me12lgc6d44c0y0tnef8fwjq8d9arrw5jgvrg8ydju5kz7nek9px72qzpg23t",
+    "checksum": "622c130c6f578beb24899552c20398bcd61791c5781efd199efa01475dc40d8d",
+    "admin": null,
+    "humanloop_contract": "me1cyd63pk2wuvjkqmhlvp9884z4h89rqtn8w8xgz9m28hjd2kzj2cq8j3crx",
+    "store_tx": "63CFBE167658D6D9001A1DC29EEF74C559B5B97E3D7D8D6F5C544D4D02FE4EF8",
+    "instantiate_tx": "7146490FB4C88C3F308BA579CB33CD0F31592511E8B8F859CCFCA705E2A59792",
+    "deployed_at": "2026-12-20T19:20:19.532Z"
+  }
+}

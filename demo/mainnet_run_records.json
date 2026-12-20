@@ -1,0 +1,219 @@
+{
+  "network": "me-chain",
+  "records": [
+    {
+      "step": "humanloop: store code",
+      "ok": true,
+      "tx_hash": "15C8ED0FB2A94DF3E85A45090F5F8B6F6F536826A618970367A7DC08EF52E509",
+      "height": 16656688,
+      "gas_used": "3773914",
+      "link": "https://explorer.mec.me/en-US/transactions/15C8ED0FB2A94DF3E85A45090F5F8B6F6F536826A618970367A7DC08EF52E509",
+      "time": "2026-12-20T19:19:52.532Z",
+      "details": {
+        "code_id": 15,
+        "checksum": "9cf01e661dc6a099b6b21abbef722e5b1398929c2cbd3a20158bf62c3a04c6d7",
+        "network": "me-chain"
+      }
+    },
+    {
+      "step": "humanloop: instantiate (no admin)",
+      "ok": true,
+      "tx_hash": "DBAC35AB2099E1BBCC6D319EC61548725633DFB454A2C1E548BCFB161DEC3019",
+      "height": 16656689,
+      "gas_used": "192678",
+      "link": "https://explorer.mec.me/en-US/transactions/DBAC35AB2099E1BBCC6D319EC61548725633DFB454A2C1E548BCFB161DEC3019",
+      "time": "2026-12-20T19:20:01.189Z",
+      "details": {
+        "code_id": 15,
+        "contract": "me1cyd63pk2wuvjkqmhlvp9884z4h89rqtn8w8xgz9m28hjd2kzj2cq8j3crx",
+        "denom": "umec",
+        "distinct_roles": 4
+      }
+    },
+    {
+      "step": "release-gate: store code",
+      "ok": true,
+      "tx_hash": "63CFBE167658D6D9001A1DC29EEF74C559B5B97E3D7D8D6F5C544D4D02FE4EF8",
+      "height": 16656692,
+      "gas_used": "1613041",
+      "link": "https://explorer.mec.me/en-US/transactions/63CFBE167658D6D9001A1DC29EEF74C559B5B97E3D7D8D6F5C544D4D02FE4EF8",
+      "time": "2026-12-20T19:20:12.395Z",
+      "details": {
+        "code_id": 16,
+        "checksum": "622c130c6f578beb24899552c20398bcd61791c5781efd199efa01475dc40d8d",
+        "network": "me-chain"
+      }
+    },
+    {
+      "step": "release-gate: instantiate (no admin)",
+      "ok": true,
+      "tx_hash": "7146490FB4C88C3F308BA579CB33CD0F31592511E8B8F859CCFCA705E2A59792",
+      "height": 16656693,
+      "gas_used": "170439",
+      "link": "https://explorer.mec.me/en-US/transactions/7146490FB4C88C3F308BA579CB33CD0F31592511E8B8F859CCFCA705E2A59792",
+      "time": "2026-12-20T19:20:19.370Z",
+      "details": {
+        "code_id": 16,
+        "contract": "me12lgc6d44c0y0tnef8fwjq8d9arrw5jgvrg8ydju5kz7nek9px72qzpg23t",
+        "humanloop_contract": "me1cyd63pk2wuvjkqmhlvp9884z4h89rqtn8w8xgz9m28hjd2kzj2cq8j3crx"
+      }
+    },
+    {
+      "step": "mainnet: fund separated role wallets",
+      "ok": true,
+      "tx_hash": "430F40964EC996CF30B7EDFFC276FE9DDE42779A6FD13D2714878628F98D198A",
+      "height": 16656698,
+      "gas_used": "186662",
+      "link": "https://explorer.mec.me/en-US/transactions/430F40964EC996CF30B7EDFFC276FE9DDE42779A6FD13D2714878628F98D198A",
+      "time": "2026-12-20T19:20:42.348Z",
+      "details": {
+        "transfers": [
+          {
+            "label": "operator (gas)",
+            "to": "me1csregz9a4upu3uqgac68hzez42rnjev70qt4el",
+            "umec": "350000"
+          },
+          {
+            "label": "arbiter (gas)",
+            "to": "me10jxnz4f55zlpx6wq2de8k4e739h20xj3njglaq",
+            "umec": "100000"
+          },
+          {
+            "label": "requester (escrow+gas)",
+            "to": "me1fhyhtc8tw2w90exxzhql7uhpf43lgvqg04m68x",
+            "umec": "500000"
+          },
+          {
+            "label": "unverified (refusal tx gas)",
+            "to": "me1x6r3ekrd2800d8ajmq9xnk0ww73ta3vn23j4yv",
+            "umec": "50000"
+          }
+        ]
+      }
+    },
+    {
+      "step": "mainnet: create_campaign #1 (blinded AI benchmark, 4 separated roles)",
+      "ok": true,
+      "tx_hash": "D3AD999F99247A62FDEC5CAB8603A2DEE56CC3D0D227EFFA7475A9EAE66611C2",
+      "height": 16656714,
+      "gas_used": "224175",
+      "link": "https://explorer.mec.me/en-US/transactions/D3AD999F99247A62FDEC5CAB8603A2DEE56CC3D0D227EFFA7475A9EAE66611C2",
+      "time": "2026-12-20T19:22:06.696Z",
+      "details": {
+        "cid": 1,
+        "requester": "me1fhyhtc8tw2w90exxzhql7uhpf43lgvqg04m68x",
+        "arbiter": "me10jxnz4f55zlpx6wq2de8k4e739h20xj3njglaq",
+        "max_tasks": 69,
+        "funded_umec": "72450",
+        "item_root": "ef6451204a1c9f46d2d03231fd945addb2f759c089c0e8eee1f1e2b8020c68d9",
+        "terms_hash": "cb0ef0b5552abcb45fd8592017594b955fc9945d3c3f98b615dae0734880f4fa",
+        "gold_commitment": "bcea8a135e51150f4d0a06d4ffd8db05d2e082101b0c39f88c2e34a7715a836e",
+        "blind_declaration_sha256": "1b50666daf7785402032d3b0c9cf9dfd0c039ba14b98c015032fb15324c5e037"
+      }
+    },
+    {
+      "step": "mainnet: refuse Enroll from wallet without ME ID (on chain)",
+      "ok": false,
+      "tx_hash": "6967775E6B946BC6554519904CD454D66D086F0390AAD2037B8ED2AA66B417D1",
+      "height": 16656715,
+      "gas_used": "153465",
+      "link": "https://explorer.mec.me/en-US/transactions/6967775E6B946BC6554519904CD454D66D086F0390AAD2037B8ED2AA66B417D1",
+      "time": "2026-12-20T19:22:11.050Z",
+      "details": {
+        "cid": 1,
+        "sender": "me1x6r3ekrd2800d8ajmq9xnk0ww73ta3vn23j4yv",
+        "expected_refusal": true,
+        "can_enroll_code": "no_me_id"
+      }
+    },
+    {
+      "step": "mainnet: release-gate register production policy (3 KYC-2 humans, 40+ labels)",
+      "ok": true,
+      "tx_hash": "194D0138208BA4D91B7511110AFC50A3B948E4004E72E6DA19F793064B3A5CF5",
+      "height": 16656716,
+      "gas_used": "162322",
+      "link": "https://explorer.mec.me/en-US/transactions/194D0138208BA4D91B7511110AFC50A3B948E4004E72E6DA19F793064B3A5CF5",
+      "time": "2026-12-20T19:22:18.124Z",
+      "details": {
+        "release_id": "me-assistant-mainnet-v1",
+        "candidate_hash": "1b50666daf7785402032d3b0c9cf9dfd0c039ba14b98c015032fb15324c5e037"
+      }
+    },
+    {
+      "step": "mainnet: send enroll gas to verified ME Pass worker",
+      "ok": true,
+      "tx_hash": "8EFBD41DBAFF11AECEBA7C4377BAED2EA9E3EA6420F1E33D4FB3951A13C608D7",
+      "height": 16656745,
+      "gas_used": "81389",
+      "link": "https://explorer.mec.me/en-US/transactions/8EFBD41DBAFF11AECEBA7C4377BAED2EA9E3EA6420F1E33D4FB3951A13C608D7",
+      "time": "2026-12-20T19:24:44.464Z",
+      "details": {
+        "to": "me12z5myjcm07w586ms8japxm7v05az3hu0jueq6m",
+        "umec": "100000"
+      }
+    },
+    {
+      "step": "mainnet: real KYC Level-2 ME Pass human #1 enrolled (DID 2611227448077)",
+      "ok": true,
+      "tx_hash": "8F097CCA6882BBB20E86F17D831317F2ECEE3406BCBB0A43DCB7D9A687672AF1",
+      "height": 16656831,
+      "gas_used": "233910",
+      "link": "https://explorer.mec.me/en-US/transactions/8F097CCA6882BBB20E86F17D831317F2ECEE3406BCBB0A43DCB7D9A687672AF1",
+      "time": "2026-12-20T19:31:58.000Z",
+      "details": {
+        "cid": 1,
+        "enrollment_id": 1,
+        "did": "2611227448077",
+        "kyc_level": 2,
+        "region": "pak",
+        "address": "me12z5myjcm07w586ms8japxm7v05az3hu0jueq6m"
+      }
+    },
+    {
+      "step": "mainnet: operator propose_round (verified KYC-2 worker receipts)",
+      "ok": true,
+      "tx_hash": "F5C24440B25918B47BA73F43FB4BD0071F6C15E034DD1F6F3C294FD10C43D9A2",
+      "height": 16656883,
+      "gas_used": "245649",
+      "link": "https://explorer.mec.me/en-US/transactions/F5C24440B25918B47BA73F43FB4BD0071F6C15E034DD1F6F3C294FD10C43D9A2",
+      "time": "2026-12-20T19:36:36.123Z",
+      "details": {
+        "cid": 1,
+        "batches": 1,
+        "enrollments": [
+          1
+        ]
+      }
+    },
+    {
+      "step": "mainnet: finalize_round #1 (paid real MEC to KYC-2 ME Pass wallets)",
+      "ok": true,
+      "tx_hash": "D8BD20D4DDE02254D69E8979FA446158172B4837E2623F44350D9AE694F6F327",
+      "height": 16656936,
+      "gas_used": "298673",
+      "link": "https://explorer.mec.me/en-US/transactions/D8BD20D4DDE02254D69E8979FA446158172B4837E2623F44350D9AE694F6F327",
+      "time": "2026-12-20T19:41:05.028Z",
+      "details": {
+        "cid": 1,
+        "round": 1
+      }
+    },
+    {
+      "step": "mainnet: release-gate refuse open campaign #1 via cross-contract WasmQuery",
+      "ok": false,
+      "tx_hash": "CCCE8FC981ABB568B82AEF0777BBF80C5F3270AE8BD5DBC1FE5B6DBE1A5DC308",
+      "height": 16657006,
+      "gas_used": "205309",
+      "link": "https://explorer.mec.me/en-US/transactions/CCCE8FC981ABB568B82AEF0777BBF80C5F3270AE8BD5DBC1FE5B6DBE1A5DC308",
+      "time": "2026-12-20T19:47:14.082Z",
+      "details": {
+        "release_id": "me-assistant-mainnet-v1",
+        "cid": 1,
+        "expected_refusal": true,
+        "failures": [
+          "certificate for campaign 1 not found"
+        ]
+      }
+    }
+  ]
+}

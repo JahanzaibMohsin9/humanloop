@@ -11,6 +11,7 @@ import { ArrowUpRight, Wallet, Layers3, Menu, X } from "lucide-react";
 import { PINNED } from "./network";
 const Review=lazy(()=>import("./pages/Review"));
 const Benchmark=lazy(()=>import("./pages/Benchmark").then(m=>({default:m.Benchmark})));
+const Mainnet=lazy(()=>import("./pages/Mainnet").then(m=>({default:m.Mainnet})));
 
 /** ME's official pointer to the Meta Earth Wallet extension. */
 export const WALLET_INSTALL = "https://chromewebstore.google.com/search/Meta%20Earth%20Wallet";
@@ -109,6 +110,7 @@ export function App() {
   else if (route[0] === "c" && route[1]) page = <Work cid={Number(route[1])} />;
   else if (route[0] === "preview") page = <><a href="#/">← Overview</a><h1>Try labeling</h1><TaskPreview cid={7} inf={{chain_id: PINNED.chainId, contract: PINNED.contract, operator: "", denom: "umec", lcd: PINNED.lcd}} expanded/><a className="button" href="#/campaigns">Browse campaigns <ArrowUpRight/></a></>;
   else if (["judge","lab","quality","evidence","submission","timeline","playground"].includes(route[0])) page=<Suspense fallback={<p role="status">Loading evidence…</p>}><Review key={route[0]} page={route[0]} params={route.slice(1)}/></Suspense>;
+  else if (route[0] === "mainnet") page=<Suspense fallback={<p role="status">Loading ME Mainnet…</p>}><Mainnet/></Suspense>;
   else if (route[0] === "benchmark") page=<Suspense fallback={<p role="status">Loading benchmark…</p>}><Benchmark key={route[1]||7} cid={Number(route[1]||7)}/></Suspense>;
   else if (route[0] === "new") page = <NewCampaign />;
   else if (route[0] === "cert" && route[1]) page = <Certificate key={route[1]} cid={Number(route[1])} />;
@@ -129,8 +131,9 @@ export function App() {
           <a href="#/campaigns" aria-current={route[0] === "campaigns" ? "page" : undefined}><Layers3/> Campaigns</a>
           <a href="#/evidence" aria-current={["evidence","timeline"].includes(route[0]) ? "page" : undefined}>Evidence</a>
           <a href="#/playground" aria-current={route[0] === "playground" ? "page" : undefined}>Developers</a>
+          <a href="#/mainnet" aria-current={route[0] === "mainnet" ? "page" : undefined}>Mainnet</a>
         </nav>
-        <span className="net">ME Testnet</span>
+        <a className="net" href="#/mainnet" title="Live on ME Network Mainnet (me-chain) and Testnet">Mainnet + Testnet</a>
         <WalletButton />
       </div></header>
       <main className={!route.length ? "landing" : ""}>

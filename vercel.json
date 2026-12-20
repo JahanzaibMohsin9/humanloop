@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "buildCommand": "npm run build -w @humanloop/web",
+  "outputDirectory": "web/dist",
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://35-247-188-241.sslip.io/api/:path*"
+    },
+    {
+      "source": "/mainnet-lcd/:path*",
+      "destination": "http://118.175.0.247:11317/:path*"
+    },
+    {
+      "source": "/mainnet-rpc/:path*",
+      "destination": "http://118.175.0.247:16657/:path*"
+    },
+    {
+      "source": "/mainnet-rpc",
+      "destination": "http://118.175.0.247:16657/"
+    },
+    {
+      "source": "/testnet-lcd/:path*",
+      "destination": "https://beta-hub-1317.explorer-testnet.me/:path*"
+    }
+  ]
+}

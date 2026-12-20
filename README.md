@@ -1,16 +1,46 @@
-[![HumanLoop. Verify signed feedback before training.](docs/evidence/cover.png)](https://35-247-188-241.sslip.io/#/submission)
+[![HumanLoop. Verify signed feedback before training.](docs/evidence/cover.png)](https://humanloop-me.vercel.app/#/submission)
 
 # HumanLoop
 
-**[Start Judge Mode](https://35-247-188-241.sslip.io/#/judge)** · [Offline HTML](https://35-247-188-241.sslip.io/judge-offline.html) · [Quality review](https://35-247-188-241.sslip.io/#/quality) · [Training Lab](https://35-247-188-241.sslip.io/#/lab) · [Evidence library](https://35-247-188-241.sslip.io/#/evidence) · [Submission](https://35-247-188-241.sslip.io/#/submission)
+<p>
+  <a href="https://humanloop-me.vercel.app"><img alt="Live App (Vercel CDN)" src="https://img.shields.io/badge/live%20app-humanloop--me.vercel.app-0B6B62?style=flat-square"></a>
+  <a href="https://humanloop-me.vercel.app/#/mainnet"><img alt="ME Network Mainnet + Testnet" src="https://img.shields.io/badge/ME%20Network-mainnet%20%2B%20testnet-0B6B62?style=flat-square"></a>
+  <a href="contracts/"><img alt="CosmWasm 1.5, Rust 1.81" src="https://img.shields.io/badge/CosmWasm%201.5-Rust%201.81-B7410E?style=flat-square&logo=rust&logoColor=white"></a>
+  <a href="SECURITY.md"><img alt="Kani: 12 proofs" src="https://img.shields.io/badge/Kani-12%20formal%20proofs-2E7D32?style=flat-square"></a>
+  <a href="SECURITY.md#reproducible-cosmwasm-builds--zero-float-verification"><img alt="Reproducible wasm" src="https://img.shields.io/badge/wasm-reproducible-2E7D32?style=flat-square"></a>
+  <a href="PROOF.md"><img alt="77 verified on-chain txs" src="https://img.shields.io/badge/on--chain-13%20mainnet%20%2B%2064%20testnet%20txs-0B6B62?style=flat-square"></a>
+</p>
 
-[Benchmark and proof packs](https://35-247-188-241.sslip.io/#/benchmark/7) · [Replay a vote change](https://35-247-188-241.sslip.io/) · [Check a live certificate](https://35-247-188-241.sslip.io/#/cert/7) · [Try labeling](https://35-247-188-241.sslip.io/#/preview) · [Judge guide](docs/JUDGE_QUICKSTART.md) · [Pilot kit](demo/pilot/README.md)
+**[Live ME Mainnet](https://humanloop-me.vercel.app/#/mainnet)** · **[Start Judge Mode](https://humanloop-me.vercel.app/#/judge)** · [Offline HTML](https://humanloop-me.vercel.app/judge-offline.html) · [Quality review](https://humanloop-me.vercel.app/#/quality) · [Training Lab](https://humanloop-me.vercel.app/#/lab) · [Evidence library](https://humanloop-me.vercel.app/#/evidence) · [Submission](https://humanloop-me.vercel.app/#/submission)
 
-An AI team is comparing two assistants. Five votes favor A, three favor B. Change one vote and the result becomes a tie. HumanLoop lets the buyer detect that edit before using the data.
+[Proof ledger (`PROOF.md`)](PROOF.md) · [Security & Kani (`SECURITY.md`)](SECURITY.md) · [Benchmark & proof packs](https://humanloop-me.vercel.app/#/benchmark/7) · [Check a live certificate](https://humanloop-me.vercel.app/#/cert/7) · [Judge guide](docs/JUDGE_QUICKSTART.md) · [GCP mirror](https://35-247-188-241.sslip.io)
 
-**Would you ship A?** In [campaign 7](https://35-247-188-241.sslip.io/#/quality), three of four prompts split evenly. One signed choice favors a function that returns zero for an all-negative list. Inspect the failed example, keep the original evidence and reproduce the exclusions with the [Python consumer](demo/consumer/README.md).
+An AI team is comparing two assistants. Five votes favor A, three favor B. Change one vote and the result becomes a tie. HumanLoop anchors human-in-the-loop AI feedback to **Meta Earth ME ID** so buyers—and on-chain **Model Release Gate** contracts—verify who answered and block tampered or under-verified datasets before training or shipping.
 
-Try **Change one vote** on the homepage. This scripted example replays eight signed votes from two simulated testnet ME IDs. **Verify live** independently reads the deployed contract. Neither action requires a wallet. [Campaign 8](https://35-247-188-241.sslip.io/#/cert/8) shows what happens when a challenge succeeds. [Campaign 11](https://35-247-188-241.sslip.io/#/cert/11) shows the recorded evaluation.
+### Live on ME Network Mainnet (`me-chain`) & Testnet (`mechain_400-1`)
+
+Two immutable (`admin: null`), byte-for-byte reproducible CosmWasm contracts run live on **ME Network Mainnet** (codes **15** and **16**) with **5 distinct role addresses** (`config_owner`, `operator`, `arbiter`, `fee_collector`, `requester`):
+
+| Network | Contract | Code ID | Address | Key On-Chain Proof |
+|---|---|---:|---|---|
+| **Mainnet** (`me-chain`) | **`humanloop` v1.0** | `15` | [`me1cyd63p…8j3crx`](https://explorer.mec.me/en-US/accountDetails/me1cyd63pk2wuvjkqmhlvp9884z4h89rqtn8w8xgz9m28hjd2kzj2cq8j3crx) | Real KYC Level-2 ME Pass human (`DID 2611227448077`) enrolled ([`8F097CCA…`](https://explorer.mec.me/en-US/transactions/8F097CCA6882BBB20E86F17D831317F2ECEE3406BCBB0A43DCB7D9A687672AF1)), 23 manually judged blinded preferences settled & paid real MEC ([`D8BD20D4…`](https://explorer.mec.me/en-US/transactions/D8BD20D4DDE02254D69E8979FA446158172B4837E2623F44350D9AE694F6F327)) + 5% fee to separated `fee_collector`, unverified wallet refused on chain ([`6967775E…`](https://explorer.mec.me/en-US/transactions/6967775E6B946BC6554519904CD454D66D086F0390AAD2037B8ED2AA66B417D1)) |
+| **Mainnet** (`me-chain`) | **`humanloop-release-gate` v1.0** | `16` | [`me12lgc6d…zpg23t`](https://explorer.mec.me/en-US/accountDetails/me12lgc6d44c0y0tnef8fwjq8d9arrw5jgvrg8ydju5kz7nek9px72qzpg23t) | Cross-contract `WasmQuery::Smart` gate enforcing `min_unique_humans`, `min_labels`, `min_kyc_level`, gold reveal & `dataset_root`; refuses unclosed Campaign #1 on chain ([`CCCE8FC9…`](https://explorer.mec.me/en-US/transactions/CCCE8FC981ABB568B82AEF0777BBF80C5F3270AE8BD5DBC1FE5B6DBE1A5DC308)) |
+| **Testnet** (`mechain_400-1`) | **`humanloop` v0.3** | `33` | [`me1mgt372…feacx`](https://www.explorer-testnet.me/en-US/accountDetails/me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx) | 5 certified datasets, 234/234 verifier checks, all 3 enrollment refusals + upheld dispute (`64` verified txs) |
+| **Testnet** (`mechain_400-1`) | **`humanloop-release-gate` v1.1** | `231` | [`me12n3d26…kkap0`](https://www.explorer-testnet.me/en-US/accountDetails/me12n3d266ay73v58e7hmthdmn0wpl4hzg6udg7v585kuv0v8h7s7lqhkkap0) | Refuses Campaign 7 against strict 3-human/40-label policy ([`B63382ED…`](https://www.explorer-testnet.me/en-US/transactions/B63382ED5CA7F35737FBEC9D2D7847D63183D06002EADA8439C6C7E3EC832FBB)) and approves against staging policy ([`075B1020…`](https://www.explorer-testnet.me/en-US/transactions/075B1020A8277A94EFCDAF2B0481022B7C4FAA0819B6AAB60152436E9C2E24C1)) |
+
+**Verify everything on chain with zero installs (Node 20+ only):**
+```bash
+node scripts/verify-chain.mjs                                       # checks every Mainnet + Testnet contract, SHA-256 & all 77 txs
+node scripts/release-gate-cli.mjs --network testnet --cid 7 --min-humans 2 --min-labels 8  # drop-in CI/CD release gate
+python demo/consumer/trl_dpo_loader.py                              # verified HuggingFace / TRL DPOTrainer dataset loader
+node --import tsx coordinator/scripts/load-bench.ts                 # full-stack 50-worker / 5-campaign SQLite+HTTP concurrency benchmark
+```
+
+See **[`PROOF.md`](PROOF.md)** for the full honest separation of Mainnet vs Testnet vs local evidence, and **[`SECURITY.md`](SECURITY.md)** for our **12 Kani formal proofs**, threat model, and reproducible Docker wasm verification.
+
+**Would you ship A?** In [campaign 7](https://humanloop-me.vercel.app/#/quality), three of four prompts split evenly. One signed choice favors a function that returns zero for an all-negative list. Inspect the failed example, keep the original evidence and reproduce the exclusions with the [Python consumer](demo/consumer/README.md) or [TRL DPO loader](demo/consumer/trl_dpo_loader.py).
+
+Try **Change one vote** on the homepage. This scripted example replays eight signed votes from two simulated testnet ME IDs. **Verify live** independently reads the deployed contract. Neither action requires a wallet. [Campaign 8](https://humanloop-me.vercel.app/#/cert/8) shows what happens when a challenge succeeds. [Campaign 11](https://humanloop-me.vercel.app/#/cert/11) shows the recorded evaluation.
 
 ## Two minutes, no wallet
 

@@ -27,4 +27,7 @@ pub mod state;
 #[cfg(test)]
 mod tests;
 
+#[cfg(kani)]
+mod kani_proofs;
+
 pub use crate::error::ContractError;

@@ -47,5 +47,17 @@
     "instantiate_tx": "FDEAB737465DBEEC6468D072ACEE552D07197D6264BD1B71D68E73D83A14BAB1",
     "deployed_at": "2026-11-23T14:53:11.318Z",
     "version": "v0.2"
+  },
+  "release_gate": {
+    "version": "v1.1",
+    "network": "mechain_400-1",
+    "code_id": 231,
+    "address": "me12n3d266ay73v58e7hmthdmn0wpl4hzg6udg7v585kuv0v8h7s7lqhkkap0",
+    "checksum": "622c130c6f578beb24899552c20398bcd61791c5781efd199efa01475dc40d8d",
+    "admin": null,
+    "humanloop_contract": "me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx",
+    "store_tx": "A076CAD8F0F21DAF9854B6C4DD9D8B9688B4FC4F47B7A1A5A6CDA4616EA5B819",
+    "instantiate_tx": "CB88A8D959E74BCFDDA31B7F07927A6B7961A726FAC428DF475DE5CA2D529940",
+    "deployed_at": "2026-12-20T18:54:00.812Z"
   }
 }

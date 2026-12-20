@@ -12,6 +12,7 @@
     "scale": "node --import tsx packages/proofs/scripts/scale.ts",
     "pilot": "node --import tsx demo/pilot/prepare.mjs",
     "verify": "node --import tsx coordinator/scripts/verify-pack.ts",
+    "verify:chain": "node scripts/verify-chain.mjs",
     "judge": "node --import tsx coordinator/scripts/judge.ts",
     "judge:offline": "node --import tsx coordinator/scripts/judge.ts --offline",
     "test": "npm test --workspaces --if-present",

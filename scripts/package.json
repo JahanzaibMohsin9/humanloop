@@ -9,6 +9,7 @@
     "vectors": "tsx src/gen-vectors.ts",
     "deploy:probe": "tsx src/deploy-probe.ts",
     "deploy:humanloop": "tsx src/deploy-humanloop.ts",
+    "deploy:release-gate": "tsx src/deploy-release-gate.ts",
     "probe": "tsx src/probe.ts",
     "hl": "tsx src/hl.ts",
     "typecheck": "tsc --noEmit",

@@ -887,6 +887,129 @@
         "contract": "me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx",
         "cid": 10
       }
+    },
+    {
+      "step": "release-gate: store code",
+      "ok": true,
+      "tx_hash": "B77C1E05C3016A6716F4A499FA1C3F79EAA7EAB10EBE2FF82AB3896582798C6B",
+      "height": 5953422,
+      "gas_used": "8866789",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/B77C1E05C3016A6716F4A499FA1C3F79EAA7EAB10EBE2FF82AB3896582798C6B",
+      "time": "2026-12-20T18:50:54.561Z",
+      "details": {
+        "code_id": 230,
+        "checksum": "cc5cc01b91f7c4188aed0141e2a94d6780bccfe731216e89ff1675a5765e587d",
+        "network": "mechain_400-1"
+      }
+    },
+    {
+      "step": "release-gate: instantiate (no admin)",
+      "ok": true,
+      "tx_hash": "5B669CF16D0C29ABD2D43179DF32BA493C2D314785601BBB03B6BE598F22BB78",
+      "height": 5953434,
+      "gas_used": "204649",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/5B669CF16D0C29ABD2D43179DF32BA493C2D314785601BBB03B6BE598F22BB78",
+      "time": "2026-12-20T18:51:53.956Z",
+      "details": {
+        "code_id": 230,
+        "contract": "me1vu005qps6pzuwrc3dlnrnchf6tys67vc4ys5898dpv9gurtvfepss39uq2",
+        "humanloop_contract": "me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx"
+      }
+    },
+    {
+      "step": "release-gate: register strict production policy",
+      "ok": true,
+      "tx_hash": "74D2266C3EDAEAB7788725DE2BF8BBA9FBDA417D52DC943BB824227949D12CB6",
+      "height": 5953436,
+      "gas_used": "228225",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/74D2266C3EDAEAB7788725DE2BF8BBA9FBDA417D52DC943BB824227949D12CB6",
+      "time": "2026-12-20T18:52:02.988Z",
+      "details": {
+        "release_id": "prod-gate-strict-1797792719"
+      }
+    },
+    {
+      "step": "release-gate: store code",
+      "ok": true,
+      "tx_hash": "A076CAD8F0F21DAF9854B6C4DD9D8B9688B4FC4F47B7A1A5A6CDA4616EA5B819",
+      "height": 5953458,
+      "gas_used": "8854460",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/A076CAD8F0F21DAF9854B6C4DD9D8B9688B4FC4F47B7A1A5A6CDA4616EA5B819",
+      "time": "2026-12-20T18:53:55.566Z",
+      "details": {
+        "code_id": 231,
+        "checksum": "622c130c6f578beb24899552c20398bcd61791c5781efd199efa01475dc40d8d",
+        "network": "mechain_400-1"
+      }
+    },
+    {
+      "step": "release-gate: instantiate (no admin)",
+      "ok": true,
+      "tx_hash": "CB88A8D959E74BCFDDA31B7F07927A6B7961A726FAC428DF475DE5CA2D529940",
+      "height": 5953460,
+      "gas_used": "204592",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/CB88A8D959E74BCFDDA31B7F07927A6B7961A726FAC428DF475DE5CA2D529940",
+      "time": "2026-12-20T18:54:00.209Z",
+      "details": {
+        "code_id": 231,
+        "contract": "me12n3d266ay73v58e7hmthdmn0wpl4hzg6udg7v585kuv0v8h7s7lqhkkap0",
+        "humanloop_contract": "me1mgt372t6vjmxpax53746ywcecum7wg0ye5ptaf42rjwat9qcqnhqsfeacx"
+      }
+    },
+    {
+      "step": "release-gate: register strict production policy",
+      "ok": true,
+      "tx_hash": "DDD91B6402AD4E973B5CB8382351A7A148A61B6F49544A66C91C681491997A1B",
+      "height": 5953462,
+      "gas_used": "228189",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/DDD91B6402AD4E973B5CB8382351A7A148A61B6F49544A66C91C681491997A1B",
+      "time": "2026-12-20T18:54:10.796Z",
+      "details": {
+        "release_id": "prod-gate-strict-1797792843"
+      }
+    },
+    {
+      "step": "release-gate: refuse under-verified campaign 7 on chain",
+      "ok": false,
+      "tx_hash": "B63382ED5CA7F35737FBEC9D2D7847D63183D06002EADA8439C6C7E3EC832FBB",
+      "height": 5953463,
+      "gas_used": "250411",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/B63382ED5CA7F35737FBEC9D2D7847D63183D06002EADA8439C6C7E3EC832FBB",
+      "time": "2026-12-20T18:54:17.740Z",
+      "details": {
+        "release_id": "prod-gate-strict-1797792843",
+        "cid": 7,
+        "expected_refusal": true,
+        "failures": [
+          "unique_humans 2 < required 3",
+          "labels 8 < required 40"
+        ]
+      }
+    },
+    {
+      "step": "release-gate: register staging policy",
+      "ok": true,
+      "tx_hash": "4F8A8F06AE802FED62A8826FB130CD8EF787DE779FFB984546DC1568888DB862",
+      "height": 5953464,
+      "gas_used": "227392",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/4F8A8F06AE802FED62A8826FB130CD8EF787DE779FFB984546DC1568888DB862",
+      "time": "2026-12-20T18:54:21.725Z",
+      "details": {
+        "release_id": "staging-gate-c7-1797792857"
+      }
+    },
+    {
+      "step": "release-gate: approve campaign 7 via cross-contract Certificate query",
+      "ok": true,
+      "tx_hash": "075B1020A8277A94EFCDAF2B0481022B7C4FAA0819B6AAB60152436E9C2E24C1",
+      "height": 5953465,
+      "gas_used": "276664",
+      "link": "https://beta-hub-1317.explorer-testnet.me/cosmos/tx/v1beta1/txs/075B1020A8277A94EFCDAF2B0481022B7C4FAA0819B6AAB60152436E9C2E24C1",
+      "time": "2026-12-20T18:54:25.800Z",
+      "details": {
+        "release_id": "staging-gate-c7-1797792857",
+        "cid": 7
+      }
     }
   ]
 }

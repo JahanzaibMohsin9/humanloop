@@ -19,6 +19,55 @@ jobs:
       - run: npm run build -w @humanloop/web
       - run: python3 demo/consumer/test_starter.py
       - run: cargo test --workspace --locked
+
+  kani:
+    name: Kani formal verification (12 proofs)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Kani
+        run: |
+          cargo install --locked kani-verifier
+          cargo kani setup
+      - name: Prove humanloop invariants (7 proofs)
+        run: cargo kani -p humanloop
+      - name: Prove release-gate policy soundness (3 proofs)
+        run: cargo kani -p humanloop-release-gate
+      - name: Prove me-id-gate low-S and KYC lattice (2 proofs)
+        run: cargo kani -p me-id-gate
+
+  reproducible-wasm:
+    name: Reproducible CosmWasm build (Rust 1.81, zero floats)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build in pinned Rust 1.81 container and verify checksums byte-for-byte
+        run: bash scripts/build-wasm-docker.sh --check
+      - name: Verify zero float instructions in rebuilt wasm artifacts
+        run: |
+          cargo install --locked wasm-tools
+          bash scripts/build-wasm-docker.sh
+          for f in artifacts/did_probe.wasm artifacts/humanloop.wasm artifacts/humanloop_release_gate.wasm; do
+            floats=$(wasm-tools print "$f" | grep -cE '(f32|f64)\.' || true)
+            echo "$f: $floats float instructions"
+            test "$floats" = "0"
+          done
+
+  coverage:
+    name: Contract line coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: llvm-tools-preview
+      - uses: taiki-e/install-action@cargo-llvm-cov
+      - name: Measure contract workspace coverage
+        run: cargo llvm-cov --workspace --locked --summary-only
+
   browser:
     name: Browser regression (Chromium and Firefox)
     runs-on: ubuntu-latest

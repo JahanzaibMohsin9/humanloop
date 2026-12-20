@@ -1,0 +1,20 @@
+[package]
+name = "humanloop-release-gate"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+library = []
+
+[dependencies]
+cosmwasm-std.workspace = true
+cosmwasm-schema.workspace = true
+cw-storage-plus.workspace = true
+schemars.workspace = true
+serde.workspace = true
+thiserror.workspace = true
