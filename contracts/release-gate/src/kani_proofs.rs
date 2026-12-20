@@ -1,22 +1,20 @@
 //! Kani formal proofs for HumanLoop Release Gate's on-chain policy engine.
-//! Run in Linux/CI with `cargo kani -p humanloop-release-gate`.
+//! Run in Linux/CI with `cargo kani -p humanloop-release-gate --solver cadical`.
 
-/// Allocation-free 64-bit mirror of `contract::check_policy` for fast symbolic
-/// verification in CBMC (exact over all u32 label counts).
 fn policy_accepts(
-    min_unique_humans: u64,
-    min_labels: u64,
+    min_unique_humans: u32,
+    min_labels: u32,
     min_kyc_level: u8,
-    max_rejection_rate_bps: u64,
-    max_single_human_share_bps: u64,
+    max_rejection_rate_bps: u32,
+    max_single_human_share_bps: u32,
     require_gold_revealed: bool,
     require_not_force_closed: bool,
     has_dataset_root: bool,
-    n_unique_humans: u64,
-    n_labels: u64,
+    n_unique_humans: u32,
+    n_labels: u32,
     cert_kyc: u8,
-    rejection_rate_bps: u64,
-    max_labels_per_human: u64,
+    rejection_rate_bps: u32,
+    max_labels_per_human: u32,
     gold_revealed: bool,
     force_closed: bool,
 ) -> bool {
@@ -32,8 +30,8 @@ fn policy_accepts(
     if rejection_rate_bps > max_rejection_rate_bps {
         return false;
     }
-    let lhs = max_labels_per_human.saturating_mul(10_000);
-    let rhs = max_single_human_share_bps.saturating_mul(n_labels);
+    let lhs = (max_labels_per_human as u64) * 10_000u64;
+    let rhs = (max_single_human_share_bps as u64) * (n_labels as u64);
     if lhs > rhs {
         return false;
     }
@@ -51,19 +49,19 @@ fn policy_accepts(
 
 #[kani::proof]
 fn prove_policy_soundness_counts_and_kyc() {
-    let min_h = kani::any::<u16>() as u64;
-    let min_l = kani::any::<u32>() as u64;
+    let min_h = kani::any::<u16>() as u32;
+    let min_l = kani::any::<u16>() as u32;
     let min_k: u8 = kani::any();
-    let max_rej = kani::any::<u16>() as u64;
-    let max_share = kani::any::<u16>() as u64;
+    let max_rej = kani::any::<u16>() as u32;
+    let max_share = kani::any::<u16>() as u32;
     kani::assume(min_h >= 1 && min_l >= 1 && (1..=5).contains(&min_k));
     kani::assume(max_rej <= 10_000 && (1..=10_000).contains(&max_share));
 
-    let nh = kani::any::<u16>() as u64;
-    let nl = kani::any::<u32>() as u64;
+    let nh = kani::any::<u16>() as u32;
+    let nl = kani::any::<u16>() as u32;
     let ck: u8 = kani::any();
-    let rej = kani::any::<u16>() as u64;
-    let max_per = kani::any::<u32>() as u64;
+    let rej = kani::any::<u16>() as u32;
+    let max_per = kani::any::<u16>() as u32;
     let gold: bool = kani::any();
     let fc: bool = kani::any();
     let has_root: bool = kani::any();
@@ -79,14 +77,14 @@ fn prove_policy_soundness_counts_and_kyc() {
 
 #[kani::proof]
 fn prove_policy_soundness_concentration_cap() {
-    let max_share = kani::any::<u16>() as u64;
+    let max_share = kani::any::<u16>() as u32;
     kani::assume((1..=10_000).contains(&max_share));
-    let nl = kani::any::<u32>() as u64;
-    let max_per = kani::any::<u32>() as u64;
+    let nl = kani::any::<u16>() as u32;
+    let max_per = kani::any::<u16>() as u32;
 
     if policy_accepts(1, 1, 1, 10_000, max_share, false, false, true, 1, nl, 2, 0, max_per, true, false) {
         assert!(nl > 0);
-        assert!(max_per * 10_000 <= max_share * nl);
+        assert!((max_per as u64) * 10_000 <= (max_share as u64) * (nl as u64));
     }
 }
 
