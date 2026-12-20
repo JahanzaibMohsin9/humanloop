@@ -23,19 +23,13 @@ jobs:
   kani:
     name: Kani formal verification (12 proofs)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: Install Kani
-        run: |
-          cargo install --locked kani-verifier
-          cargo kani setup
-      - name: Prove humanloop invariants (7 proofs)
-        run: cargo kani -p humanloop
-      - name: Prove release-gate policy soundness (3 proofs)
-        run: cargo kani -p humanloop-release-gate
-      - name: Prove me-id-gate low-S and KYC lattice (2 proofs)
-        run: cargo kani -p me-id-gate
+      - name: Run all 12 Kani formal proofs across workspace
+        uses: model-checking/kani-github-action@v1.1
+        with:
+          args: --workspace --solver cadical
 
   reproducible-wasm:
     name: Reproducible CosmWasm build (Rust 1.81, zero floats)
