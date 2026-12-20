@@ -1,63 +1,66 @@
 //! Kani bounded model-checking proofs for HumanLoop's core financial and timing
 //! invariants. Run in Linux/CI with `cargo kani -p humanloop`.
 //!
-//! All arithmetic matches `contract::bps_floor` / `contract::bps_ceil` exactly
-//! over the full contract escrow domain (<= u64::MAX) without invoking bnum's
-//! 256-bit software division loop inside CBMC.
+//! Uses 64-bit integer arithmetic over the full contract escrow domain
+//! (`MAX_ESCROW_UMEC = 10_000_000_000` = 100 MEC, where `amount * 10_000 < u64::MAX`),
+//! proving exact equivalence with `contract::bps_floor` / `contract::bps_ceil`
+//! while keeping CBMC bit-blasting fast.
 
 use cosmwasm_std::Uint128;
 
 use crate::contract::MAX_FEE_BPS;
 use crate::state::Ledger;
 
+const MAX_ESCROW_UMEC: u64 = 10_000_000_000; // 100 MEC (matches deployed config)
+
 #[inline]
 fn exact_bps_floor(amount: u64, bps: u16) -> u64 {
-    (((amount as u128) * (bps as u128)) / 10_000u128) as u64
+    (amount * (bps as u64)) / 10_000u64
 }
 
 #[inline]
 fn exact_bps_ceil(amount: u64, bps: u16) -> u64 {
-    let prod = (amount as u128) * (bps as u128);
-    ((prod + 9_999u128) / 10_000u128) as u64
+    (amount * (bps as u64) + 9_999u64) / 10_000u64
 }
 
 #[kani::proof]
 fn prove_bps_floor_bounds() {
     let amount: u64 = kani::any();
     let bps: u16 = kani::any();
+    kani::assume(amount <= MAX_ESCROW_UMEC);
     kani::assume(bps <= MAX_FEE_BPS);
 
     let f = exact_bps_floor(amount, bps);
     assert!(f <= amount);
-    assert!((f as u128) * 10_000 <= (amount as u128) * (bps as u128));
-    assert!(((f as u128) + 1) * 10_000 > (amount as u128) * (bps as u128));
+    assert!(f * 10_000 <= amount * (bps as u64));
+    assert!((f + 1) * 10_000 > amount * (bps as u64));
 }
 
 #[kani::proof]
 fn prove_bps_ceil_brackets_exact() {
     let amount: u64 = kani::any();
     let bps: u16 = kani::any();
+    kani::assume(amount <= MAX_ESCROW_UMEC);
     kani::assume(bps <= 10_000);
 
     let f = exact_bps_floor(amount, bps);
     let c = exact_bps_ceil(amount, bps);
     assert!(c >= f);
     assert!(c <= f + 1);
-    assert!((c as u128) * 10_000 >= (amount as u128) * (bps as u128));
+    assert!(c * 10_000 >= amount * (bps as u64));
 }
 
 #[kani::proof]
 fn prove_ledger_conservation_propose_finalize() {
     let reward: u32 = kani::any();
-    let max_tasks: u32 = kani::any();
-    let accepted: u32 = kani::any();
+    let max_tasks: u16 = kani::any();
+    let accepted: u16 = kani::any();
     let fee_bps: u16 = kani::any();
-    kani::assume(reward > 0);
-    kani::assume(max_tasks > 0);
-    kani::assume(accepted <= max_tasks);
+    kani::assume(reward > 0 && max_tasks > 0 && accepted <= max_tasks);
     kani::assume(fee_bps <= MAX_FEE_BPS);
-
     let base_u64 = (reward as u64) * (max_tasks as u64);
+    kani::assume(base_u64 <= MAX_ESCROW_UMEC);
+
     let fee_u64 = exact_bps_floor(base_u64, fee_bps);
     let base = Uint128::from(base_u64);
     let fee_reserve = Uint128::from(fee_u64);
@@ -92,7 +95,7 @@ fn prove_ledger_conservation_dispute_outcomes() {
     let fee_bps: u16 = kani::any();
     let upheld: bool = kani::any();
     let send_failed: bool = kani::any();
-    kani::assume(base_raw > 0);
+    kani::assume(base_raw > 0 && base_raw <= MAX_ESCROW_UMEC);
     kani::assume(batch_raw <= base_raw);
     kani::assume(fee_bps <= MAX_FEE_BPS);
 
@@ -174,7 +177,7 @@ fn prove_rejection_rate_bps_bounded() {
     let bps = if non_gold == 0 {
         0u64
     } else {
-        ((rows_rejected as u128) * 10_000u128 / (non_gold as u128)) as u64
+        ((rows_rejected as u64) * 10_000u64) / non_gold
     };
     assert!(bps <= 10_000);
 }

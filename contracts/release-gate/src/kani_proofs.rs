@@ -1,8 +1,8 @@
 //! Kani formal proofs for HumanLoop Release Gate's on-chain policy engine.
 //! Run in Linux/CI with `cargo kani -p humanloop-release-gate`.
 
-/// Allocation-free mirror of `contract::check_policy`'s boolean decision predicate
-/// for fast symbolic verification in CBMC.
+/// Allocation-free 64-bit mirror of `contract::check_policy` for fast symbolic
+/// verification in CBMC (exact over all u32 label counts).
 fn policy_accepts(
     min_unique_humans: u64,
     min_labels: u64,
@@ -32,8 +32,8 @@ fn policy_accepts(
     if rejection_rate_bps > max_rejection_rate_bps {
         return false;
     }
-    let lhs = (max_labels_per_human as u128).saturating_mul(10_000);
-    let rhs = (max_single_human_share_bps as u128).saturating_mul(n_labels as u128);
+    let lhs = max_labels_per_human.saturating_mul(10_000);
+    let rhs = max_single_human_share_bps.saturating_mul(n_labels);
     if lhs > rhs {
         return false;
     }
@@ -86,7 +86,7 @@ fn prove_policy_soundness_concentration_cap() {
 
     if policy_accepts(1, 1, 1, 10_000, max_share, false, false, true, 1, nl, 2, 0, max_per, true, false) {
         assert!(nl > 0);
-        assert!((max_per as u128) * 10_000 <= (max_share as u128) * (nl as u128));
+        assert!(max_per * 10_000 <= max_share * nl);
     }
 }
 
